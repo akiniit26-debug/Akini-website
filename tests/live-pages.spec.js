@@ -307,7 +307,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
 });
 
 test.describe('homepage product interactions', () => {
-  for (const locale of [{ path: '/', all: 'All', allLabel: 'All' }, { path: '/index-it.html', all: 'All', allLabel: 'Tutto' }]) {
+  for (const locale of [{ path: '/', all: 'All', allLabel: 'All' }, { path: '/index-it.html', all: 'All', allLabel: 'Tutti i prodotti' }]) {
     test(`product filters, search, cart and wishlist work on ${locale.path}`, async ({ page }) => {
       await page.goto(locale.path, { waitUntil: 'domcontentloaded' });
       // Both homepages hydrate the existing fallback cards in place from Supabase.
