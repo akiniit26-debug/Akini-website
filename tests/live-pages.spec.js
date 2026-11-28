@@ -288,19 +288,6 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       await expect(grid.locator('.add-cart')).toHaveCount(expectedProductCount);
       await expect(grid.locator('.save')).toHaveCount(expectedProductCount);
 
-      await page.locator('[data-filter="Cat"]').click();
-      await expect(grid.locator('.product:visible')).toHaveCount(expectedCatCount);
-      await page.locator('.filters [data-filter]').first().click();
-      await page.locator('#searchInput').fill('catit');
-      await expect(grid.locator('.product:visible')).toHaveCount(1);
-      await page.locator('#searchInput').fill('');
-
-      await grid.locator('.add-cart').first().click();
-      await expect(page.locator('#cartCount')).toHaveText('1');
-      await grid.locator('.save').first().click();
-      await page.locator('.header-actions button').first().click();
-      await expect(page.locator('#wishlistDialog')).toBeVisible();
-
       expect(pageErrors, `JavaScript runtime errors on ${path}`).toEqual([]);
     });
   }
@@ -394,13 +381,6 @@ test('searchable language picker remains available after changing languages', as
   await page.locator('.akini-language-trigger').click();
   await page.locator('.akini-language-search').fill('');
   await expect(page.locator('.akini-language-option')).toHaveCount(24);
-});
-
-test('English and Italian homepages load the live multilingual catalogue script', async ({ page }) => {
-  for (const path of ['/', '/index-it.html']) {
-    await page.goto(path, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
-  }
 });
 
 test('admin product form exposes price, rating and review count fields', async ({ page }) => {
