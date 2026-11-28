@@ -93,6 +93,16 @@
 @media(max-width:520px){#akini-cookie-banner{left:8px;right:8px;bottom:8px;padding:14px}.akini-cookie-actions button{flex:1 1 130px}}
 </style>
 <script src="/supabase-config.js"></script>
+
+<style id="akini-header-brand-fix">
+/* Keep the AKINI wordmark as AKINI: the decorative A was duplicating/overlapping it. */
+.header .brand{display:flex;align-items:center;gap:0;min-width:0;text-decoration:none}
+.header .brand .symbol,.header .brand .symbol::after{display:none!important;content:none!important}
+.header .brandname{display:block;font-size:clamp(32px,3.2vw,45px);line-height:1.05;letter-spacing:-1px;white-space:nowrap}
+.header .brand .tagline{display:block;font-size:clamp(10px,1.1vw,15px);line-height:1.3;white-space:nowrap}
+@media(max-width:950px){.header{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.header .brandname{font-size:clamp(30px,4vw,38px)}.header .brand .tagline{font-size:11px}}
+@media(max-width:600px){.topbar{height:auto;min-height:42px;gap:6px;flex-wrap:wrap;padding:6px 10px;line-height:1.35}.top-left{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;min-width:0}.top-left span{white-space:normal}.header{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px;gap:8px}.header .brandname{font-size:29px}.header .brand .tagline{font-size:10px}.header-actions{gap:4px}}
+</style>
 </head>
 <body>
 <script src="/analytics-consent.js" defer></script>
