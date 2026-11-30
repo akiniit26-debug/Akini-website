@@ -390,3 +390,19 @@ test('admin product form exposes price, rating and review count fields', async (
   await expect(page.locator('#rating')).toHaveAttribute('max', '5');
   await expect(page.locator('#review_count')).toHaveAttribute('type', 'number');
 });
+
+
+test('French homepage keeps its AKINI logo and French product copy after Supabase hydration', async ({ page }) => {
+  await page.goto('/index-fr.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.header .brand .brandname')).toHaveText('AKINI');
+  await expect(page.locator('.header .brand .symbol')).toBeVisible();
+  await expect(page.locator('.hero h1')).toContainText("Tout ce qu'il vous faut");
+  await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
+
+  const firstProduct = activeProducts.find(product => product.name_fr && product.description_fr);
+  expect(firstProduct, 'French static catalogue translation must exist').toBeTruthy();
+  const card = page.locator('#productGrid .product').filter({ has: page.locator('[data-product-id="' + firstProduct.id + '"]') });
+  const productCard = page.locator('#productGrid .product[data-product-id="' + firstProduct.id + '"]');
+  await expect(productCard.locator('h3')).toHaveText(firstProduct.name_fr);
+  await expect(productCard.locator('.product-description')).toHaveText(firstProduct.description_fr);
+});
