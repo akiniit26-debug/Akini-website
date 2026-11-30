@@ -396,7 +396,7 @@ test('French homepage keeps its AKINI logo and French product copy after Supabas
   await page.goto('/index-fr.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.header .brand .brandname')).toHaveText('AKINI');
   await expect(page.locator('.header .brand .symbol')).toBeVisible();
-  await expect(page.locator('.hero h1')).toContainText("Tout ce qu'il vous faut");
+  await expect(page.locator('.hero h1')).toContainText('Des produits pour vos animaux');
   await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
 
   const firstProduct = activeProducts.find(product => product.name_fr && product.description_fr);
