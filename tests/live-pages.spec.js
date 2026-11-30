@@ -401,7 +401,6 @@ test('French homepage keeps its AKINI logo and French product copy after Supabas
 
   const firstProduct = activeProducts.find(product => product.name_fr && product.description_fr);
   expect(firstProduct, 'French static catalogue translation must exist').toBeTruthy();
-  const card = page.locator('#productGrid .product').filter({ has: page.locator('[data-product-id="' + firstProduct.id + '"]') });
   const productCard = page.locator('#productGrid .product[data-product-id="' + firstProduct.id + '"]');
   await expect(productCard.locator('h3')).toHaveText(firstProduct.name_fr);
   await expect(productCard.locator('.product-description')).toHaveText(firstProduct.description_fr);
