@@ -53,11 +53,26 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const product = byId.get(String(card.dataset.productId || ''));
         if (!product) return;
 
-        const name = product['name_' + lang] || (lang === 'it' ? product.name_it : '') || product.name;
-        const description = product['description_' + lang] || (lang === 'it' ? product.description_it : '') || product.description || '';
         const info = card.querySelector('.product-info');
         const heading = info && info.querySelector('h3');
         if (!info || !heading) return;
+
+        // The static homepage catalogue already contains localized product
+        // text. Supabase may not yet have every locale in extra, so retain
+        // that translated copy instead of replacing it with English.
+        const staticName = heading.textContent.trim();
+        const staticDescriptionNode = info.querySelector('.product-description') ||
+          [...info.querySelectorAll('p')].find(node =>
+            !node.classList.contains('price-note') &&
+            !node.classList.contains('rating-line')
+          );
+        const staticDescription = staticDescriptionNode?.textContent?.trim() || '';
+        const name = product['name_' + lang] ||
+          (lang === 'it' ? product.name_it : '') ||
+          staticName || product.name;
+        const description = product['description_' + lang] ||
+          (lang === 'it' ? product.description_it : '') ||
+          staticDescription || product.description || '';
 
         heading.textContent = name;
         card.dataset.category = lang === 'it'
