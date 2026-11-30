@@ -95,14 +95,32 @@
 <script src="/supabase-config.js"></script>
 
 <style id="akini-header-brand-fix">
-/* Preserve AKINI's original stylized A and orange swoosh; prevent the mark and wordmark from merging. */
+/* Preserve AKINI's stylized A and orange swoosh, with a reserved mark width so it cannot cover AKINI. */
 .header .brand{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none}
-.header .brand .symbol{display:block!important;flex:0 0 auto;font-size:clamp(58px,6vw,78px);line-height:.8;font-weight:1000;font-style:italic;letter-spacing:-10px;color:var(--navy);position:relative;margin-right:4px}
-.header .brand .symbol::after{display:block!important;content:"";position:absolute;width:76px;height:7px;left:-7px;top:37px;background:linear-gradient(90deg,#ff5100,#ffb000);border-radius:100%;transform:rotate(-27deg)}
+.header .brand .symbol{display:block!important;box-sizing:border-box;flex:0 0 70px;width:70px;margin:0;font-size:clamp(58px,6vw,78px);line-height:.8;font-weight:1000;font-style:italic;letter-spacing:-10px;color:var(--navy);position:relative}
+.header .brand .symbol::after{display:block!important;content:"";position:absolute;width:76px;height:7px;left:-6px;top:37px;background:linear-gradient(90deg,#ff5100,#ffb000);border-radius:100%;transform:rotate(-27deg)}
 .header .brandname{display:block;font-size:clamp(32px,3.2vw,45px);line-height:1.05;letter-spacing:-1px;white-space:nowrap}
 .header .brand .tagline{display:block;font-size:clamp(10px,1.1vw,15px);line-height:1.3;white-space:nowrap}
-@media(max-width:950px){.header{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.header .brand{gap:5px}.header .brand .symbol{font-size:62px;letter-spacing:-9px;margin-right:2px}.header .brand .symbol::after{width:67px;height:6px;left:-6px;top:32px}.header .brandname{font-size:34px}.header .brand .tagline{font-size:11px}}
-@media(max-width:600px){.topbar{height:auto;min-height:42px;gap:6px;flex-wrap:wrap;padding:6px 10px;line-height:1.35}.top-left{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;min-width:0}.top-left span{white-space:normal}.header{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px;gap:8px}.header .brand .symbol{font-size:52px;letter-spacing:-8px}.header .brand .symbol::after{width:58px;height:5px;top:27px}.header .brandname{font-size:29px}.header .brand .tagline{font-size:10px}.header-actions{gap:4px}}
+@media(max-width:950px){
+  .header{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  .header .brand{gap:8px}
+  .header .brand .symbol{flex-basis:60px;width:60px;font-size:62px;letter-spacing:-9px}
+  .header .brand .symbol::after{width:54px;height:6px;left:-3px;top:32px}
+  .header .brandname{font-size:34px}
+  .header .brand .tagline{font-size:11px}
+}
+@media(max-width:600px){
+  .topbar{height:auto;min-height:42px;gap:6px;flex-wrap:wrap;padding:6px 10px;line-height:1.35}
+  .top-left{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;min-width:0}
+  .top-left span{white-space:normal}
+  .header{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px;gap:8px}
+  .header .brand{gap:8px}
+  .header .brand .symbol{flex-basis:48px;width:48px;font-size:52px;letter-spacing:-8px}
+  .header .brand .symbol::after{width:43px;height:5px;left:-3px;top:27px}
+  .header .brandname{font-size:29px}
+  .header .brand .tagline{font-size:10px}
+  .header-actions{gap:4px}
+}
 </style>
 </head>
 <body>
