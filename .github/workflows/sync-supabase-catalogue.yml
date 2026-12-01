@@ -10,6 +10,7 @@ on:
       - '.github/scripts/localize_homepages.py'
       - 'supabase-config.js'
       - 'products.json'
+      - 'language-config.js'
       - 'ui_translations.json'
       - '.github/guide-locales.json'
   workflow_dispatch:
