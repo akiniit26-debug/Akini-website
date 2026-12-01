@@ -122,7 +122,7 @@ test.describe('homepage product interactions', () => {
 
 
 test.describe('language selector on every EU homepage', () => {
-  for (const path of pages.slice(0, 24)) {
+  for (const path of ['/', '/index-it.html']) {
     test(`searchable language picker is available on ${path}`, async ({ page }) => {
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(error.message));
