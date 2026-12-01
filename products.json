@@ -276,7 +276,10 @@
     "description_it": "Uno strumento per la rimozione del pelo morto progettato per cani di taglia media (9–23 kg) con pelo lungo. La sua lama in acciaio inossidabile aiuta a rimuovere il sottopelo morto; la testina curva, lo Skin Guard e il pulsante FURejector sono progettati per facilitare la toelettatura. Utilizzare delicatamente nella direzione di crescita del pelo e seguire le istruzioni del produttore. Ideale per i proprietari che desiderano gestire il sottopelo sciolto; non sostituisce la spazzolatura quotidiana né la rimozione dei nodi.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "price": "€16.14",
+    "metadata_source": "Pickstead Amazon.it product-page check; sold and shipped by Amazon; checked 2026-11-28",
+    "price_checked_at": "2026-11-28"
   },
   {
     "id": "petkit-cybertail-raised-stainless-steel-cat-bowl",
