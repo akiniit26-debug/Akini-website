@@ -1,4 +1,4 @@
-/* AKINI language registry. All 24 official EU languages have homepage pages. */
+/* AKINI language registry: English and Italian only. */
 (() => {
   document.documentElement.dataset.languageConfig = 'started';
   'use strict';
