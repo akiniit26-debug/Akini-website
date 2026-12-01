@@ -55,10 +55,11 @@ for row in rows:
     # the previous static catalogue when their English source has not changed.
     for source_field in ("name", "description"):
         if previous.get(source_field) == product.get(source_field):
-            prefix = source_field + "_"
-            for key, value in previous.items():
-                if key.startswith(prefix) and value and not product.get(key):
-                    product[key] = value
+            # Preserve only Italian translations; AKINI no longer publishes other locales.
+            key = source_field + "_it"
+            value = previous.get(key)
+            if value and not product.get(key):
+                product[key] = value
 
     # Preserve previously verified retailer metadata if a partial Admin/API
     # update omits it from Supabase. Never replace a non-empty Supabase value.
