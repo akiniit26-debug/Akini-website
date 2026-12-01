@@ -9,6 +9,9 @@ on:
       - '.github/scripts/translate_products.py'
       - '.github/scripts/localize_homepages.py'
       - 'supabase-config.js'
+      - 'products.json'
+      - 'ui_translations.json'
+      - '.github/guide-locales.json'
   workflow_dispatch:
   schedule:
     - cron: "*/15 * * * *"
