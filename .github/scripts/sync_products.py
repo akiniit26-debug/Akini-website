@@ -11,29 +11,7 @@ except (FileNotFoundError, json.JSONDecodeError):
     UI = {}
 PAGES = {
     "index.html": "en",
-    "index-bg.html": "bg",
-    "index-cs.html": "cs",
-    "index-da.html": "da",
-    "index-de.html": "de",
-    "index-el.html": "el",
-    "index-es.html": "es",
-    "index-et.html": "et",
-    "index-fi.html": "fi",
-    "index-fr.html": "fr",
-    "index-ga.html": "ga",
-    "index-hr.html": "hr",
-    "index-hu.html": "hu",
     "index-it.html": "it",
-    "index-lt.html": "lt",
-    "index-lv.html": "lv",
-    "index-mt.html": "mt",
-    "index-nl.html": "nl",
-    "index-pl.html": "pl",
-    "index-pt.html": "pt",
-    "index-ro.html": "ro",
-    "index-sk.html": "sk",
-    "index-sl.html": "sl",
-    "index-sv.html": "sv",
 }
 
 def esc(value):
