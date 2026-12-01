@@ -162,6 +162,20 @@ test('language picker switches between English and Italian only', async ({ page 
   await expect(page.locator('.akini-language-trigger')).toBeVisible();
 });
 
+test('admin manager denies an authenticated non-admin account', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.__akiniSignOutCount=0;window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{email:'intruder@example.com'}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>{window.__akiniSignOutCount++;return {error:null}},signInWithPassword:async()=>({error:{message:'Invalid login credentials'}})},from:()=>({select:()=>({order:()=>({order:async()=>({data:[],error:null})})})})})};`
+  }));
+  await page.goto('/manage-products.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#authBox')).toBeVisible();
+  await expect(page.locator('#sessionBox')).toBeHidden();
+  await expect(page.locator('#manager')).toBeHidden();
+  await expect(page.locator('#status')).toContainText('Access denied');
+  expect(await page.evaluate(() => window.__akiniSignOutCount)).toBe(1);
+});
+
 test('admin product form exposes price, rating and review count fields', async ({ page }) => {
   await page.goto('/manage-products.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#authBox')).toBeVisible();
