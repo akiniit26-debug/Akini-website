@@ -83,6 +83,16 @@
 @media(max-width:460px){.footer{grid-template-columns:1fr;gap:16px}.footer>div:first-child,.footer>div:nth-child(2),.footer>div:nth-child(3),.footer>div:nth-child(4){grid-column:1}.footer>div:nth-child(4){text-align:left}}
 
 .topbar-language-only{display:flex;justify-content:flex-end;align-items:center;padding:8px 4%;}
+
+/* Category navigation moved from homepage cards into the main header */
+.category-nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px 20px}
+.category-nav .category-nav-link{display:flex;align-items:center;justify-content:center;gap:10px;min-width:170px;padding:12px 24px;border-radius:14px;color:#fff;text-decoration:none;font-size:17px;font-weight:800;box-shadow:0 3px 10px #09264a18;transition:transform .15s ease,filter .15s ease}
+.category-nav .category-nav-link:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.category-nav .category-nav-link span{font-size:23px;line-height:1}
+.category-nav .pets-link{background:#1769aa}
+.category-nav .home-link{background:#a44700}
+.category-nav .lifestyle-link{background:#6550a5}
+@media(max-width:600px){.category-nav{display:none;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}.category-nav.open{display:flex}.category-nav .category-nav-link{min-width:0;justify-content:flex-start;padding:12px 18px;font-size:16px}}
 </style>
 <script src="/supabase-config.js"></script>
 
@@ -106,10 +116,10 @@
 <form class="search" id="searchForm"><input id="searchInput" placeholder="Cerca animali domestici, prodotti per la casa e lo stile di vita..." aria-label="Cerca prodotti"><button aria-label="Cerca">⌕</button></form>
 <div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Lista dei desideri</button><button type="button" onclick="openCart()"><b>🛒</b>Carrello (<span id="cartCount">0</span>)</button></div></header>
 <button class="mobile-menu-toggle" type="button" aria-controls="siteNav" aria-expanded="false" onclick="toggleMobileMenu(this)">☰ Menu</button>
-<nav class="nav" id="siteNav" aria-label="Navigazione principale"><a href="#products" data-filter="BlackFriday">◆ Offerte del Black Friday</a></nav>
+<nav class="nav category-nav" id="siteNav" aria-label="Categorie di prodotti"><a class="category-nav-link pets-link" href="#products" data-category="Pets"><span>🐾</span> Animali</a><a class="category-nav-link home-link" href="#products" data-category="Home"><span>⌂</span> Casa</a><a class="category-nav-link lifestyle-link" href="#products" data-category="Lifestyle"><span>◇</span> Lifestyle</a></nav>
 <main id="mainContent">
 <section class="hero"><div class="hero-copy"><div class="hero-logo">A<span>KINI</span></div><div class="tagline">Compro. Scelgo. Amo.</div><h1>Tutto ciò che serve per il tuo<br><em>Animali domestici, Casa</em> e lo stile di vita!</h1><a class="cta" href="guides.html">Scopri le guide all'acquisto →</a></div><aside class="hero-aside"><strong>Happy Pets,<br>Una versione più felice di te!</strong><p><span>✔</span> Scopri alcune risorse utili<br><span>✔</span> Confronta le offerte dei rivenditori<br><span>✔</span> Acquista direttamente dai rivenditori</p></aside></section>
-<section class="categories" id="categories"><a class="category" href="#products" data-category="Pets"><span class="ico">🐾</span><span>Animali domestici<small>Cibo, giocattoli, accessori</small></span>›</a><a class="category" href="#products" data-category="Home"><span class="ico">⌂</span><span>Casa<small>Arredamento, Cucina, Soggiorno</small></span>›</a><a class="category" href="#products" data-category="Lifestyle"><span class="ico">◇</span><span>Stile di vita<small>Moda, benessere e altro ancora</small></span>›</a></section>
+
 <section class="products" id="products"><h2 class="section-title">Suggerimenti su prodotti selezionati</h2><div class="filters"><button class="active" data-filter="All">Tutto</button><button data-filter="Pets">Animali domestici</button><button data-filter="Cat">Gatti</button><button data-filter="Home">Casa</button><button data-filter="Lifestyle">Stile di vita</button><button data-filter="BlackFriday">Black Friday</button></div>
 <div class="product-grid" id="productGrid">
 <article class="product" data-category="Home" data-product-id="amazon-basics-lazy-susan-2-tier-305cm" data-black-friday="false" data-name="vassoio girevole a due ripiani amazon basics, 30,5 cm un organizer girevole trasparente a due ripiani per armadi, frigoriferi e scaffali della dispensa. le sue dimensioni di 30,5 cm consentono di tenere a portata di mano spezie, oli e condimenti; i vassoi in plastica senza bpa sono dotati di superfici antiscivolo."><div class="product-image"><img src="https://images-na.ssl-images-amazon.com/images/I/71X6C%2BPKJmL.jpg" alt="Vassoio girevole a due ripiani Amazon Basics, 30,5 cm" loading="eager" decoding="async"></div><div class="product-info"><h3>Vassoio girevole a due ripiani Amazon Basics, 30,5 cm</h3><div class="product-price">€17.09</div><div class="rating-line">★ 4.6/5 <small>(3,670 recensioni)</small></div><p class="price-note">Il prezzo e la disponibilità possono subire variazioni. Per informazioni aggiornate, rivolgersi al rivenditore.</p><p style="font-size:12px;color:#64748b;margin:4px 0">Un organizer girevole trasparente a due ripiani per armadi, frigoriferi e scaffali della dispensa. Le sue dimensioni di 30,5 cm consentono di tenere a portata di mano spezie, oli e condimenti; i vassoi in plastica senza BPA sono dotati di superfici antiscivolo.</p><div class="product-actions"><a class="visit" href="https://www.amazon.it/dp/B0BR1RYYFQ?tag=akiniit26-21" target="_blank" rel="sponsored nofollow noopener">Vedi presso il rivenditore</a></div></div></article>
