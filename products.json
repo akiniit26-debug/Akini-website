@@ -241,7 +241,11 @@
     "updated_at": "2026-12-01T13:48:00.511365+00:00",
     "price": "€19.94",
     "metadata_source": "SuperOffertissime Amazon.it price observation 2026-11-27",
-    "price_checked_at": "2026-11-27 19:24 Europe/Rome"
+    "price_checked_at": "2026-11-27 19:24 Europe/Rome",
+    "rating": 4.7,
+    "review_count": 890,
+    "rating_source": "Flash Offerte Amazon.it listing for ASIN B0BDYT9JKV; observed 2026-11-19",
+    "review_source": "Flash Offerte Amazon.it listing for ASIN B0BDYT9JKV; observed 2026-11-19"
   },
   {
     "id": "catit-led-flower-fountain-3l",
@@ -279,7 +283,9 @@
     "updated_at": "2026-12-01T13:55:25.293939+00:00",
     "price": "€16.14",
     "metadata_source": "Pickstead Amazon.it product-page check; sold and shipped by Amazon; checked 2026-11-28",
-    "price_checked_at": "2026-11-28"
+    "price_checked_at": "2026-11-28",
+    "rating": 4.6,
+    "rating_source": "Pet Deals Corner; Amazon.it listing for ASIN B07NSL3TJP, November 2026; source reports over 5,600 ratings (exact count not stated)"
   },
   {
     "id": "petkit-cybertail-raised-stainless-steel-cat-bowl",
