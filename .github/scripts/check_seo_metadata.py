@@ -19,6 +19,7 @@ class HeadParser(HTMLParser):
         self.descriptions = []
         self.canonicals = []
         self.robots = []
+        self.hreflangs = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -36,6 +37,8 @@ class HeadParser(HTMLParser):
             rel = {x.lower() for x in attrs.get("rel", "").split()}
             if "canonical" in rel:
                 self.canonicals.append(attrs.get("href", "").strip())
+            if "alternate" in rel and attrs.get("hreflang"):
+                self.hreflangs.append((attrs.get("hreflang", "").strip().lower(), attrs.get("href", "").strip()))
 
     def handle_endtag(self, tag):
         if tag.lower() == "title":
@@ -79,6 +82,13 @@ for page in html_files:
             errors.append(f"{page.name}: canonical duplicates {canonical_seen[url]}")
         else:
             canonical_seen[url] = page.name
+    for language, url in parser.hreflangs:
+        if language not in {"en", "it", "x-default"}:
+            errors.append(f"{page.name}: unsupported hreflang locale {language!r} remains")
+        if url.startswith(BASE):
+            target = url.removeprefix(BASE).split("#", 1)[0].split("?", 1)[0] or "index.html"
+            if not (ROOT / target).is_file():
+                errors.append(f"{page.name}: hreflang {language!r} points to missing page {url!r}")
 
 sitemap_path = ROOT / "sitemap.xml"
 if not sitemap_path.exists():
