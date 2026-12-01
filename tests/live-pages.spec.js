@@ -176,6 +176,41 @@ test('admin manager denies an authenticated non-admin account', async ({ page })
   expect(await page.evaluate(() => window.__akiniSignOutCount)).toBe(1);
 });
 
+test('authorised admin can add, edit and delete catalogue products', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.__akiniMockRows=[{id:'sample-pet-product',name:'Sample Pet Product',category:'Pets',image:'https://example.com/sample.jpg',url:'https://example.com/product',asin:null,active:true,extra:{price:'€12.00',rating:4.5,review_count:20}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{email:'mansurahmed833@gmail.com'}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null}),signInWithPassword:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})},upsert:async row=>{const index=window.__akiniMockRows.findIndex(item=>item.id===row.id);if(index>=0)window.__akiniMockRows[index]=row;else window.__akiniMockRows.push(row);return {error:null}},delete(){return {eq:async(_column,id)=>{window.__akiniMockRows=window.__akiniMockRows.filter(row=>row.id!==id);return {error:null}}}}})})};`
+  }));
+  await page.goto('/manage-products.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#manager')).toBeVisible();
+  await expect(page.locator('#list .item')).toHaveCount(1);
+
+  await page.locator('#name').fill('AKINI Test Product');
+  await page.locator('#category').selectOption('Home');
+  await page.locator('#image').fill('https://example.com/test-image.jpg');
+  await page.locator('#url').fill('https://example.com/test-product');
+  await page.locator('#price').fill('€24.99');
+  await page.locator('#rating').fill('4.7');
+  await page.locator('#review_count').fill('125');
+  await page.getByRole('button', { name: 'Save product' }).click();
+  await expect(page.locator('#list .item')).toHaveCount(2);
+  await expect(page.locator('#list')).toContainText('AKINI Test Product');
+  await expect(page.locator('#list')).toContainText('€24.99');
+  await expect(page.locator('#list')).toContainText('4.7');
+
+  await page.locator('[data-edit="akini-test-product"]').click();
+  await expect(page.locator('#formTitle')).toHaveText('Edit product');
+  await page.locator('#name').fill('AKINI Updated Test Product');
+  await page.getByRole('button', { name: 'Save product' }).click();
+  await expect(page.locator('#list')).toContainText('AKINI Updated Test Product');
+
+  page.on('dialog', dialog => dialog.accept());
+  await page.locator('[data-delete="akini-test-product"]').click();
+  await expect(page.locator('#list .item')).toHaveCount(1);
+  await expect(page.locator('#list')).not.toContainText('AKINI Updated Test Product');
+});
+
 test('admin product form exposes price, rating and review count fields', async ({ page }) => {
   await page.goto('/manage-products.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#authBox')).toBeVisible();
