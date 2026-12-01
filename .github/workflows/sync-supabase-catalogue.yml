@@ -7,7 +7,6 @@ on:
       - '.github/scripts/sync_supabase_catalogue.py'
       - '.github/scripts/sync_products.py'
       - '.github/scripts/translate_products.py'
-      - '.github/scripts/localize_homepages.py'
       - 'supabase-config.js'
       - 'products.json'
       - 'language-config.js'
