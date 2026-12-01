@@ -13,7 +13,9 @@
     "description_it": "Un organizer girevole trasparente a due ripiani per armadi, frigoriferi e scaffali della dispensa. Le sue dimensioni di 30,5 cm consentono di tenere a portata di mano spezie, oli e condimenti; i vassoi in plastica senza BPA sono dotati di superfici antiscivolo.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "price": "€17.09",
+    "metadata_source": "FindTheDeal Amazon Italy listing; price observed in indexed offer"
   },
   {
     "id": "brita-aluna-white-filter-jug-24l",
@@ -29,7 +31,12 @@
     "description_it": "Una caraffa filtrante da 2,4 litri, adatta al frigorifero, con una capacità di 1,4 litri di acqua filtrata, un promemoria digitale BRITA Memo e una cartuccia MAXTRA PRO All-in-1. Il filtro è progettato per ridurre il cloro, il calcare e alcune impurità; seguire le indicazioni del produttore per la sostituzione.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "price": "€19.99",
+    "rating": 4.3,
+    "review_count": 5119,
+    "price_checked_at": "2026-12-01 00:16 Europe/Rome",
+    "metadata_source": "OfferteVere Amazon.it price snapshot 2026-12-01; Device.report rating snapshot"
   },
   {
     "id": "cosori-cp158-af-air-fryer-57l",
@@ -111,7 +118,10 @@
     "description_it": "Un set modulare composto da quattro ripiani da appoggio per organizzare spezie, barattoli e oggetti essenziali per la cucina. I ripiani possono essere impilati, incastrati l'uno nell'altro, disposti fianco a fianco o utilizzati separatamente; secondo quanto indicato, ogni ripiano è in grado di sostenere fino a 15 kg.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "price": "€34.99",
+    "price_checked_at": "2026-11-15 18:01 Europe/Rome",
+    "metadata_source": "Prezzaffari Amazon.it price observation 2026-11-15"
   },
   {
     "id": "travelisimo-electric-lunch-box-15l",
@@ -207,7 +217,11 @@
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
     "updated_at": "2026-12-01T13:38:34.781368+00:00",
-    "trend_label": "Trending"
+    "trend_label": "Trending",
+    "price": "€23.27",
+    "rating": 4.6,
+    "review_count": 9039,
+    "metadata_source": "iSpazio Amazon.it offer listing; Amazon seller and shipper shown"
   },
   {
     "id": "yankee-candle-snow-globe-wonderland-large-jar",
@@ -223,7 +237,10 @@
     "description_it": "Una candela profumata in barattolo grande da 623 g della collezione Snow Globe Wonderland, con note ispirate all’inverno: menta piperita, eucalipto e legno di cedro. La durata di combustione indicata è fino a 150 ore. Seguire sempre le istruzioni di sicurezza relative alle candele e non lasciare mai una candela accesa incustodita.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "price": "€19.94",
+    "price_checked_at": "2026-11-27 19:24 Europe/Rome",
+    "metadata_source": "SuperOffertissime Amazon.it price observation 2026-11-27"
   },
   {
     "id": "catit-led-flower-fountain-3l",
@@ -239,7 +256,10 @@
     "description_it": "Una fontanella per gatti da 3 litri con tre impostazioni regolabili per il flusso d'acqua, un filtro a tripla azione e un indicatore di livello dell'acqua a LED. La sua parte superiore a forma di fiore è progettata per incoraggiare i gatti a bere. Realizzata in plastica senza BPA (ad eccezione dell'adattatore). Verificare la compatibilità del filtro e le indicazioni per la sostituzione su Amazon prima di effettuare l'ordine.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "rating": 4.3,
+    "review_count": 48796,
+    "metadata_source": "UnboxRank Amazon rating snapshot 2026-11-08; no current Amazon.it price verified"
   },
   {
     "id": "furminator-deshedding-tool-m-medium-long-hair",
@@ -272,7 +292,12 @@
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
     "updated_at": "2026-12-01T13:38:34.781368+00:00",
-    "trend_label": "Trending"
+    "trend_label": "Trending",
+    "price": "€20.99",
+    "rating": 4.6,
+    "review_count": 17803,
+    "price_checked_at": "2026-11-24 19:30 Europe/Rome",
+    "metadata_source": "BoomBoomPrice Amazon.it price check 2026-11-24; rating and count from same snapshot"
   },
   {
     "id": "petkit-fresh-element-solo-automatic-feeder",
