@@ -175,6 +175,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:reduce){.product,.nav.category-nav a.category-nav-link{transition:none!important}}
 
 
+
+/* Reference-matched stacked AKINI logo: gold A above navy wordmark */
+.header{min-height:220px!important;grid-template-columns:minmax(210px,270px) minmax(220px,1fr) minmax(145px,195px)!important;align-items:center!important}
+.header .brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:100%;min-width:0;text-align:center;text-decoration:none}
+.header .brand .symbol{display:block!important;position:relative!important;flex:0 0 112px!important;width:112px!important;height:112px!important;margin:0!important;padding:0!important;font-size:0!important;line-height:0!important;letter-spacing:0!important;color:transparent!important;background:none!important}
+.header .brand .symbol::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 130'%3E%3Cpath d='M10 118 60 12 110 118 91 118 60 52 29 118Z' fill='none' stroke='%23b89452' stroke-width='10' stroke-linejoin='miter'/%3E%3Cpath d='M37 84h46M47 64h26M28 103h64' fill='none' stroke='%23b89452' stroke-width='8'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important}
+.header .brand .symbol::after{display:none!important;content:none!important}
+.header .brand>div:last-child{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%}
+.header .brand .brandname{display:block!important;margin:0!important;font-family:Georgia,'Times New Roman',serif!important;font-size:clamp(44px,4vw,58px)!important;font-weight:600!important;line-height:.95!important;letter-spacing:2px!important;color:#14213d!important;text-align:center!important}
+.header .brand .tagline{display:block!important;margin:0!important;font-family:Arial,Helvetica,sans-serif!important;font-size:10px!important;font-style:normal!important;font-weight:700!important;line-height:1.3!important;letter-spacing:2px!important;text-transform:uppercase!important;color:#14213d!important;text-align:center!important;white-space:nowrap!important}
+@media(max-width:950px){.header{grid-template-columns:minmax(160px,210px) minmax(0,1fr)!important;min-height:200px!important}.header .brand .symbol{flex-basis:94px!important;width:94px!important;height:94px!important}.header .brand .brandname{font-size:48px!important}.header .brand .tagline{font-size:9px!important;letter-spacing:1.6px!important}.header .search{grid-column:2!important;grid-row:1!important}.header .header-actions{grid-column:1/-1!important}}
+@media(max-width:600px){.header{grid-template-columns:minmax(0,1fr) auto!important;min-height:0!important;padding:15px 12px 12px!important;gap:10px!important}.header .brand{grid-column:1/-1!important;grid-row:1!important;gap:5px!important}.header .brand .symbol{flex-basis:78px!important;width:78px!important;height:78px!important}.header .brand .brandname{font-size:42px!important;letter-spacing:1.8px!important}.header .brand .tagline{font-size:8px!important;letter-spacing:1.5px!important}.header .search{grid-column:1/-1!important;grid-row:2!important}.header .header-actions{grid-column:1/-1!important;grid-row:3!important;justify-content:center!important;gap:28px!important}}
 </style>
 
 </head>
