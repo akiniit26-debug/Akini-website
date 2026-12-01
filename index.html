@@ -83,6 +83,8 @@
 .footer a:hover{text-decoration:underline;color:#ffb15c}
 @media(max-width:700px){.footer{grid-template-columns:1fr 1fr;gap:18px 22px;padding:24px 6%}.footer>div:first-child{grid-column:1/-1}.footer>div:nth-child(2),.footer>div:nth-child(3){grid-column:auto}.footer>div:nth-child(4){grid-column:1/-1;text-align:left}}
 @media(max-width:460px){.footer{grid-template-columns:1fr;gap:16px}.footer>div:first-child,.footer>div:nth-child(2),.footer>div:nth-child(3),.footer>div:nth-child(4){grid-column:1}.footer>div:nth-child(4){text-align:left}}
+
+.topbar-language-only{display:flex;justify-content:flex-end;align-items:center;padding:8px 4%;}
 </style>
 <script src="/supabase-config.js"></script>
 
@@ -101,7 +103,7 @@
 <script src="/analytics-consent.js" defer></script>
 
 <a class="skip-link" href="#mainContent">Gå til indhold</a>
-<div class="topbar"><div class="top-left"><span>🚚 Retailer shipping terms apply</span><span>🛡 Checkout on retailer sites</span><span>🎧 Contact AKINI</span></div><div>🇮🇹 Italy　<select id="lang" aria-label="Choose website language"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
+<div class="topbar topbar-language-only"><div>🇮🇹 Italy　<select id="lang" aria-label="Choose website language"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
 <header class="header"><a class="brand" href="#"><div class="symbol">A</div><div><div class="brandname">AKINI</div><div class="tagline">I buy. I choose. I love.</div></div></a>
 <form class="search" id="searchForm"><input id="searchInput" placeholder="Search for pets, home & lifestyle products..." aria-label="Search products"><button aria-label="Search">⌕</button></form>
 <div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Wishlist</button><button type="button" onclick="openCart()"><b>🛒</b>Cart (<span id="cartCount">0</span>)</button></div></header>
