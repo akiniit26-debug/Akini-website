@@ -314,7 +314,10 @@
     "description_it": "Un distributore automatico di cibo secco da 3 L per cani e gatti, con programmazione tramite l’app PETKIT per un massimo di 10 pasti al giorno tramite Wi-Fi a 2,4 GHz. È dotato di una ciotola in acciaio inossidabile 304, di un sistema di conservazione della freschezza con coperchio ermetico, scomparto per essiccante e bocchetta di erogazione chiudibile, oltre ad alimentazione USB e batterie di riserva opzionali. La scheda prodotto su Amazon.it precisa che l’adattatore di alimentazione e le cinque batterie AAA di riserva non sono inclusi. Prima dell’acquisto, verificare le impostazioni relative alle porzioni e la compatibilità con croccantini di dimensioni inferiori a 12 mm.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "price": "€56.98",
+    "metadata_source": "Caccia Offerte Amazon.it listing; price verified 2026-11-26 04:15 Europe/Rome; sold and shipped by PETKIT-IT",
+    "price_checked_at": "2026-11-26 04:15 Europe/Rome"
   },
   {
     "id": "petsafe-easy-walk-harness-black-medium",
