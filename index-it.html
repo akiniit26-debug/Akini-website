@@ -81,6 +81,8 @@
 .footer a:hover{text-decoration:underline;color:#ffb15c}
 @media(max-width:700px){.footer{grid-template-columns:1fr 1fr;gap:18px 22px;padding:24px 6%}.footer>div:first-child{grid-column:1/-1}.footer>div:nth-child(2),.footer>div:nth-child(3){grid-column:auto}.footer>div:nth-child(4){grid-column:1/-1;text-align:left}}
 @media(max-width:460px){.footer{grid-template-columns:1fr;gap:16px}.footer>div:first-child,.footer>div:nth-child(2),.footer>div:nth-child(3),.footer>div:nth-child(4){grid-column:1}.footer>div:nth-child(4){text-align:left}}
+
+.topbar-language-only{display:flex;justify-content:flex-end;align-items:center;padding:8px 4%;}
 </style>
 <script src="/supabase-config.js"></script>
 
@@ -99,7 +101,7 @@
 <script src="/analytics-consent.js" defer></script>
 
 <a class="skip-link" href="#mainContent">Vai al contenuto</a>
-<div class="topbar"><div class="top-left"><span>🚚 Si applicano le condizioni di spedizione del rivenditore</span><span>🛡 Procedi al pagamento sui siti dei rivenditori</span><span>🎧 Contatta AKINI</span></div><div>🇮🇹 Italia　<select id="lang" aria-label="Scegli la lingua del sito web"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
+<div class="topbar topbar-language-only"><div>🇮🇹 Italia　<select id="lang" aria-label="Scegli la lingua del sito web"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
 <header class="header"><a class="brand" href="#"><div class="symbol">A</div><div><div class="brandname">AKINI</div><div class="tagline">Compro. Scelgo. Amo.</div></div></a>
 <form class="search" id="searchForm"><input id="searchInput" placeholder="Cerca animali domestici, prodotti per la casa e lo stile di vita..." aria-label="Cerca prodotti"><button aria-label="Cerca">⌕</button></form>
 <div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Lista dei desideri</button><button type="button" onclick="openCart()"><b>🛒</b>Carrello (<span id="cartCount">0</span>)</button></div></header>
