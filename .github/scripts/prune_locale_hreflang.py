@@ -5,7 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED = {"en", "it", "x-default"}
-TAG = re.compile(r'<link\\b[^>]*\\bhreflang=["\\']([^"\\']+)["\\'][^>]*>\\s*', re.I)
+TAG = re.compile(r"""<link\b[^>]*\bhreflang=["']([^"']+)["'][^>]*>\s*""", re.I)
 
 removed = 0
 for page in sorted(ROOT.glob("*.html")):
