@@ -87,6 +87,20 @@
 .topbar-language-only{display:flex;justify-content:flex-end;align-items:center;padding:8px 4%;}
 
 
+</style>
+<script src="/supabase-config.js"></script>
+
+<style id="akini-header-brand-fix">
+/* Preserve AKINI's stylized A and orange swoosh, with a reserved mark width so it cannot cover AKINI. */
+.header .brand{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none}
+.header .brand .symbol{display:block!important;box-sizing:border-box;flex:0 0 70px;width:70px;margin:0;font-size:clamp(58px,6vw,78px);line-height:.8;font-weight:1000;font-style:italic;letter-spacing:-10px;color:var(--navy);position:relative}
+.header .brand .symbol::after{display:block!important;content:"";position:absolute;width:76px;height:7px;left:-6px;top:37px;background:linear-gradient(90deg,#ff5100,#ffb000);border-radius:100%;transform:rotate(-27deg)}
+.header .brandname{display:block;font-size:clamp(32px,3.2vw,45px);line-height:1.05;letter-spacing:-1px;white-space:nowrap}
+.header .brand .tagline{display:block;font-size:clamp(10px,1.1vw,15px);line-height:1.3;white-space:nowrap}
+@media(max-width:950px){.header{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.header .brand{gap:8px}.header .brand .symbol{flex-basis:60px;width:60px;font-size:62px;letter-spacing:-9px}.header .brand .symbol::after{width:54px;height:6px;left:-3px;top:32px}.header .brandname{font-size:34px}.header .brand .tagline{font-size:11px}}
+@media(max-width:600px){.topbar{height:auto;min-height:42px;gap:6px;flex-wrap:wrap;padding:6px 10px;line-height:1.35}.top-left{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;min-width:0}.top-left span{white-space:normal}.header{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px;gap:8px}.header .brand{gap:8px}.header .brand .symbol{flex-basis:48px;width:48px;font-size:52px;letter-spacing:-8px}.header .brand .symbol::after{width:43px;height:5px;left:-3px;top:27px}.header .brandname{font-size:29px}.header .brand .tagline{font-size:10px}.header-actions{gap:4px}}
+</style>
+<style id="akini-visual-polish">
 /* AKINI visual polish — one consistent premium system */
 :root{--ak-ivory:#f7f3e9;--ak-paper:#fffdf8;--ak-navy:#14213d;--ak-gold:#b89452;--ak-gold-light:#dfc995;--ak-ink:#202b40;--ak-muted:#77766f;--ak-line:#e7dfd0;--ak-pets:#496b5a;--ak-home:#b89452;--ak-life:#716078}
 html{scroll-padding-top:18px}
@@ -162,19 +176,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:600px){.topbar{font-size:10px;padding:7px 10px}.header{grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:13px 12px;gap:10px}.header .brand .symbol{flex-basis:45px;width:45px;height:50px}.header .brand .symbol::before{width:45px;height:50px}.header .brandname{font-size:29px!important;letter-spacing:1.6px!important}.header .brand .tagline{font-size:8px!important;letter-spacing:1px!important;margin-top:5px}.header-actions{grid-column:2;grid-row:1;gap:2px}.header-actions button{font-size:9px;padding:3px}.header-actions b{font-size:18px}.search{grid-column:1/-1;grid-row:2;height:42px}.mobile-menu-toggle{display:block;margin:0 12px 8px;width:calc(100% - 24px);font-size:13px}.nav.category-nav{display:none;grid-template-columns:1fr;padding:8px 12px;gap:7px}.nav.category-nav.open{display:grid}.nav.category-nav a.category-nav-link{min-height:44px;justify-content:flex-start;padding:9px 15px;font-size:14px}.hero{min-height:270px;margin:8px 8px 18px;padding:22px 17px;border-radius:10px;background-position:60% center;background-image:linear-gradient(90deg,rgba(247,243,233,.97) 0%,rgba(247,243,233,.88) 54%,rgba(247,243,233,.35) 100%),url('https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1000&q=75')}.hero-copy{max-width:78%}.hero-logo{font-size:43px}.hero-copy>.tagline{font-size:8px!important;letter-spacing:1.2px}.hero h1{font-size:23px;margin:12px 0 15px}.cta{font-size:12px;padding:10px 15px;min-height:39px}.hero-aside{display:none}.section-title{font-size:23px;margin:20px 0 12px}.products{padding:0 9px 18px}.filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:2px 1px 8px;scrollbar-width:thin}.filters button{flex:0 0 auto}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-image{height:122px;padding:6px}.product-info{padding:9px}.product-info h3{font-size:12px;min-height:48px}.product-price{font-size:16px}.visit{padding:7px 9px;font-size:10px}.benefits{margin:8px!important;padding:15px 10px!important;gap:10px;font-size:12px}.benefits b{font-size:22px}.footer{padding:23px 6%!important}}
 @media(prefers-reduced-motion:reduce){.product,.nav.category-nav a.category-nav-link{transition:none!important}}
 
-</style>
-<script src="/supabase-config.js"></script>
 
-<style id="akini-header-brand-fix">
-/* Preserve AKINI's stylized A and orange swoosh, with a reserved mark width so it cannot cover AKINI. */
-.header .brand{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none}
-.header .brand .symbol{display:block!important;box-sizing:border-box;flex:0 0 70px;width:70px;margin:0;font-size:clamp(58px,6vw,78px);line-height:.8;font-weight:1000;font-style:italic;letter-spacing:-10px;color:var(--navy);position:relative}
-.header .brand .symbol::after{display:block!important;content:"";position:absolute;width:76px;height:7px;left:-6px;top:37px;background:linear-gradient(90deg,#ff5100,#ffb000);border-radius:100%;transform:rotate(-27deg)}
-.header .brandname{display:block;font-size:clamp(32px,3.2vw,45px);line-height:1.05;letter-spacing:-1px;white-space:nowrap}
-.header .brand .tagline{display:block;font-size:clamp(10px,1.1vw,15px);line-height:1.3;white-space:nowrap}
-@media(max-width:950px){.header{grid-template-columns:minmax(0,1fr) auto;column-gap:12px}.header .brand{gap:8px}.header .brand .symbol{flex-basis:60px;width:60px;font-size:62px;letter-spacing:-9px}.header .brand .symbol::after{width:54px;height:6px;left:-3px;top:32px}.header .brandname{font-size:34px}.header .brand .tagline{font-size:11px}}
-@media(max-width:600px){.topbar{height:auto;min-height:42px;gap:6px;flex-wrap:wrap;padding:6px 10px;line-height:1.35}.top-left{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;min-width:0}.top-left span{white-space:normal}.header{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:12px;gap:8px}.header .brand{gap:8px}.header .brand .symbol{flex-basis:48px;width:48px;font-size:52px;letter-spacing:-8px}.header .brand .symbol::after{width:43px;height:5px;left:-3px;top:27px}.header .brandname{font-size:29px}.header .brand .tagline{font-size:10px}.header-actions{gap:4px}}
 </style>
+
 </head>
 <body>
 <script src="/analytics-consent.js" defer></script>
