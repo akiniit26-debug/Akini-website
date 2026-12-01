@@ -103,6 +103,37 @@
 .nav.category-nav a.category-nav-link.home-link span{color:#fff!important}
 .nav.category-nav a.category-nav-link.lifestyle-link{background:#6550a5!important;background-color:#6550a5!important;color:#fff!important}
 .nav.category-nav a.category-nav-link.lifestyle-link span{color:#fff!important}
+
+/* AKINI premium ivory, champagne-gold and midnight-navy identity */
+:root{--navy:#14213d;--orange:#b89452;--blue:#b89452;--ink:#17233b;--muted:#6e6a60;--line:#e6ddca;--soft:#f4efe4}
+body{background:#f7f3e9;color:#17233b}
+.topbar{background:#14213d;color:#f7f3e9}
+.header{background:#f7f3e9}
+.header .brand{gap:12px}
+.header .brand .symbol{display:flex!important;align-items:center;justify-content:center;flex:0 0 74px;width:74px;height:78px;font-size:0!important;letter-spacing:0!important;color:transparent!important;position:relative}
+.header .brand .symbol::before{content:"";display:block;width:74px;height:78px;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 110'%3E%3Cg fill='none' stroke='%23b89452' stroke-width='8' stroke-linejoin='miter'%3E%3Cpath d='M8 100 50 10 92 100 M25 100 50 48 75 100 M32 75h36 M39 61h22'/%3E%3C/g%3E%3C/svg%3E")}
+.header .brand .symbol::after{display:none!important}
+.header .brandname{font-family:Georgia,'Times New Roman',serif!important;font-size:clamp(38px,3.8vw,52px)!important;font-weight:600;letter-spacing:2px!important;color:#14213d!important}
+.header .brand .tagline{font-family:Arial,sans-serif;font-size:11px!important;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#14213d!important}
+.category-nav{background:#f7f3e9;border-top:1px solid #e6ddca;border-bottom:1px solid #e6ddca}
+.nav.category-nav a.category-nav-link{background:#14213d!important;color:#fff!important;border:1px solid #b89452;box-shadow:0 3px 12px #14213d12}
+.nav.category-nav a.category-nav-link span{color:#d5b879!important}
+.nav.category-nav a.category-nav-link.home-link{background:#b89452!important;color:#14213d!important}
+.nav.category-nav a.category-nav-link.home-link span{color:#14213d!important}
+.nav.category-nav a.category-nav-link.lifestyle-link{background:#e8dfcc!important;color:#14213d!important}
+.nav.category-nav a.category-nav-link.lifestyle-link span{color:#b89452!important}
+.search input{background:#fffdf8;border-color:#d9cfba;color:#14213d}
+.search button,.cta,.add-cart,.discount{background:#b89452!important;color:#14213d!important}
+.visit{background:#14213d!important;color:#fff!important;border:1px solid #b89452}
+.product,.category,.card{border-color:#e6ddca}
+.product{background:#fffdf8}
+.product-price{color:#14213d!important}
+.rating-line,.stars{color:#b89452!important}
+.benefits{background:#14213d;color:#f7f3e9}
+.footer{background:#101a30;color:#f7f3e9}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b89452;outline-offset:3px}
+@media(max-width:950px){.header .brand .symbol{flex-basis:60px;width:60px;height:64px}.header .brand .symbol::before{width:60px;height:64px}.header .brandname{font-size:36px!important}}
+@media(max-width:600px){.header .brand .symbol{flex-basis:48px;width:48px;height:52px}.header .brand .symbol::before{width:48px;height:52px}.header .brandname{font-size:29px!important}.header .brand .tagline{font-size:9px!important;letter-spacing:1.2px}}
 </style>
 <script src="/supabase-config.js"></script>
 
@@ -122,7 +153,7 @@
 
 <a class="skip-link" href="#mainContent">Gå til indhold</a>
 <div class="topbar topbar-language-only"><div>🇮🇹 Italy　<select id="lang" aria-label="Choose website language"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
-<header class="header"><a class="brand" href="#"><div class="symbol">A</div><div><div class="brandname">AKINI</div><div class="tagline">I buy. I choose. I love.</div></div></a>
+<header class="header"><a class="brand" href="#"><div class="symbol" aria-label="AKINI monogram"></div><div><div class="brandname">AKINI</div><div class="tagline">I buy. I choose. I love.</div></div></a>
 <form class="search" id="searchForm"><input id="searchInput" placeholder="Search for pets, home & lifestyle products..." aria-label="Search products"><button aria-label="Search">⌕</button></form>
 <div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Wishlist</button><button type="button" onclick="openCart()"><b>🛒</b>Cart (<span id="cartCount">0</span>)</button></div></header>
 <button class="mobile-menu-toggle" type="button" aria-controls="siteNav" aria-expanded="false" onclick="toggleMobileMenu(this)">☰ Menu</button>
