@@ -15,7 +15,11 @@
     "created_at": "2026-11-25T23:39:39.1398+00:00",
     "updated_at": "2026-12-01T13:55:25.293939+00:00",
     "price": "€17.09",
-    "metadata_source": "FindTheDeal Amazon Italy listing; price observed in indexed offer"
+    "metadata_source": "FindTheDeal Amazon Italy listing; price observed in indexed offer",
+    "rating": 4.6,
+    "review_count": 3670,
+    "rating_source": "Desertcart ASIN-matched Amazon product listing for B0BR1RYYFQ; marketplace scope not specified",
+    "review_source": "Desertcart ASIN-matched Amazon product listing for B0BR1RYYFQ; marketplace scope not specified"
   },
   {
     "id": "brita-aluna-white-filter-jug-24l",
@@ -177,7 +181,14 @@
     "description_it": "Un power bank wireless magnetico da 10.000 mAh con supporto pieghevole integrato per guardare lo schermo del telefono senza tenere il dispositivo in mano. Supporta la ricarica wireless fino a 7,5 W e la ricarica via cavo tramite USB-C e USB-A. Verificare la compatibilità del dispositivo e della custodia magnetica prima dell'acquisto; le prestazioni della ricarica wireless dipendono dal telefono e dalla custodia.",
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
-    "updated_at": "2026-12-01T13:38:34.781368+00:00"
+    "updated_at": "2026-12-01T13:38:34.781368+00:00",
+    "price": "€34.99",
+    "rating": 4.4,
+    "review_count": 10374,
+    "metadata_source": "FindTheDeal Amazon.it listing for exact ASIN B09P8CX1X7; price €34.99",
+    "price_checked_at": "2026-11-13",
+    "rating_source": "Fiuta Offerte Amazon customer review snapshot for Anker 633 A1641; checked 2026-11-13",
+    "review_source": "Fiuta Offerte Amazon customer review snapshot for Anker 633 A1641; checked 2026-11-13"
   },
   {
     "id": "supvan-e10-bluetooth-label-maker",
