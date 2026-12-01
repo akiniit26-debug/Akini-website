@@ -264,7 +264,9 @@
     "updated_at": "2026-12-01T13:48:00.511365+00:00",
     "rating": 4.3,
     "review_count": 48796,
-    "metadata_source": "UnboxRank Amazon rating snapshot 2026-11-08; no current Amazon.it price verified"
+    "metadata_source": "Guida in Italiano; Amazon.it product page price observed 2026-11-24",
+    "price": "€41.81",
+    "price_checked_at": "2026-11-24"
   },
   {
     "id": "furminator-deshedding-tool-m-medium-long-hair",
