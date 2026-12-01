@@ -148,6 +148,13 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         });
         const visit = card.querySelector('a.visit');
         if (visit) visit.textContent = t.visit;
+        const imageLink = card.querySelector('a.image-shop-link');
+        if (imageLink) {
+          imageLink.href = product.url;
+          imageLink.target = '_blank';
+          imageLink.rel = 'sponsored nofollow noopener';
+          imageLink.setAttribute('aria-label', 'Shop ' + name + ' on Amazon');
+        }
 
         const save = card.querySelector('.save');
         if (save) save.setAttribute('aria-label', 'Save ' + name + ' to wishlist');
