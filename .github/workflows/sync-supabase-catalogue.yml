@@ -7,6 +7,7 @@ on:
       - '.github/scripts/sync_supabase_catalogue.py'
       - '.github/scripts/sync_products.py'
       - '.github/scripts/translate_products.py'
+      - '.github/scripts/prune_locale_hreflang.py'
       - 'supabase-config.js'
       - 'products.json'
       - 'language-config.js'
@@ -39,12 +40,14 @@ jobs:
         run: python3 .github/scripts/translate_products.py
       - name: Build English and Italian homepages
         run: python3 .github/scripts/sync_products.py
+      - name: Remove unsupported language alternate links
+        run: python3 .github/scripts/prune_locale_hreflang.py
       - name: Validate SEO metadata and sitemap
         run: python3 .github/scripts/check_seo_metadata.py
       - name: Commit catalogue and generated pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add products.json index*.html ui_translations.json
+          git add products.json *.html ui_translations.json
           git diff --cached --quiet || git commit -m "Sync and translate AKINI catalogue"
           git push
