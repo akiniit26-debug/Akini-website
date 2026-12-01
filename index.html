@@ -95,6 +95,14 @@
 .category-nav .home-link{background:#a44700}
 .category-nav .lifestyle-link{background:#6550a5}
 @media(max-width:600px){.category-nav{display:none;flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}.category-nav.open{display:flex}.category-nav .category-nav-link{min-width:0;justify-content:flex-start;padding:12px 18px;font-size:16px}}
+
+/* Explicitly lock category button colours against legacy first-link styles */
+.nav.category-nav a.category-nav-link.pets-link{background:#1769aa!important;background-color:#1769aa!important;color:#fff!important}
+.nav.category-nav a.category-nav-link.pets-link span{color:#fff!important}
+.nav.category-nav a.category-nav-link.home-link{background:#a44700!important;background-color:#a44700!important;color:#fff!important}
+.nav.category-nav a.category-nav-link.home-link span{color:#fff!important}
+.nav.category-nav a.category-nav-link.lifestyle-link{background:#6550a5!important;background-color:#6550a5!important;color:#fff!important}
+.nav.category-nav a.category-nav-link.lifestyle-link span{color:#fff!important}
 </style>
 <script src="/supabase-config.js"></script>
 
