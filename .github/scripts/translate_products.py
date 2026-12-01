@@ -10,13 +10,7 @@ from pathlib import Path
 
 PRODUCTS = Path("products.json")
 API_KEY = os.environ.get("DEEPL_API_KEY", "").strip()
-TARGET_LANGUAGES = {
-    "bg": "BG", "cs": "CS", "da": "DA", "de": "DE", "el": "EL",
-    "es": "ES", "et": "ET", "fi": "FI", "fr": "FR", "hr": "HR",
-    "hu": "HU", "it": "IT", "lt": "LT", "lv": "LV", "nl": "NL",
-    "pl": "PL", "pt": "PT-PT", "ro": "RO", "sk": "SK", "sl": "SL",
-    "sv": "SV",
-}
+TARGET_LANGUAGES = {"it": "IT"}
 BATCH_SIZE = 40
 
 class QuotaExceededError(RuntimeError):
@@ -122,7 +116,7 @@ def main():
         encoding="utf-8",
     )
     print(f"DeepL completed: {translated} fields translated across {len(TARGET_LANGUAGES)} supported languages.")
-    print("Irish (ga) and Maltese (mt) are not supported by this DeepL target-language configuration and retain the existing fallback.")
+    print("Only Italian product translations are maintained; AKINI supports English and Italian only.")
 
 if __name__ == "__main__":
     main()
