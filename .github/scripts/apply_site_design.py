@@ -58,6 +58,16 @@ def update_homepage(path: Path, source: str) -> str:
         if n != 1:
             raise SystemExit(f"{path}: could not add catalogue sorting controls")
     source = re.sub(r'<dialog id="cartDialog"[\s\S]*?</dialog>\s*', '', source, count=1)
+    # Remove obsolete cart state and handlers: AKINI sends shoppers to retailers and has no checkout/cart.
+    source = re.sub(r"""<span id="cartCount"[^>]*>[\s\S]*?</span>""", "", source, count=1)
+    source = re.sub(r"""const cartDialog = document\.getElementById\('cartDialog'\);\s*""", "", source, count=1)
+    source = re.sub(r"""const cartItems = document\.getElementById\('cartItems'\);\s*const cartTotal = document\.getElementById\('cartTotal'\);\s*""", "", source, count=1)
+    source = re.sub(r"""let cart = readStore\('akiniCart', \[\]\)\.filter\(item =>[\s\S]*?\n\)\.map\(item => \(\{\.\.\.item, id: item\.id \|\| legacyProductIds\[item\.name\] \|\| item\.name\}\)\);\s*""", "", source, count=1)
+    source = re.sub(r"""function updateCartCount\(\) \{[\s\S]*?\n\}\s*""", "", source, count=1)
+    source = re.sub(r"""function openCart\(\) \{[\s\S]*?\n\}\nfunction changeQty\(index, amount\) \{[\s\S]*?\n\}\nfunction closeCart\(\) \{[^\n]*\}\n""", "", source, count=1)
+    source = source.replace("updateCartCount();\n", "")
+    source = source.replace("try { localStorage.removeItem('akiniCart'); } catch (_) {}", "")
+    source = source.replace("function readStore(key, fallback) {", "try { localStorage.removeItem('akiniCart'); } catch (_) {}\nfunction readStore(key, fallback) {")
     source, n = re.subn(
         r'\s*const button = document\.createElement\(\x27button\x27\);\s*'
         r'button\.type = \x27button\x27; button\.className = \x27add-cart\x27;[\s\S]*?'
