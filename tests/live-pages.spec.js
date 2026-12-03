@@ -196,8 +196,9 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
 
   await page.locator('#name').fill('AKINI Test Product');
   await page.locator('#category').selectOption('Home');
-  await page.locator('#image').fill('https://example.com/test-image.jpg');
-  await page.locator('#url').fill('https://example.com/test-product');
+  await page.locator('#asin').fill('B000000001');
+  await page.locator('#image').fill('https://m.media-amazon.com/images/I/test.jpg');
+  await page.locator('#url').fill('https://www.amazon.it/dp/B000000001?tag=akiniit26-21');
   await page.locator('#price').fill('€24.99');
   await page.locator('#rating').fill('4.7');
   await page.locator('#review_count').fill('125');
