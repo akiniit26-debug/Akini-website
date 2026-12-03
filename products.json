@@ -597,5 +597,30 @@
     "price_checked_at": "2026-12-03",
     "image_verified_at": "2026-12-03",
     "metadata_checked_at": "2026-12-03"
+  },
+  {
+    "id": "samsonite-guardit-classy-20-cabin-backpack-stone-grey",
+    "name": "Samsonite Guardit Classy 2.0 Cabin Backpack, Stone Grey, 40 × 30 × 20 cm",
+    "name_it": "Zaino da cabina Samsonite Guardit Classy 2.0, grigio pietra, 40 × 30 × 20 cm",
+    "category": "Lifestyle",
+    "image": "https://m.media-amazon.com/images/I/71IzrPmfJmL._AC_SL1500_.jpg",
+    "url": "https://www.amazon.it/dp/B0H1C3X198?tag=akiniit26-21",
+    "asin": "B0H1C3X198",
+    "brand": "Samsonite",
+    "subcategory": "Travel Backpacks",
+    "description": "A compact 25-litre cabin backpack sized 40 × 30 × 20 cm, suitable for many under-seat airline baggage allowances. It has a laptop compartment for devices up to 15.6 inches, organiser pockets and a water-repellent outer fabric made with recycled PET. Check your airline’s current cabin-bag rules before travelling.",
+    "description_it": "Zaino da cabina compatto da 25 litri, con dimensioni di 40 × 30 × 20 cm, adatto alle misure del bagaglio da posizionare sotto il sedile di molte compagnie aeree. Include uno scomparto per laptop fino a 15,6 pollici, tasche organizer e tessuto esterno idrorepellente realizzato con PET riciclato. Prima del viaggio, verifica le regole aggiornate della compagnia aerea.",
+    "active": true,
+    "price": "€58.11",
+    "rating": 4.7,
+    "review_count": 99,
+    "trend_label": "Travel pick",
+    "image_source": "Amazon.it exact ASIN B0H1C3X198 product gallery image, Stone Grey variant",
+    "metadata_source": "Amazon.it exact ASIN product page: €58.11, 4.7/5, 99 ratings; checked 2026-12-03",
+    "rating_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
+    "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
+    "price_checked_at": "2026-12-03",
+    "image_verified_at": "2026-12-03",
+    "metadata_checked_at": "2026-12-03"
   }
 ]
