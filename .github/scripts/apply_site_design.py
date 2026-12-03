@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Apply AKINI's consistent Amazon-inspired affiliate storefront presentation.
+Idempotent: safe to run after every catalogue regeneration.
+"""
+from pathlib import Path
+import re
+
+ROOT = Path(".")
+CSS_LINK = '<link rel="stylesheet" href="/akini-storefront.css?v=1">'
+
+def update_homepage(path: Path, source: str) -> str:
+    italian = path.name == "index-it.html"
+    message = ("Sito indipendente di scoperta prodotti · Acquisto sul sito del rivenditore · Si applicano le condizioni del rivenditore"
+               if italian else
+               "Independent product discovery · Checkout on retailer sites · Retailer terms apply")
+    lang_label = "Scegli la lingua del sito web" if italian else "Choose website language"
+    topbar = (
+        '<div class="topbar topbar-language-only">'
+        f'<span class="topbar-message">{message}</span>'
+        f'<div>🇮🇹 {"Italia" if italian else "Italy"}　'
+        f'<select id="lang" aria-label="{lang_label}">'
+        '<option value="en">English</option><option value="it">Italiano</option>'
+        '</select></div></div>'
+    )
+    source, n = re.subn(
+        r'<div class="topbar topbar-language-only">[\s\S]*?</div></div>',
+        topbar, source, count=1
+    )
+    if n != 1:
+        raise SystemExit(f"{path}: could not safely locate the language strip")
+    wishlist_label = "Lista dei desideri" if italian else "Wishlist"
+    actions = (
+        '<div class="header-actions">'
+        f'<button type="button" onclick="showWishlist()"><b>♡</b>{wishlist_label}</button>'
+        '<span id="cartCount" hidden aria-hidden="true">0</span></div>'
+    )
+    source, n = re.subn(r'<div class="header-actions">[\s\S]*?</div></header>',
+                       actions + '</header>', source, count=1)
+    if n != 1:
+        raise SystemExit(f"{path}: could not safely locate header actions")
+    sort_label = "Ordina per" if italian else "Sort by"
+    results_label = "prodotti" if italian else "products"
+    toolbar = (
+        '<div class="catalog-toolbar">'
+        f'<span id="resultCount" aria-live="polite">— {results_label}</span>'
+        f'<label>{sort_label} <select id="sortProducts" aria-label="{sort_label}">'
+        f'<option value="featured">{"In evidenza" if italian else "Featured"}</option>'
+        f'<option value="price-low">{"Prezzo: dal più basso" if italian else "Price: low to high"}</option>'
+        f'<option value="price-high">{"Prezzo: dal più alto" if italian else "Price: high to low"}</option>'
+        f'<option value="rating">{"Valutazione più alta" if italian else "Top rated"}</option>'
+        '</select></label></div>'
+    )
+    if 'id="sortProducts"' not in source:
+        source, n = re.subn(
+            r'(<h2 class="section-title">[\s\S]*?</h2>)',
+            lambda m: m.group(1) + toolbar, source, count=1
+        )
+        if n != 1:
+            raise SystemExit(f"{path}: could not add catalogue sorting controls")
+    source = re.sub(r'<dialog id="cartDialog"[\s\S]*?</dialog>\s*', '', source, count=1)
+    source, n = re.subn(
+        r'\s*const button = document\.createElement\(\x27button\x27\);\s*'
+        r'button\.type = \x27button\x27; button\.className = \x27add-cart\x27;[\s\S]*?'
+        r'card\.querySelector\(\x27\.product-actions\x27\)\.prepend\(button\);',
+        '', source, count=1
+    )
+    if n != 1:
+        raise SystemExit(f"{path}: could not safely remove legacy cart action")
+    count_code = (
+        "  const resultCount = document.getElementById('resultCount');\n"
+        "  if (resultCount) resultCount.textContent = count + ' " + results_label + "';"
+    )
+    if "const resultCount = document.getElementById('resultCount')" not in source:
+        source = source.replace(
+            "  empty.style.display = count ? 'none' : 'block';",
+            "  empty.style.display = count ? 'none' : 'block';\n" + count_code,
+            1
+        )
+    sort_code = """
+const sortProducts = document.getElementById('sortProducts');
+if (sortProducts) sortProducts.addEventListener('change', () => {
+  const mode = sortProducts.value;
+  const ordered = [...cards];
+  const priceOf = card => {
+    const raw = card.querySelector('.product-price')?.textContent || '';
+    const n = Number(raw.replace(/[^0-9,.-]/g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
+  };
+  const ratingOf = card => {
+    const raw = card.querySelector('.rating-line')?.textContent || '';
+    const n = Number((raw.match(/[0-5](?:[.,][0-9])?/) || ['0'])[0].replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+  };
+  if (mode === 'price-low') ordered.sort((a,b) => priceOf(a)-priceOf(b));
+  if (mode === 'price-high') ordered.sort((a,b) => priceOf(b)-priceOf(a));
+  if (mode === 'rating') ordered.sort((a,b) => ratingOf(b)-ratingOf(a));
+  ordered.forEach(card => document.getElementById('productGrid').append(card));
+});
+"""
+    if "const sortProducts = document.getElementById('sortProducts')" not in source:
+        source = source.replace(
+            "searchInput.addEventListener('input', updateProducts);",
+            "searchInput.addEventListener('input', updateProducts);\n" + sort_code,
+            1
+        )
+    return source
+
+for path in sorted(ROOT.glob("*.html")):
+    source = path.read_text(encoding="utf-8")
+    if path.name in ("index.html", "index-it.html"):
+        source = update_homepage(path, source)
+    if CSS_LINK not in source:
+        if "</head>" not in source:
+            raise SystemExit(f"{path}: missing closing head tag")
+        source = source.replace("</head>", CSS_LINK + "\n</head>", 1)
+    path.write_text(source, encoding="utf-8")
+    print(f"Styled {path.name}")
