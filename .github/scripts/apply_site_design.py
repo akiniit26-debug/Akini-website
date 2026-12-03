@@ -125,5 +125,23 @@ for path in sorted(ROOT.glob("*.html")):
         if "</head>" not in source:
             raise SystemExit(f"{path}: missing closing head tag")
         source = source.replace("</head>", CSS_LINK + "\n</head>", 1)
+    # Keep every Italian page's footer navigation inside the Italian page set.
+    if path.name.endswith("-it.html"):
+        footer_match = re.search(r"<footer\b[\s\S]*?</footer>", source, flags=re.IGNORECASE)
+        if footer_match:
+            footer = footer_match.group(0)
+            localized_links = {
+                "about.html": "about-it.html",
+                "contact.html": "contact-it.html",
+                "affiliate-disclosure.html": "affiliate-disclosure-it.html",
+                "guides.html": "guides-it.html",
+                "editorial-policy.html": "editorial-policy-it.html",
+                "privacy-policy.html": "privacy-policy-it.html",
+                "cookie-policy.html": "cookie-policy-it.html",
+                "terms.html": "terms-it.html",
+            }
+            for english_page, italian_page in localized_links.items():
+                footer = footer.replace(f'href="{english_page}"', f'href="{italian_page}"')
+            source = source[:footer_match.start()] + footer + source[footer_match.end():]
     path.write_text(source, encoding="utf-8")
     print(f"Styled {path.name}")
