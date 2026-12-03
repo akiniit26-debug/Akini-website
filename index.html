@@ -51,7 +51,7 @@
 .skip-link{position:absolute;left:-9999px;top:8px;z-index:9999;background:#fff;color:#062b52;padding:12px;border:2px solid #062b52;border-radius:8px}.skip-link:focus{left:8px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff7900;outline-offset:3px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* Accessibility and image-performance refinements */
 .nav a:first-child,.hero-logo span,.hero-aside span{color:#a44700}
-.cta,.discount,.add-cart,.search button{background:#a44700;color:#fff}
+.cta,.discount,.search button{background:#a44700;color:#fff}
 .stars{color:#8a5a00}
 .save{color:#526174}
 .save.saved{color:#b4233a}
@@ -162,7 +162,7 @@ body{background:var(--ak-ivory)!important;color:var(--ak-ink)!important;font-fam
 .rating-line,.stars{color:#a27b35!important}
 .visit{background:var(--ak-navy)!important;color:#fff!important;border:1px solid var(--ak-gold);border-radius:6px;padding:8px 12px;font-size:11px}
 .save{color:#7c7568}
-.add-cart,.search button,.discount{background:var(--ak-gold)!important;color:var(--ak-navy)!important}
+.search button,.discount{background:var(--ak-gold)!important;color:var(--ak-navy)!important}
 .benefits{max-width:1420px;margin:4px auto 18px!important;padding:22px 18px!important;border-radius:10px!important;background:var(--ak-navy)!important;color:var(--ak-ivory)!important;box-shadow:0 5px 18px #14213d12}
 .benefits small{color:#e5dcc9!important}
 .disclosure{max-width:1200px;color:var(--ak-muted);font-size:11px;line-height:1.65}
@@ -247,6 +247,7 @@ const empty = document.getElementById('empty');
 const wishlistDialog = document.getElementById('wishlistDialog');
 const wishlistItems = document.getElementById('wishlistItems');
 let active = 'All';
+
 
 try { localStorage.removeItem('akiniCart'); } catch (_) {}
 function readStore(key, fallback) {
