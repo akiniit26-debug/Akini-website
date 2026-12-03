@@ -47,6 +47,8 @@ jobs:
     steps:
       - name: Check out website
         uses: actions/checkout@v7
+      - name: Validate active catalogue and affiliate metadata
+        run: python3 .github/scripts/validate_catalogue.py
       - name: Build homepages from the current catalogue source
         run: python3 .github/scripts/sync_products.py
       - name: Remove unsupported language alternate links

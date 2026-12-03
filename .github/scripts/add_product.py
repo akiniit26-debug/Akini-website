@@ -54,6 +54,28 @@ if not asin:
 if asin and not re.fullmatch(r"[A-Z0-9]{10}", asin):
     raise SystemExit("ASIN must be exactly 10 letters/numbers")
 
+# This workflow publishes products as active by default: require complete,
+# exact Amazon.it metadata before writing a product to the public catalogue.
+if not price:
+    raise SystemExit("An active product requires a verified current price")
+if rating is None:
+    raise SystemExit("An active product requires a verified rating")
+if review_count is None:
+    raise SystemExit("An active product requires a verified review count")
+if not asin:
+    raise SystemExit("An active Amazon.it product requires its 10-character ASIN")
+parsed_retailer = urlparse(retailer_url)
+if parsed_retailer.hostname not in {"amazon.it", "www.amazon.it"}:
+    raise SystemExit("Active AKINI products must link to Amazon.it")
+linked_asin = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})(?:/|$)", parsed_retailer.path, re.I)
+if not linked_asin or linked_asin.group(1).upper() != asin:
+    raise SystemExit("Amazon.it product URL must contain the same ASIN")
+from urllib.parse import parse_qs
+if parse_qs(parsed_retailer.query).get("tag", [None])[0] != "akiniit26-21":
+    raise SystemExit("Amazon.it URL must include AKINI tracking tag akiniit26-21")
+if not re.fullmatch(r"€\s*\d+(?:[.,]\d{1,2})?", price):
+    raise SystemExit("Price must be a valid euro amount, e.g. €16.14")
+
 path = Path("products.json")
 try:
     products = json.loads(path.read_text(encoding="utf-8"))
