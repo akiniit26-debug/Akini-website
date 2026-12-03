@@ -74,6 +74,7 @@ def update_homepage(path: Path, source: str) -> str:
         r'card\.querySelector\(\x27\.product-actions\x27\)\.prepend\(button\);',
         '', source, count=1
     )
+    count_code = (
         "  const resultCount = document.getElementById('resultCount');\n"
         "  if (resultCount) resultCount.textContent = count + ' " + results_label + "';"
     )
