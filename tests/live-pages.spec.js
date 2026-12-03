@@ -6,7 +6,7 @@ const activeProducts = catalogue.filter(product => product && product.active !==
 const expectedProductCount = activeProducts.length;
 const expectedPriceCount = activeProducts.filter(product => String(product.price || '').trim()).length;
 const expectedRatingCount = activeProducts.filter(product => product.rating !== null && product.rating !== '' && Number.isFinite(Number(product.rating)) && Number(product.rating) >= 0 && Number(product.rating) <= 5).length;
-const expectedCatCount = activeProducts.filter(product => product.subcategory === 'Cat').length;
+const expectedCatCount = activeProducts.filter(product => String(product.subcategory || '').toLowerCase().includes('cat')).length;
 if (expectedProductCount === 0) throw new Error('products.json has no active products to test.');
 const pages = [
   '/', '/index-it.html',
