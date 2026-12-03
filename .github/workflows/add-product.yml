@@ -27,20 +27,20 @@ on:
         required: true
         type: string
       asin:
-        description: Amazon ASIN (optional)
-        required: false
+        description: Exact Amazon.it ASIN (required for active products)
+        required: true
         type: string
       price:
-        description: Verified current price (optional, e.g. €16.14)
-        required: false
+        description: Verified current Amazon.it price (e.g. €16.14)
+        required: true
         type: string
       rating:
-        description: Verified rating from 0 to 5 (optional)
-        required: false
+        description: Verified Amazon.it rating from 0 to 5
+        required: true
         type: number
       review_count:
-        description: Verified review count (optional)
-        required: false
+        description: Verified Amazon.it review count
+        required: true
         type: number
       description:
         description: Short description (English)
@@ -79,6 +79,8 @@ jobs:
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
         run: python3 .github/scripts/translate_products.py
+      - name: Validate active catalogue and affiliate metadata
+        run: python3 .github/scripts/validate_catalogue.py
       - name: Build English and Italian homepages
         run: python3 .github/scripts/sync_products.py
       - name: Commit product catalogue and homepages
