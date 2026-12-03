@@ -32,7 +32,7 @@ def update_homepage(path: Path, source: str) -> str:
     actions = (
         '<div class="header-actions">'
         f'<button type="button" onclick="showWishlist()"><b>♡</b>{wishlist_label}</button>'
-        '<span id="cartCount" hidden aria-hidden="true">0</span></div>'
+        '</div>'
     )
     source, n = re.subn(r'<div class="header-actions">[\s\S]*?</div></header>',
                        actions + '</header>', source, count=1)
@@ -74,8 +74,6 @@ def update_homepage(path: Path, source: str) -> str:
         r'card\.querySelector\(\x27\.product-actions\x27\)\.prepend\(button\);',
         '', source, count=1
     )
-    if n != 1:
-    count_code = (
         "  const resultCount = document.getElementById('resultCount');\n"
         "  if (resultCount) resultCount.textContent = count + ' " + results_label + "';"
     )
