@@ -47,7 +47,9 @@ jobs:
     steps:
       - name: Check out website
         uses: actions/checkout@v7
-      - name: Apply storefront design to all public pages\n        run: python3 .github/scripts/apply_site_design.py\n      - name: Set up Node.js
+      - name: Apply storefront design to all public pages
+        run: python3 .github/scripts/apply_site_design.py
+      - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
