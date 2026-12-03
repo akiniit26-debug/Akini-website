@@ -198,21 +198,22 @@ body{background:#ffffff!important;color:#29251f!important}a{color:#8e754e}a:hove
 .hero{border-color:#e6ddce!important;box-shadow:0 10px 32px #211d180d!important}.hero:after{background:linear-gradient(90deg,#b79a68,#e2d1ad,#211d18)!important}.hero-logo,.hero h1,.section-title,h1,h2,h3{color:#29251f}.hero h1 em,.hero-logo span{color:#9a7b49!important}.cta,.visit,.back,.btn{background:#211d18!important;color:#fffdf8!important;border:1px solid #b79a68!important;border-radius:6px!important}.filters button{background:#fffdf8!important;color:#514638!important;border:1px solid #dfd3bf!important;border-radius:6px!important}.filters button.active{background:#211d18!important;color:#fffdf8!important;border-color:#b79a68!important}.product,article,.paper,.wrap,.card{background:#fffdf8!important;border-color:#e6ddce!important;box-shadow:0 5px 20px #211d180a!important}.product-image{background:#f1ece2!important}.product-info h3,.product-price,h2 a,.read{color:#29251f!important}.rating-line,.stars{color:#9b7c48!important}.notice{background:#f1eadc!important;border-left-color:#b79a68!important}th{background:#eee6d8!important;color:#29251f!important}th,td{border-color:#e6ddce!important}.product a,.sources a,.paper a,.wrap a{color:#8e754e}.product .visit,.paper .cta{color:#fffdf8!important}.benefits{background:#29251f!important;color:#f6f2e9!important;border:1px solid #b79a68!important}.benefits small{color:#e4d8c3!important}footer,.footer{background:#211d18!important;color:#eee5d6!important;border-color:#b79a68!important}footer a,.footer a{color:#d2b987!important}footer small,.footer small{color:#d9d0c1!important}.skip-link{background:#fffdf8!important;color:#211d18!important;border-color:#b79a68!important}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b79a68!important;outline-offset:3px}#akini-cookie-banner{background:#fffdf8!important;border-color:#e6ddce!important;color:#29251f!important}#akini-cookie-accept{background:#b79a68!important;color:#211d18!important}#akini-cookie-settings{background:#211d18!important;border:1px solid #b79a68!important}
 @media(max-width:600px){.hero{background-color:#ffffff!important}.nav.category-nav a.category-nav-link{box-shadow:0 3px 12px #211d1814!important}}
 </style>
+<link rel="stylesheet" href="/akini-storefront.css?v=1">
 </head>
 <body>
 <script src="/analytics-consent.js" defer></script>
 
 <a class="skip-link" href="#mainContent">Vai al contenuto</a>
-<div class="topbar topbar-language-only"><div>🇮🇹 Italia　<select id="lang" aria-label="Scegli la lingua del sito web"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
+<div class="topbar topbar-language-only"><span class="topbar-message">Sito indipendente di scoperta prodotti · Acquisto sul sito del rivenditore · Si applicano le condizioni del rivenditore</span><div>🇮🇹 Italia　<select id="lang" aria-label="Scegli la lingua del sito web"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
 <header class="header"><a class="brand" href="#"><div class="symbol" aria-label="AKINI monogram"></div><div><div class="brandname">AKINI</div><div class="tagline">Compro. Scelgo. Amo.</div></div></a>
 <form class="search" id="searchForm"><input id="searchInput" placeholder="Cerca animali domestici, prodotti per la casa e lo stile di vita..." aria-label="Cerca prodotti"><button aria-label="Cerca">⌕</button></form>
-<div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Lista dei desideri</button><button type="button" onclick="openCart()"><b>🛒</b>Carrello (<span id="cartCount">0</span>)</button></div></header>
+<div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Lista dei desideri</button><span id="cartCount" hidden aria-hidden="true">0</span></div></header>
 <button class="mobile-menu-toggle" type="button" aria-controls="siteNav" aria-expanded="false" onclick="toggleMobileMenu(this)">☰ Menu</button>
 <nav class="nav category-nav" id="siteNav" aria-label="Categorie di prodotti"><a class="category-nav-link pets-link" href="#products" data-category="Pets"><span>🐾</span> Animali</a><a class="category-nav-link home-link" href="#products" data-category="Home"><span>⌂</span> Casa</a><a class="category-nav-link lifestyle-link" href="#products" data-category="Lifestyle"><span>◇</span> Lifestyle</a></nav>
 <main id="mainContent">
 <section class="hero"><div class="hero-copy"><div class="hero-logo">A<span>KINI</span></div><div class="tagline">Compro. Scelgo. Amo.</div><h1>Tutto ciò che serve per il tuo<br><em>Animali domestici, Casa</em> e lo stile di vita!</h1><a class="cta" href="guides.html">Scopri le guide all'acquisto →</a></div><aside class="hero-aside"><strong>Happy Pets,<br>Una versione più felice di te!</strong><p><span>✔</span> Scopri alcune risorse utili<br><span>✔</span> Confronta le offerte dei rivenditori<br><span>✔</span> Acquista direttamente dai rivenditori</p></aside></section>
 
-<section class="products" id="products"><h2 class="section-title">Suggerimenti su prodotti selezionati</h2><div class="filters"><button class="active" data-filter="All">Tutto</button><button data-filter="Pets">Animali domestici</button><button data-filter="Cat">Gatti</button><button data-filter="Home">Casa</button><button data-filter="Lifestyle">Stile di vita</button><button data-filter="BlackFriday">Black Friday</button></div>
+<section class="products" id="products"><h2 class="section-title">Suggerimenti su prodotti selezionati</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">— prodotti</span><label>Ordina per <select id="sortProducts" aria-label="Ordina per"><option value="featured">In evidenza</option><option value="price-low">Prezzo: dal più basso</option><option value="price-high">Prezzo: dal più alto</option><option value="rating">Valutazione più alta</option></select></label></div><div class="filters"><button class="active" data-filter="All">Tutto</button><button data-filter="Pets">Animali domestici</button><button data-filter="Cat">Gatti</button><button data-filter="Home">Casa</button><button data-filter="Lifestyle">Stile di vita</button><button data-filter="BlackFriday">Black Friday</button></div>
 <div class="product-grid" id="productGrid">
 <article class="product" data-category="Home" data-product-id="amazon-basics-lazy-susan-2-tier-305cm" data-black-friday="false" data-name="vassoio girevole a due ripiani amazon basics, 30,5 cm un organizer girevole trasparente a due ripiani per armadi, frigoriferi e scaffali della dispensa. le sue dimensioni di 30,5 cm consentono di tenere a portata di mano spezie, oli e condimenti; i vassoi in plastica senza bpa sono dotati di superfici antiscivolo."><div class="product-image"><img src="https://images-na.ssl-images-amazon.com/images/I/71X6C%2BPKJmL.jpg" alt="Vassoio girevole a due ripiani Amazon Basics, 30,5 cm" loading="eager" decoding="async"></div><div class="product-info"><h3>Vassoio girevole a due ripiani Amazon Basics, 30,5 cm</h3><div class="product-price">€17.09</div><div class="rating-line">★ 4.6/5 <small>(3,670 recensioni)</small></div><p class="price-note">Il prezzo e la disponibilità possono subire variazioni. Per informazioni aggiornate, rivolgersi al rivenditore.</p><p style="font-size:12px;color:#64748b;margin:4px 0">Un organizer girevole trasparente a due ripiani per armadi, frigoriferi e scaffali della dispensa. Le sue dimensioni di 30,5 cm consentono di tenere a portata di mano spezie, oli e condimenti; i vassoi in plastica senza BPA sono dotati di superfici antiscivolo.</p><div class="product-actions"><a class="visit" href="https://www.amazon.it/dp/B0BR1RYYFQ?tag=akiniit26-21" target="_blank" rel="sponsored nofollow noopener">Vedi presso il rivenditore</a></div></div></article>
 <article class="product" data-category="Home" data-product-id="brita-aluna-white-filter-jug-24l" data-black-friday="false" data-name="caraffa filtrante brita aluna white da 2,4 l con filtro maxtra pro una caraffa filtrante da 2,4 litri, adatta al frigorifero, con una capacità di 1,4 litri di acqua filtrata, un promemoria digitale brita memo e una cartuccia maxtra pro all-in-1. il filtro è progettato per ridurre il cloro, il calcare e alcune impurità; seguire le indicazioni del produttore per la sostituzione."><div class="product-image"><img src="https://www.beattys.ie/cdn/shop/files/10210758-953849.jpg?v=1712710283&amp;width=1214" alt="Caraffa filtrante BRITA Aluna White da 2,4 L con filtro MAXTRA PRO" loading="lazy" decoding="async"></div><div class="product-info"><h3>Caraffa filtrante BRITA Aluna White da 2,4 L con filtro MAXTRA PRO</h3><div class="product-price">€19.99</div><div class="rating-line">★ 4.3/5 <small>(5,119 recensioni)</small></div><p class="price-note">Il prezzo e la disponibilità possono subire variazioni. Per informazioni aggiornate, rivolgersi al rivenditore.</p><p style="font-size:12px;color:#64748b;margin:4px 0">Una caraffa filtrante da 2,4 litri, adatta al frigorifero, con una capacità di 1,4 litri di acqua filtrata, un promemoria digitale BRITA Memo e una cartuccia MAXTRA PRO All-in-1. Il filtro è progettato per ridurre il cloro, il calcare e alcune impurità; seguire le indicazioni del produttore per la sostituzione.</p><div class="product-actions"><a class="visit" href="https://www.amazon.it/dp/B0BSXDN3TK?tag=akiniit26-21" target="_blank" rel="sponsored nofollow noopener">Vedi presso il rivenditore</a></div></div></article>
@@ -236,11 +237,6 @@ body{background:#ffffff!important;color:#29251f!important}a{color:#8e754e}a:hove
 <section class="benefits"><div><b>🚚</b>Spedizione<small>Si applicano le condizioni del rivenditore</small></div><div><b>🛡</b>Cassa del rivenditore<small>Pagamenti gestiti dal rivenditore</small></div><div><b>🎧</b>Contatta AKINI<small>Domande e commenti</small></div><div><b>↻</b>Resi<small>Si applicano le condizioni del rivenditore</small></div></section>
 
 </main>
-<dialog id="cartDialog" aria-labelledby="cartDialogTitle" style="border:0;border-radius:16px;padding:22px;width:min(92%,440px);box-shadow:0 12px 45px #0004;color:var(--ink)">
-<h2 id="cartDialogTitle">Il tuo carrello AKINI</h2><div id="cartItems"></div><p id="cartTotal" style="font-weight:800"></p>
-<p style="font-size:12px;color:var(--muted)">Si tratta solo di un elenco di prodotti selezionati. AKINI non effettua pagamenti né ordina prodotti. Gli acquisti vengono effettuati sui siti web dei rivenditori.</p>
-<button type="button" onclick="closeCart()" style="background:var(--navy);color:white;border:0;border-radius:22px;padding:10px 18px">Continua lo shopping</button>
-</dialog>
 <dialog id="wishlistDialog" aria-labelledby="wishlistDialogTitle" style="border:0;border-radius:16px;padding:22px;width:min(92%,440px);box-shadow:0 12px 45px #0004;color:var(--ink)">
 <h2 id="wishlistDialogTitle">La tua lista dei desideri AKINI</h2><div id="wishlistItems"></div>
 <button type="button" onclick="closeWishlist()" style="background:var(--navy);color:white;border:0;border-radius:22px;padding:10px 18px">Chiudi</button>
@@ -295,6 +291,8 @@ function updateProducts() {
     if (show) count++;
   });
   empty.style.display = count ? 'none' : 'block';
+  const resultCount = document.getElementById('resultCount');
+  if (resultCount) resultCount.textContent = count + ' prodotti';
 }
 function setFilter(value) {
   active = value;
@@ -321,6 +319,27 @@ document.getElementById('searchForm').addEventListener('submit', e => {
 });
 searchInput.addEventListener('input', updateProducts);
 
+const sortProducts = document.getElementById('sortProducts');
+if (sortProducts) sortProducts.addEventListener('change', () => {
+  const mode = sortProducts.value;
+  const ordered = [...cards];
+  const priceOf = card => {
+    const raw = card.querySelector('.product-price')?.textContent || '';
+    const n = Number(raw.replace(/[^0-9,.-]/g, '').replace(',', '.'));
+    return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
+  };
+  const ratingOf = card => {
+    const raw = card.querySelector('.rating-line')?.textContent || '';
+    const n = Number((raw.match(/[0-5](?:[.,][0-9])?/) || ['0'])[0].replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+  };
+  if (mode === 'price-low') ordered.sort((a,b) => priceOf(a)-priceOf(b));
+  if (mode === 'price-high') ordered.sort((a,b) => priceOf(b)-priceOf(a));
+  if (mode === 'rating') ordered.sort((a,b) => ratingOf(b)-ratingOf(a));
+  ordered.forEach(card => document.getElementById('productGrid').append(card));
+});
+
+
 cards.forEach(card => {
   const name = card.querySelector('h3').textContent.trim();
   // Make the complete product image area an Amazon/retailer link, using the
@@ -338,18 +357,6 @@ cards.forEach(card => {
     imageArea.parentNode.insertBefore(imageLink, imageArea);
     imageLink.appendChild(imageArea);
   }
-  const button = document.createElement('button');
-  button.type = 'button'; button.className = 'add-cart'; button.textContent = '+ ' + ((window.AKINI_PRODUCT_COPY && window.AKINI_PRODUCT_COPY.addCart) || 'Add to Cart');
-  button.addEventListener('click', () => {
-    const id = card.dataset.productId || name;
-    const currentName = card.querySelector('h3').textContent.trim();
-    const found = cart.find(item => item.id === id || item.name === currentName);
-    if (found) found.qty++;
-    else cart.push({id, name: currentName, qty: 1});
-    updateCartCount(); button.textContent = '✓ ' + ((window.AKINI_PRODUCT_COPY && window.AKINI_PRODUCT_COPY.added) || 'Added');
-    setTimeout(() => button.textContent = '+ ' + ((window.AKINI_PRODUCT_COPY && window.AKINI_PRODUCT_COPY.addCart) || 'Add to Cart'), 1000);
-  });
-  card.querySelector('.product-actions').prepend(button);
   let saveButton = card.querySelector('.save');
   if (!saveButton) {
     saveButton = document.createElement('button');
