@@ -6,6 +6,7 @@ on:
       - '.github/workflows/sync-supabase-catalogue.yml'
       - '.github/scripts/sync_supabase_catalogue.py'
       - '.github/scripts/sync_products.py'
+      - '.github/scripts/validate_catalogue.py'
       - '.github/scripts/translate_products.py'
       - '.github/scripts/prune_locale_hreflang.py'
       - '.github/scripts/apply_site_design.py'
@@ -40,6 +41,8 @@ jobs:
         env:
           DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
         run: python3 .github/scripts/translate_products.py
+      - name: Validate active catalogue and affiliate metadata
+        run: python3 .github/scripts/validate_catalogue.py
       - name: Build English and Italian homepages
         run: python3 .github/scripts/sync_products.py
       - name: Remove unsupported language alternate links
