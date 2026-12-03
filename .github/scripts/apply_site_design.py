@@ -107,6 +107,8 @@ if (sortProducts) sortProducts.addEventListener('change', () => {
 
 for path in sorted(ROOT.glob("*.html")):
     source = path.read_text(encoding="utf-8")
+    # Remove the retired luxury palette so it cannot override the current white/navy/orange system.
+    source = re.sub(r"<style\\b[^>]*\\bid=[\"']akini-luxury-palette[\"'][^>]*>[\\s\\S]*?</style>\\s*", "", source, flags=re.IGNORECASE)
     if path.name in ("index.html", "index-it.html"):
         source = update_homepage(path, source)
     if CSS_LINK not in source:
