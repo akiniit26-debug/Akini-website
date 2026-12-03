@@ -61,7 +61,8 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       await expect(grid.locator('.rating-line')).toHaveCount(expectedProductCount);
       await expect(grid.locator('.rating-line[data-verified="true"]')).toHaveCount(expectedRatingCount);
       await expect(grid.locator('a.visit')).toHaveCount(expectedProductCount);
-      await expect(grid.locator('.add-cart')).toHaveCount(0);\n      await expect(grid.locator('.image-shop-link')).toHaveCount(expectedProductCount);
+      await expect(grid.locator('.add-cart')).toHaveCount(0);
+      await expect(grid.locator('.image-shop-link')).toHaveCount(expectedProductCount);
       await expect(grid.locator('.save')).toHaveCount(expectedProductCount);
 
       expect(pageErrors, `JavaScript runtime errors on ${path}`).toEqual([]);
