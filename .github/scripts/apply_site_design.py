@@ -59,6 +59,8 @@ def update_homepage(path: Path, source: str) -> str:
             raise SystemExit(f"{path}: could not add catalogue sorting controls")
     source = re.sub(r'<dialog id="cartDialog"[\s\S]*?</dialog>\s*', '', source, count=1)
     # Remove obsolete cart state and handlers: AKINI sends shoppers to retailers and has no checkout/cart.
+    source = source.replace(".cta,.discount,.add-cart,.search button", ".cta,.discount,.search button")
+    source = source.replace(".add-cart,.search button,.discount", ".search button,.discount")
     source = re.sub(r"""<span id="cartCount"[^>]*>[\s\S]*?</span>""", "", source, count=1)
     source = re.sub(r"""const cartDialog = document\.getElementById\('cartDialog'\);\s*""", "", source, count=1)
     source = re.sub(r"""const cartItems = document\.getElementById\('cartItems'\);\s*const cartTotal = document\.getElementById\('cartTotal'\);\s*""", "", source, count=1)
