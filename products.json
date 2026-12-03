@@ -362,7 +362,7 @@
     "created_at": "2026-12-03T09:21:51.662953+00:00",
     "updated_at": "2026-12-03T09:21:51.662953+00:00",
     "price": "€262.21",
-    "rating": 4,
+    "rating": 4.0,
     "trend_label": "Amazon Choice / #1 Best Seller in Bean-to-Cup Coffee Machines / 1K+ bought in past month",
     "image_source": "Amazon.it exact ASIN B0BWSFGQ49 product gallery image, black ECAM11.112.B model",
     "review_count": 8108,
