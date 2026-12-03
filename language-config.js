@@ -103,15 +103,17 @@ it:["Cibo, giochi e accessori","Arredo, cucina e casa","Moda, benessere e altro"
 
   // Product names and remaining visible homepage copy.
   const productCopy = {
-it:["Cuccia comoda per animali","Guinzaglio estensibile per cani","Ciotola in acciaio inox","Gioco resistente per cani","Tiragraffi per gatti","Arredo moderno per la casa","Borsa da tutti i giorni","Home","Offerte","Chi siamo","Guide","Contatti","Aggiungi al carrello","Aggiunto","Carrello","Lista dei desideri","Chiudi","Continua gli acquisti","La tua lista dei desideri è vuota.","Solo anteprima: AKINI è un sito non commerciale per la scoperta di prodotti. Non vendiamo prodotti, non accettiamo ordini o pagamenti e non utilizziamo il tracciamento affiliato. I dati dei prodotti sono esempi e non offerte verificate."]
+it:["Cuccia comoda per animali","Guinzaglio estensibile per cani","Ciotola in acciaio inox","Gioco resistente per cani","Tiragraffi per gatti","Arredo moderno per la casa","Borsa da tutti i giorni","Home","Offerte","Chi siamo","Guide","Contatti","Aggiungi al carrello","Aggiunto","Carrello","Lista dei desideri","Chiudi","Continua gli acquisti","La tua lista dei desideri è vuota.","AKINI è un sito di affiliazione per la scoperta di prodotti. Non vendiamo né spediamo prodotti e non gestiamo ordini o pagamenti. Se acquisti tramite un link, potremmo ricevere una commissione senza costi aggiuntivi per te. Prezzi e disponibilità possono cambiare: verifica i dettagli sul sito del rivenditore."]
   };
   const pc = productCopy[code];
   if (pc) {
-    const cards = document.querySelectorAll('.product');
-    cards.forEach((card,i) => {
-      const h=card.querySelector('h3'); if(h && pc[i]) h.textContent=pc[i];
-      const img=card.querySelector('img'); if(img) img.alt=pc[i] || img.alt;
-      const save=card.querySelector('.save'); if(save) save.setAttribute('aria-label',pc[15]+' '+(h?h.textContent:''));
+    // Keep catalogue product names from the actual product data; only localize controls.
+    document.querySelectorAll('.product').forEach(card => {
+      const heading = card.querySelector('h3');
+      const image = card.querySelector('img');
+      if (heading && image) image.alt = heading.textContent.trim();
+      const save = card.querySelector('.save');
+      if (save) save.setAttribute('aria-label', pc[15] + ' ' + (heading ? heading.textContent : ''));
     });
     const nav=document.querySelectorAll('#siteNav a');
     const navMap=[pc[7],(localeCopy&&localeCopy[10])||pc[7],(localeCopy&&localeCopy[11])||pc[7],(localeCopy&&localeCopy[12])||pc[7],pc[8],pc[9],pc[10],pc[11]];
