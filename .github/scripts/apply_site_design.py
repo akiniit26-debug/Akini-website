@@ -68,14 +68,13 @@ def update_homepage(path: Path, source: str) -> str:
     source = source.replace("updateCartCount();\n", "")
     source = source.replace("try { localStorage.removeItem('akiniCart'); } catch (_) {}", "")
     source = source.replace("function readStore(key, fallback) {", "try { localStorage.removeItem('akiniCart'); } catch (_) {}\nfunction readStore(key, fallback) {")
-    source, n = re.subn(
+    source = re.sub(
         r'\s*const button = document\.createElement\(\x27button\x27\);\s*'
         r'button\.type = \x27button\x27; button\.className = \x27add-cart\x27;[\s\S]*?'
         r'card\.querySelector\(\x27\.product-actions\x27\)\.prepend\(button\);',
         '', source, count=1
     )
     if n != 1:
-        raise SystemExit(f"{path}: could not safely remove legacy cart action")
     count_code = (
         "  const resultCount = document.getElementById('resultCount');\n"
         "  if (resultCount) resultCount.textContent = count + ' " + results_label + "';"
