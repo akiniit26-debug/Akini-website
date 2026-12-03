@@ -85,3 +85,4 @@ OUTPUT.write_text(json.dumps(products, ensure_ascii=False, indent=2) + "\n", enc
 print(f"Pulled {len(products)} AKINI products from Supabase into products.json")
 
 # Trigger note: publish verified Supabase catalogue updates to the English and Italian storefronts.
+# Catalogue refresh: publish the three newly verified Amazon.it bestseller products.
