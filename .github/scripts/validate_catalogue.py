@@ -78,7 +78,17 @@ for index, p in enumerate(products, start=1):
         except ValueError:
             warnings.append(f"{pid}: verification date is not a recognised YYYY-MM-DD date")
     if ip.hostname and "amazon" not in ip.hostname.lower():
-        warnings.append(f"{pid}: image is hosted outside Amazon; visually confirm exact product match")
+        image_verified_at = str(p.get("image_verified_at") or "").strip()
+        image_source = str(p.get("image_source") or "").strip()
+        if not image_verified_at or not image_source:
+            warnings.append(f"{pid}: external product image lacks a verification date or source")
+        else:
+            try:
+                image_age = (today - date.fromisoformat(image_verified_at[:10])).days
+                if image_age > 90:
+                    warnings.append(f"{pid}: external product image verification is {image_age} days old")
+            except ValueError:
+                warnings.append(f"{pid}: image verification date is not a recognised YYYY-MM-DD date")
 
 print(f"Catalogue audit: {active_count} active, {inactive_count} hidden, {len(errors)} blocking errors, {len(warnings)} warnings.")
 for w in warnings: print(f"WARNING: {w}")
