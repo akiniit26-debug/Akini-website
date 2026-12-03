@@ -8,6 +8,8 @@ on:
       - '.github/scripts/sync_products.py'
       - '.github/scripts/translate_products.py'
       - '.github/scripts/prune_locale_hreflang.py'
+      - '.github/scripts/apply_site_design.py'
+      - 'akini-storefront.css'
       - 'supabase-config.js'
       - 'products.json'
       - 'language-config.js'
@@ -42,6 +44,8 @@ jobs:
         run: python3 .github/scripts/sync_products.py
       - name: Remove unsupported language alternate links
         run: python3 .github/scripts/prune_locale_hreflang.py
+      - name: Apply consistent affiliate storefront design
+        run: python3 .github/scripts/apply_site_design.py
       - name: Validate SEO metadata and sitemap
         run: python3 .github/scripts/check_seo_metadata.py
       - name: Commit catalogue and generated pages

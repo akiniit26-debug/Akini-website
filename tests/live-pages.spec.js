@@ -61,7 +61,8 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       await expect(grid.locator('.rating-line')).toHaveCount(expectedProductCount);
       await expect(grid.locator('.rating-line[data-verified="true"]')).toHaveCount(expectedRatingCount);
       await expect(grid.locator('a.visit')).toHaveCount(expectedProductCount);
-      await expect(grid.locator('.add-cart')).toHaveCount(expectedProductCount);
+      await expect(grid.locator('.add-cart')).toHaveCount(0);
+      await expect(grid.locator('.image-shop-link')).toHaveCount(expectedProductCount);
       await expect(grid.locator('.save')).toHaveCount(expectedProductCount);
 
       expect(pageErrors, `JavaScript runtime errors on ${path}`).toEqual([]);
@@ -71,7 +72,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
 
 test.describe('homepage product interactions', () => {
   for (const locale of [{ path: '/', all: 'All', allLabel: 'All' }, { path: '/index-it.html', all: 'All', allLabel: 'Tutti i prodotti' }]) {
-    test(`product filters, search, cart and wishlist work on ${locale.path}`, async ({ page }) => {
+    test(`product filters, search, sorting and wishlist work on ${locale.path}`, async ({ page }) => {
       await page.goto(locale.path, { waitUntil: 'domcontentloaded' });
       // Both homepages hydrate the existing fallback cards in place from Supabase.
       await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
@@ -98,12 +99,12 @@ test.describe('homepage product interactions', () => {
         : firstProduct.name;
       const firstProductCard = page.locator(`#productGrid .product[data-product-id="${firstProduct.id}"]`);
       await expect(firstProductCard).toBeVisible();
-      await firstProductCard.locator('.add-cart').click();
-      await page.locator('.header-actions button').nth(1).click();
-      await expect(page.locator('#cartDialog')).toBeVisible();
-      await expect(page.locator('#cartItems')).toContainText(firstProductName);
+      await expect(firstProductCard.locator('.image-shop-link')).toHaveAttribute('href', /https:\/\//);
+      await page.locator('#sortProducts').selectOption('rating');
+      await expect(page.locator('#sortProducts')).toHaveValue('rating');
+      await expect(page.locator('#cartDialog')).toHaveCount(0);
+      await expect(page.locator('.header-actions button')).toHaveCount(1);
 
-      await page.locator('#cartDialog button[onclick="closeCart()"]:visible').click();
       await firstProductCard.locator('.save').click();
       await page.locator('.header-actions button').first().click();
       await expect(page.locator('#wishlistDialog')).toBeVisible();
