@@ -384,7 +384,7 @@ function updateProducts() {
   const q = searchInput.value.trim().toLowerCase();
   let count = 0;
   cards.forEach(card => {
-    const categoryMatch = active === 'BlackFriday' ? card.dataset.blackFriday === 'true' : (active === 'All' || active === 'Tutti' || (active === 'Cat' ? card.dataset.subcategory === 'Cat' : card.dataset.category === active));
+    const categoryMatch = active === 'BlackFriday' ? card.dataset.blackFriday === 'true' : (active === 'All' || active === 'Tutti' || (active === 'Cat' ? (card.dataset.subcategory || '').toLowerCase().includes('cat') : card.dataset.category === active));
     const show = categoryMatch && (card.dataset.name || '').toLowerCase().includes(q);
     card.hidden = !show;
     if (show) count++;
