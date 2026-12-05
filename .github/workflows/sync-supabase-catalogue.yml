@@ -51,10 +51,29 @@ jobs:
         run: python3 .github/scripts/apply_site_design.py
       - name: Validate SEO metadata and sitemap
         run: python3 .github/scripts/check_seo_metadata.py
-      - name: Commit catalogue and generated pages
+      - name: Commit catalogue and generated pages safely
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add products.json *.html ui_translations.json
-          git diff --cached --quiet || git commit -m "Sync and translate AKINI catalogue"
-          git push
+          if git diff --cached --quiet; then
+            echo "No catalogue or homepage changes to commit."
+            exit 0
+          fi
+          git commit -m "Sync and translate AKINI catalogue"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Rebase conflict on attempt $attempt; refusing to overwrite remote changes."
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "Catalogue sync pushed successfully."
+              exit 0
+            fi
+            echo "Push raced with another commit; retrying ($attempt/3)."
+            sleep $((attempt * 2))
+          done
+          echo "Could not push catalogue sync after three safe attempts."
+          exit 1
