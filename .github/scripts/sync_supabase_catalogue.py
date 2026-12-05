@@ -19,19 +19,44 @@ def config_value(source, key):
 source = CONFIG.read_text(encoding="utf-8")
 base_url = config_value(source, "url").rstrip("/")
 api_key = config_value(source, "publishableKey")
-query = urlencode({"select": "*", "order": "category.asc,name.asc"})
-request = Request(
-    f"{base_url}/rest/v1/products?{query}",
-    headers={"apikey": api_key, "Accept": "application/json"},
-)
-try:
-    with urlopen(request, timeout=30) as response:
-        rows = json.loads(response.read().decode("utf-8"))
-except Exception as exc:
-    raise SystemExit(f"Could not read the public Supabase product catalogue: {exc}")
+query = urlencode({
+    "select": "*",
+    "active": "eq.true",
+    "order": "category.asc,name.asc,id.asc",
+})
+rows = []
+page_size = 100
+for offset in range(0, 100000, page_size):
+    request = Request(
+        f"{base_url}/rest/v1/products?{query}",
+        headers={
+            "apikey": api_key,
+            "Accept": "application/json",
+            "Range-Unit": "items",
+            "Range": f"{offset}-{offset + page_size - 1}",
+        },
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            batch = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        raise SystemExit(f"Could not read the public Supabase product catalogue at offset {offset}: {exc}")
+    if not isinstance(batch, list):
+        raise SystemExit(f"Supabase returned an invalid catalogue page at offset {offset}")
+    if not batch:
+        break
+    existing_ids = {str(item.get("id")) for item in rows if isinstance(item, dict)}
+    batch_ids = [str(item.get("id")) for item in batch if isinstance(item, dict)]
+    if len(batch_ids) != len(set(batch_ids)) or any(item_id in existing_ids for item_id in batch_ids):
+        raise SystemExit(f"Supabase pagination returned duplicate product IDs at offset {offset}; refusing to overwrite products.json")
+    rows.extend(batch)
+    if len(batch) < page_size:
+        break
+else:
+    raise SystemExit("Supabase catalogue exceeded the safe pagination limit; refusing to overwrite products.json")
 
-if not isinstance(rows, list) or not rows:
-    raise SystemExit("Supabase returned an empty or invalid catalogue; refusing to overwrite products.json")
+if not rows:
+    raise SystemExit("Supabase returned an empty active catalogue; refusing to overwrite products.json")
 
 try:
     previous_products = json.loads(OUTPUT.read_text(encoding="utf-8"))
