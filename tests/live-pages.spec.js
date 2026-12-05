@@ -68,7 +68,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
         await expect(card.locator('.image-shop-link')).toHaveAttribute('target', '_blank');
         await expect(card.locator('.image-shop-link')).toHaveAttribute('rel', /sponsored/);
       }
-      await expect(grid.locator('.save')).toHaveCount(expectedProductCount);
+      await expect(grid.locator('.save')).toHaveCount(liveProductCount);
 
       expect(pageErrors, `JavaScript runtime errors on ${path}`).toEqual([]);
     });
