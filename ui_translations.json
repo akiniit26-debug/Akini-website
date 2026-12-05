@@ -1,11 +1,11 @@
 {
   "it": {
-    "Price and availability may change. Check the retailer for current details.": "Il prezzo e la disponibilità possono subire variazioni. Per informazioni aggiornate, rivolgersi al rivenditore.",
-    "Shop the retailer": "Vedi presso il rivenditore",
     "reviews": "recensioni",
     "Pets": "Animali domestici",
     "Home": "Casa",
-    "Lifestyle": "Stile di vita"
+    "Lifestyle": "Stile di vita",
+    "Price and availability may change. Check Amazon.it for current details.": "Il prezzo e la disponibilità possono cambiare. Verifica i dettagli aggiornati su Amazon.it.",
+    "Shop on Amazon": "Acquista su Amazon"
   },
   "_meta": {
     "version": 4
