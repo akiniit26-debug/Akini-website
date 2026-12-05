@@ -2,9 +2,9 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, '../products.json'), 'utf8'));
-const activeProducts = catalogue.filter(product => product && product.active !== false);
-const expectedCatCount = activeProducts.filter(product => String(product.subcategory || '').toLowerCase().includes('cat')).length;
-if (expectedProductCount === 0) throw new Error('products.json has no active products to test.');
+if (!Array.isArray(catalogue) || catalogue.length === 0) {
+  throw new Error('products.json has no products to test.');
+}
 const pages = [
   '/', '/index-it.html',
   '/guides.html','/guides-it.html',
