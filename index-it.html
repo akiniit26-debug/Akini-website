@@ -86,6 +86,7 @@
 
 
 /* AKINI white page background override */ body{background:#fff!important} .hero{background-color:#fff!important}
+ .amazon-search-link{display:flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0 12px;background:#b89452;color:#14213d;font-size:12px;font-weight:800;white-space:nowrap;border-left:1px solid #d9cfba}.amazon-search-link[aria-disabled="true"]{opacity:.55;cursor:not-allowed}@media(max-width:600px){.amazon-search-link{padding:0 8px;font-size:10px}}
 </style>
 <script src="/supabase-config.js"></script>
 
@@ -199,7 +200,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <a class="skip-link" href="#mainContent">Vai al contenuto</a>
 <div class="topbar topbar-language-only"><span class="topbar-message">Sito indipendente di scoperta prodotti · Acquisto sul sito del rivenditore · Si applicano le condizioni del rivenditore</span><div>🇮🇹 Italia　<select id="lang" aria-label="Scegli la lingua del sito web"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
 <header class="header"><a class="brand" href="#"><div class="symbol" aria-label="AKINI monogram"></div><div><div class="brandname">AKINI</div><div class="tagline">Compro. Scelgo. Amo.</div></div></a>
-<form class="search" id="searchForm"><input id="searchInput" placeholder="Cerca animali domestici, prodotti per la casa e lo stile di vita..." aria-label="Cerca prodotti"><button aria-label="Cerca">⌕</button></form>
+<form class="search" id="searchForm"><input id="searchInput" placeholder="Cerca nel catalogo AKINI..." aria-label="Cerca nel catalogo AKINI"><button aria-label="Cerca nel catalogo AKINI">⌕</button><a class="amazon-search-link" id="amazonSearchLink" href="#products" target="_blank" rel="sponsored nofollow noopener" aria-disabled="true">Amazon.it ↗</a></form>
 <div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Lista dei desideri</button></div></header>
 <button class="mobile-menu-toggle" type="button" aria-controls="siteNav" aria-expanded="false" onclick="toggleMobileMenu(this)">☰ Menu</button>
 <nav class="nav category-nav" id="siteNav" aria-label="Categorie di prodotti"><a class="category-nav-link pets-link" href="#products" data-category="Pets"><span>🐾</span> Animali</a><a class="category-nav-link home-link" href="#products" data-category="Home"><span>⌂</span> Casa</a><a class="category-nav-link lifestyle-link" href="#products" data-category="Lifestyle"><span>◇</span> Lifestyle</a></nav>
@@ -423,6 +424,22 @@ document.getElementById('searchForm').addEventListener('submit', e => {
   e.preventDefault(); updateProducts(); document.getElementById('products').scrollIntoView();
 });
 searchInput.addEventListener('input', updateProducts);
+const amazonSearchLink = document.getElementById('amazonSearchLink');
+function updateAmazonSearchLink() {
+  const term = searchInput.value.trim();
+  if (!term) {
+    amazonSearchLink.href = '#products';
+    amazonSearchLink.setAttribute('aria-disabled', 'true');
+    amazonSearchLink.title = "Inserisci un termine di ricerca per cercare su Amazon.it";
+    return;
+  }
+  amazonSearchLink.href = 'https://www.amazon.it/s?k=' + encodeURIComponent(term) + '&tag=akiniit26-21';
+  amazonSearchLink.setAttribute('aria-disabled', 'false');
+  amazonSearchLink.title = "Cerca questo termine su Amazon.it tramite il link affiliato AKINI";
+}
+amazonSearchLink.addEventListener('click', event => { if (amazonSearchLink.getAttribute('aria-disabled') === 'true') event.preventDefault(); });
+searchInput.addEventListener('input', updateAmazonSearchLink);
+updateAmazonSearchLink();
 
 const sortProducts = document.getElementById('sortProducts');
 if (sortProducts) sortProducts.addEventListener('change', () => {
