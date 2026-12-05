@@ -537,4 +537,43 @@ updateProducts();
 <script src="/product-language.js" defer></script>
 
 
+
+<script>
+/* AKINI affiliate product-card direct shopping links */
+(function () {
+  function enableDirectAffiliateShopping() {
+    var italian = document.documentElement.lang === "it";
+    document.querySelectorAll("#productGrid article.product").forEach(function (card) {
+      var shop = card.querySelector(".product-actions a.visit");
+      if (!shop || !shop.href) return;
+      var href = shop.href;
+      var image = card.querySelector(".product-image");
+      var title = card.querySelector(".product-info h3");
+      [image, title].forEach(function (element) {
+        if (!element || element.closest("a")) return;
+        var link = document.createElement("a");
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "sponsored nofollow noopener";
+        link.setAttribute("aria-label", (element === title ? "Buy " : "View and buy ") + (title ? title.textContent.trim() : "this product") + " from the retailer");
+        link.style.display = "block";
+        link.style.color = "inherit";
+        link.style.textDecoration = "none";
+        element.parentNode.insertBefore(link, element);
+        link.appendChild(element);
+      });
+      if (/amazon\.it/i.test(href)) {
+        shop.textContent = italian ? "Acquista su Amazon.it" : "Buy on Amazon.it";
+        shop.setAttribute("aria-label", (italian ? "Acquista " : "Buy ") + (title ? title.textContent.trim() : "product") + (italian ? " su Amazon.it" : " on Amazon.it"));
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enableDirectAffiliateShopping);
+  } else {
+    enableDirectAffiliateShopping();
+  }
+})();
+</script>
+
 </body></html>
