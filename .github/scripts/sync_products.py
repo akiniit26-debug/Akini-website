@@ -56,9 +56,9 @@ def render_card(p, lang, index):
     rating_html = (f'<div class="rating-line">★ {rating:.1f}/5' +
                    (f' <small>({review_count:,} {reviews_label})</small>' if review_count is not None else '') +
                    '</div>') if rating is not None else ""
-    price_note = ui_text(lang, "Price and availability may change. Check the retailer for current details.",
-                         "Price and availability may change. Check the retailer for current details.")
-    shop = ui_text(lang, "Shop the retailer", "Shop the retailer")
+    price_note = ui_text(lang, "Price and availability may change. Check Amazon.it for current details.",
+                         "Price and availability may change. Check Amazon.it for current details.")
+    shop = ui_text(lang, "Shop on Amazon", "Shop on Amazon")
     loading = "eager" if index == 0 else "lazy"
     attrs = [
         f'data-category="{esc(category)}"',
