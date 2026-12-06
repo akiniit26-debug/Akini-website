@@ -113,9 +113,17 @@ if (sortProducts) sortProducts.addEventListener('change', () => {
             "searchInput.addEventListener('input', updateProducts);\n" + sort_code,
             1
         )
+    # Add a clear, accurate affiliate notice to the product catalogue homepages.
+    # The Amazon Associates account is not yet confirmed as approved, so use conditional wording.
+    if 'class="affiliate-notice"' not in source:
+        notice = ("<p class=\"affiliate-notice\">Se Amazon approva l’account e attribuisce un acquisto idoneo, AKINI può ricevere una commissione senza costi aggiuntivi per l’acquirente.</p>" if italian else "<p class=\"affiliate-notice\">If Amazon approves the account and attributes a qualifying purchase, AKINI may earn a commission at no additional cost to the buyer.</p>")
+        source, n = re.subn(r'(<footer\\b[^>]*id="footer"[^>]*>[\\s\\S]*?)(</footer>)', lambda m: m.group(1) + notice + m.group(2), source, count=1)
+        if n != 1:
+            raise SystemExit(f"{path}: could not safely add the affiliate notice")
     return source
 
 for path in sorted(ROOT.glob("*.html")):
+
     source = path.read_text(encoding="utf-8")
     # Remove the retired luxury palette so it cannot override the current white/navy/orange system.
     source = re.sub(r'<style\b(?=[^>]*id="akini-luxury-palette")[^>]*>[\s\S]*?</style>\s*', "", source, flags=re.IGNORECASE)
