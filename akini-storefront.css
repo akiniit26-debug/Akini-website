@@ -127,3 +127,6 @@ main .status{border-radius:5px!important}
 }
 @media(max-width:390px){.product-grid{grid-template-columns:1fr 1fr!important}.product-image{height:115px!important}.header .brand .tagline{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Clear affiliate notice; keep the existing white/navy/orange storefront design. */
+.affiliate-notice{grid-column:1/-1;margin:4px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.24);color:#eaf1f8;font-size:12px;line-height:1.45;text-align:center}
