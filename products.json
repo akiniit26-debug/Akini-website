@@ -371,7 +371,7 @@
     "created_at": "2026-12-03T09:21:51.662953+00:00",
     "updated_at": "2026-12-03T09:21:51.662953+00:00",
     "price": "€262.21",
-    "rating": 4.0,
+    "rating": 4,
     "trend_label": "Amazon Choice / #1 Best Seller in Bean-to-Cup Coffee Machines / 1K+ bought in past month",
     "image_source": "Amazon.it exact ASIN B0BWSFGQ49 product gallery image, black ECAM11.112.B model",
     "review_count": 8108,
@@ -2775,5 +2775,29 @@
     "price_checked_at": "2026-12-03",
     "image_verified_at": "2026-12-03",
     "metadata_checked_at": "2026-12-03"
+  },
+  {
+    "id": "philips-hairclipper-series-3000-hc3505-15",
+    "name": "Philips Hairclipper Series 3000 HC3505/15 Hair Clipper",
+    "name_it": "Regolacapelli Philips Hairclipper Series 3000 HC3505/15",
+    "category": "Lifestyle",
+    "image": "https://m.media-amazon.com/images/I/71GHyGshVHL._AC_SL1500_.jpg",
+    "url": "https://www.amazon.it/dp/B07C1CL1XM?tag=akiniit26-21",
+    "asin": "B07C1CL1XM",
+    "brand": "Philips",
+    "subcategory": "Men's Grooming",
+    "description": "A corded Philips Series 3000 hair clipper for at-home hair trimming. Amazon.it listing details show stainless-steel blades and a 4.3/5 customer rating from 3,429 ratings. Check the retailer page for the latest offer and included accessories before purchase.",
+    "description_it": "Tagliacapelli Philips Serie 3000 con cavo, pensato per regolare i capelli a casa. La scheda Amazon.it riporta lame in acciaio inossidabile e una valutazione di 4,3/5 su 3.429 recensioni. Prima dell’acquisto, controlla sulla pagina del rivenditore l’offerta aggiornata e gli accessori inclusi.",
+    "active": true,
+    "price": "€30.13",
+    "rating": 4.3,
+    "review_count": 3429,
+    "image_source": "Amazon.it exact ASIN B07C1CL1XM primary product image, verified on product page",
+    "rating_source": "Amazon.it exact ASIN product listing, 4.3/5 and 3,429 ratings",
+    "review_source": "Amazon.it exact ASIN product listing, 3,429 ratings",
+    "metadata_source": "Amazon.it exact ASIN B07C1CL1XM listing; lowest new offer shown from €30.13, rating 4.3/5 and 3,429 ratings; source snapshot accessed 2026-12-06",
+    "price_checked_at": "2026-12-06",
+    "image_verified_at": "2026-12-06",
+    "metadata_checked_at": "2026-12-06"
   }
 ]
