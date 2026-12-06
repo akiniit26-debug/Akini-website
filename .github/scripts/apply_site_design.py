@@ -117,9 +117,11 @@ if (sortProducts) sortProducts.addEventListener('change', () => {
     # The Amazon Associates account is not yet confirmed as approved, so use conditional wording.
     if 'class="affiliate-notice"' not in source:
         notice = ("<p class=\"affiliate-notice\">Se Amazon approva l’account e attribuisce un acquisto idoneo, AKINI può ricevere una commissione senza costi aggiuntivi per l’acquirente.</p>" if italian else "<p class=\"affiliate-notice\">If Amazon approves the account and attributes a qualifying purchase, AKINI may earn a commission at no additional cost to the buyer.</p>")
-        source, n = re.subn(r'(<footer\\b[^>]*id="footer"[^>]*>[\\s\\S]*?)(</footer>)', lambda m: m.group(1) + notice + m.group(2), source, count=1)
-        if n != 1:
-            raise SystemExit(f"{path}: could not safely add the affiliate notice")
+        footer_end = source.find("</footer>")
+        footer_start = source.rfind("<footer", 0, footer_end)
+        if footer_start < 0 or footer_end < 0:
+            raise SystemExit(f"{path}: could not safely locate homepage footer")
+        source = source[:footer_end] + notice + source[footer_end:]
     return source
 
 for path in sorted(ROOT.glob("*.html")):
