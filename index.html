@@ -209,7 +209,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <main id="mainContent">
 <section class="hero"><div class="hero-copy"><div class="hero-logo">A<span>KINI</span></div><div class="tagline">I buy. I choose. I love.</div><h1>Everything for your<br><em>Pets, Home</em> and Lifestyle!</h1><a class="cta" href="guides.html">Explore Buying Guides →</a></div><aside class="hero-aside"><strong>Happy Pets,<br>Happier You!</strong><p><span>✔</span> Explore useful finds<br><span>✔</span> Compare retailer options<br><span>✔</span> Shop directly with retailers</p></aside></section>
 
-<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">— products</span><label>Sort by <select id="sortProducts" aria-label="Sort by"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></label></div><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">— products</span></div><div class="filters"><button class="active" data-filter="All">All</button><button data-filter="Pets">Pets</button><button data-filter="Cat">Cats</button><button data-filter="Home">Home</button><button data-filter="Lifestyle">Lifestyle</button><button data-filter="BlackFriday">Black Friday</button></div>
+<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">— products</span></div><div class="filters"><button class="active" data-filter="All">All</button><button data-filter="Pets">Pets</button><button data-filter="Cat">Cats</button><button data-filter="Home">Home</button><button data-filter="Lifestyle">Lifestyle</button><button data-filter="BlackFriday">Black Friday</button></div>
 <div class="product-grid" id="productGrid">
 <article class="product" data-category="Home" data-product-id="amazon-basics-lazy-susan-2-tier-305cm" data-black-friday="false" data-name="amazon basics 2-tier lazy susan turntable, 30.5 cm a clear two-tier rotating organizer for cupboards, refrigerators and pantry shelves. its 30.5 cm format helps keep spices, oils and condiments accessible; the bpa-free plastic trays have non-slip surfaces." data-subcategory="Kitchen Storage &amp; Organisation"><div class="product-image"><img src="https://m.media-amazon.com/images/I/71X6C+PKJmL._AC_SL1500_.jpg" alt="Amazon Basics 2-Tier Lazy Susan Turntable, 30.5 cm" loading="eager" decoding="async"></div><div class="product-info"><h3>Amazon Basics 2-Tier Lazy Susan Turntable, 30.5 cm</h3><p style="font-size:12px;color:#64748b;margin:4px 0">A clear two-tier rotating organizer for cupboards, refrigerators and pantry shelves. Its 30.5 cm format helps keep spices, oils and condiments accessible; the BPA-free plastic trays have non-slip surfaces.</p><div class="product-actions"><a class="visit" href="https://www.amazon.it/dp/B0BR1RYYFQ?tag=akiniit26-21" target="_blank" rel="sponsored nofollow noopener">Shop on Amazon</a></div></div></article>
 <article class="product" data-category="Home" data-product-id="amazon-basics-velvet-nonslip-clothes-hangers-grey-50pack" data-black-friday="false" data-name="amazon basics non-slip velvet clothes hangers, grey, 50-pack pack of 50 slim non-slip velvet hangers with a space-saving profile and hooks for garments. amazon.it showed #1 in hangers and amazon’s choice when checked." data-subcategory="Clothing &amp; Wardrobe Storage"><div class="product-image"><img src="https://m.media-amazon.com/images/I/71MabB1nNCL._AC_SL1500_.jpg" alt="Amazon Basics Non-Slip Velvet Clothes Hangers, Grey, 50-Pack" loading="lazy" decoding="async"></div><div class="product-info"><h3>Amazon Basics Non-Slip Velvet Clothes Hangers, Grey, 50-Pack</h3><p style="font-size:12px;color:#64748b;margin:4px 0">Pack of 50 slim non-slip velvet hangers with a space-saving profile and hooks for garments. Amazon.it showed #1 in Hangers and Amazon’s Choice when checked.</p><div class="product-actions"><a class="visit" href="https://www.amazon.it/dp/B0756D8W87?tag=akiniit26-21" target="_blank" rel="sponsored nofollow noopener">Shop on Amazon</a></div></div></article>
@@ -448,43 +448,6 @@ document.getElementById('searchForm').addEventListener('submit', e => {
   e.preventDefault(); updateProducts(); document.getElementById('products').scrollIntoView();
 });
 searchInput.addEventListener('input', updateProducts);
-
-const sortProducts = document.getElementById('sortProducts');
-if (sortProducts) sortProducts.addEventListener('change', () => {
-  const mode = sortProducts.value;
-  const ordered = [...cards];
-  const priceOf = card => {
-    const raw = card.querySelector('.product-price')?.textContent || '';
-    const n = Number(raw.replace(/[^0-9,.-]/g, '').replace(',', '.'));
-    return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
-  };
-  const ratingOf = card => {
-    const raw = card.querySelector('.rating-line')?.textContent || '';
-    const n = Number((raw.match(/[0-5](?:[.,][0-9])?/) || ['0'])[0].replace(',', '.'));
-    return Number.isFinite(n) ? n : 0;
-  };
-  if (mode === 'price-low') ordered.sort((a,b) => priceOf(a)-priceOf(b));
-  if (mode === 'price-high') ordered.sort((a,b) => priceOf(b)-priceOf(a));
-  if (mode === 'rating') ordered.sort((a,b) => ratingOf(b)-ratingOf(a));
-  ordered.forEach(card => document.getElementById('productGrid').append(card));
-});
-
-const amazonSearchLink = document.getElementById('amazonSearchLink');
-function updateAmazonSearchLink() {
-  const term = searchInput.value.trim();
-  if (!term) {
-    amazonSearchLink.href = '#products';
-    amazonSearchLink.setAttribute('aria-disabled', 'true');
-    amazonSearchLink.title = "Enter a search term to search Amazon.it";
-    return;
-  }
-  amazonSearchLink.href = 'https://www.amazon.it/s?k=' + encodeURIComponent(term) + '&tag=akiniit26-21';
-  amazonSearchLink.setAttribute('aria-disabled', 'false');
-  amazonSearchLink.title = "Search this term on Amazon.it using AKINI’s affiliate link";
-}
-amazonSearchLink.addEventListener('click', event => { if (amazonSearchLink.getAttribute('aria-disabled') === 'true') event.preventDefault(); });
-searchInput.addEventListener('input', updateAmazonSearchLink);
-updateAmazonSearchLink();
 
 cards.forEach(card => {
   const name = card.querySelector('h3').textContent.trim();
