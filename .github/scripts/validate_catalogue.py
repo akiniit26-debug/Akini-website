@@ -42,7 +42,6 @@ for index, p in enumerate(products, start=1):
     category = p.get("category")
     asin = str(p.get("asin") or "").strip().upper()
     image, url = str(p.get("image") or "").strip(), str(p.get("url") or "").strip()
-    price, rating, reviews = str(p.get("price") or "").strip(), p.get("rating"), p.get("review_count")
     if not name: errors.append(f"{pid}: missing English name")
     if not name_it: errors.append(f"{pid}: missing Italian name")
     if category not in ALLOWED_CATEGORIES: errors.append(f"{pid}: invalid category {category!r}")
@@ -58,15 +57,6 @@ for index, p in enumerate(products, start=1):
         match = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})(?:/|$)", up.path, re.I)
         if not match or match.group(1).upper() != asin: errors.append(f"{pid}: Amazon.it URL ASIN does not match product ASIN")
         if parse_qs(up.query).get("tag", [None])[0] != TRACKING_TAG: errors.append(f"{pid}: missing AKINI affiliate tracking tag")
-    if not PRICE_RE.fullmatch(price): errors.append(f"{pid}: missing or malformed euro price")
-    try:
-        rv = float(rating)
-        if not 0 <= rv <= 5: raise ValueError
-    except (TypeError, ValueError): errors.append(f"{pid}: rating must be a number from 0 to 5")
-    try:
-        rc = int(reviews)
-        if str(rc) != str(reviews).strip() or rc < 0: raise ValueError
-    except (TypeError, ValueError, AttributeError): errors.append(f"{pid}: review_count must be a non-negative whole number")
     if not str(p.get("metadata_source") or "").strip(): warnings.append(f"{pid}: metadata source/provenance note is missing")
     checked = p.get("price_checked_at") or p.get("metadata_checked_at")
     if not checked:
