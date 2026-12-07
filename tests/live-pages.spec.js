@@ -54,10 +54,8 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       const liveProductCount = await grid.locator('.product').count();
       expect(liveProductCount, 'The live catalogue must contain products').toBeGreaterThan(0);
       await expect(grid).toHaveAttribute('data-catalogue-updated', String(liveProductCount));
-      await expect(grid.locator('.product-price')).toHaveCount(liveProductCount);
-      await expect(grid.locator('.product-price[data-verified="true"]')).toHaveCount(liveProductCount);
-      await expect(grid.locator('.rating-line')).toHaveCount(liveProductCount);
-      await expect(grid.locator('.rating-line[data-verified="true"]')).toHaveCount(liveProductCount);
+      // Amazon price and customer-rating fields are intentionally not rendered without an approved PA-API integration.
+      await expect(grid.locator('.product-price, .rating-line')).toHaveCount(0);
       await expect(grid.locator('a.visit')).toHaveCount(liveProductCount);
       await expect(grid.locator('.add-cart')).toHaveCount(0);
       await expect(grid.locator('.image-shop-link')).toHaveCount(liveProductCount);
@@ -77,7 +75,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
 
 test.describe('homepage product interactions', () => {
   for (const locale of [{ path: '/', all: 'All', allLabel: 'All' }, { path: '/index-it.html', all: 'All', allLabel: 'Tutti i prodotti' }]) {
-    test(`product filters, search, sorting and wishlist work on ${locale.path}`, async ({ page }) => {
+    test(`product filters, search and wishlist work on ${locale.path}`, async ({ page }) => {
       await page.goto(locale.path, { waitUntil: 'domcontentloaded' });
       // Both homepages hydrate the existing fallback cards in place from Supabase.
       await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
@@ -106,8 +104,7 @@ test.describe('homepage product interactions', () => {
       const stableFirstProductCard = page.locator('#productGrid .product[data-product-id="' + firstProductId + '"]');
       await expect(stableFirstProductCard).toBeVisible();
       await expect(stableFirstProductCard.locator('.image-shop-link')).toHaveAttribute('href', /https:\/\//);
-      await page.locator('#sortProducts').selectOption('rating');
-      await expect(page.locator('#sortProducts')).toHaveValue('rating');
+      await expect(page.locator('#sortProducts')).toHaveCount(0);
       await expect(page.locator('#cartDialog')).toHaveCount(0);
       await expect(page.locator('.header-actions button')).toHaveCount(1);
 
