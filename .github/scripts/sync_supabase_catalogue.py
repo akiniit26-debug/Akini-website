@@ -86,20 +86,9 @@ for row in rows:
             if value and not product.get(key):
                 product[key] = value
 
-    # Preserve previously verified retailer metadata if a partial Admin/API
-    # update omits it from Supabase. Never replace a non-empty Supabase value.
-    # This prevents scheduled catalogue syncs from silently erasing prices,
-    # ratings and review counts that were already verified and published.
-    preserved = []
-    for key in ("price", "rating", "review_count", "seller",
-                "commission_rate", "commission_category", "best_sellers_rank"):
-        current = product.get(key)
-        old_value = previous.get(key)
-        if current in (None, "") and old_value not in (None, ""):
-            product[key] = old_value
-            preserved.append(key)
-    if preserved:
-        print(f"Preserved verified metadata for {product.get('id')}: {', '.join(preserved)}")
+    # Keep public catalogue free of cached Amazon prices and customer ratings.
+    for key in ("price", "rating", "review_count", "price_checked_at"):
+        product.pop(key, None)
 
     products.append(product)
 
