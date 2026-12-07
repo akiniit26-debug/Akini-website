@@ -201,8 +201,6 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await page.getByRole('button', { name: 'Save product' }).click();
   await expect(page.locator('#list .item')).toHaveCount(2);
   await expect(page.locator('#list')).toContainText('AKINI Test Product');
-  await expect(page.locator('#list')).toContainText('€24.99');
-  await expect(page.locator('#list')).toContainText('4.7');
 
   await page.locator('[data-edit="akini-test-product"]').click();
   await expect(page.locator('#formTitle')).toHaveText('Edit product');
@@ -216,10 +214,8 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await expect(page.locator('#list')).not.toContainText('AKINI Updated Test Product');
 });
 
-test('admin product form exposes price, rating and review count fields', async ({ page }) => {
+test('admin product form does not request Amazon price or customer ratings', async ({ page }) => {
   await page.goto('/manage-products.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#authBox')).toBeVisible();
-  await expect(page.locator('#price')).toHaveAttribute('maxlength', '30');
-  await expect(page.locator('#rating')).toHaveAttribute('max', '5');
-  await expect(page.locator('#review_count')).toHaveAttribute('type', 'number');
+  await expect(page.locator('#price, #rating, #review_count')).toHaveCount(0);
 });
