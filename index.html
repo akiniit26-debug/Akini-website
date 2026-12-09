@@ -594,9 +594,11 @@ updateProducts();
     var italian = document.documentElement.lang === "it";
     var searchLink = document.getElementById("amazonSearchLink");
     if (searchLink) {
+      searchLink.rel = "sponsored nofollow noopener";
+      searchLink.target = "_blank";
       searchLink.textContent = italian
-        ? "Amazon.it ↗ · Link affiliato"
-        : "Amazon.it ↗ · Affiliate link";
+        ? "Amazon.it ↗ · Link a pagamento"
+        : "Amazon.it ↗ · Paid link";
     }
     document.querySelectorAll("#productGrid article.product").forEach(function (card) {
       var shop = card.querySelector(".product-actions a.visit");
@@ -630,7 +632,7 @@ updateProducts();
         if (!disclosureBox.querySelector(".affiliate-link-label")) {
           var affiliateLabel = document.createElement("small");
           affiliateLabel.className = "affiliate-link-label";
-          affiliateLabel.textContent = italian ? "Link affiliato" : "Affiliate link";
+          affiliateLabel.textContent = italian ? "Link a pagamento · Link affiliato" : "Paid link · Affiliate link";
           affiliateLabel.style.cssText = "display:block;font-size:10px;color:#64748b;font-weight:700";
           disclosureBox.appendChild(affiliateLabel);
         }
