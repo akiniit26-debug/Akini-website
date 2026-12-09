@@ -592,15 +592,11 @@ updateProducts();
 (function () {
   function enableDirectAffiliateShopping() {
     var italian = document.documentElement.lang === "it";
-    var searchForm = document.getElementById("searchForm");
-    if (searchForm && !document.getElementById("amazonSearchDisclosure")) {
-      var searchDisclosure = document.createElement("small");
-      searchDisclosure.id = "amazonSearchDisclosure";
-      searchDisclosure.textContent = italian
-        ? "La ricerca su Amazon.it utilizza un link affiliato."
-        : "The Amazon.it search link is an affiliate link.";
-      searchDisclosure.style.cssText = "display:block;margin:4px 0 0 8px;font-size:10px;line-height:1.3;color:#64748b";
-      searchForm.insertAdjacentElement("afterend", searchDisclosure);
+    var searchLink = document.getElementById("amazonSearchLink");
+    if (searchLink) {
+      searchLink.textContent = italian
+        ? "Amazon.it ↗ · Link affiliato"
+        : "Amazon.it ↗ · Affiliate link";
     }
     document.querySelectorAll("#productGrid article.product").forEach(function (card) {
       var shop = card.querySelector(".product-actions a.visit");
@@ -624,23 +620,28 @@ updateProducts();
       if (/amazon\.it/i.test(href)) {
         shop.textContent = italian ? "Acquista su Amazon.it" : "Buy on Amazon.it";
         shop.setAttribute("aria-label", (italian ? "Acquista " : "Buy ") + (title ? title.textContent.trim() : "product") + (italian ? " su Amazon.it" : " on Amazon.it"));
-        if (!shop.nextElementSibling || !shop.nextElementSibling.classList.contains("affiliate-link-label")) {
+        var disclosureBox = card.querySelector(".affiliate-disclosure-note");
+        if (!disclosureBox) {
+          disclosureBox = document.createElement("div");
+          disclosureBox.className = "affiliate-disclosure-note";
+          disclosureBox.style.cssText = "display:block;margin-top:5px;line-height:1.35";
+          shop.parentNode.insertAdjacentElement("afterend", disclosureBox);
+        }
+        if (!disclosureBox.querySelector(".affiliate-link-label")) {
           var affiliateLabel = document.createElement("small");
           affiliateLabel.className = "affiliate-link-label";
           affiliateLabel.textContent = italian ? "Link affiliato" : "Affiliate link";
-          affiliateLabel.style.cssText = "display:block;margin-top:5px;font-size:10px;line-height:1.3;color:#64748b;font-weight:700";
-          shop.insertAdjacentElement("afterend", affiliateLabel);
+          affiliateLabel.style.cssText = "display:block;font-size:10px;color:#64748b;font-weight:700";
+          disclosureBox.appendChild(affiliateLabel);
         }
-        var priceNote = shop.parentNode.querySelector(".price-availability-note");
-        if (!priceNote) {
-          priceNote = document.createElement("small");
+        if (!disclosureBox.querySelector(".price-availability-note")) {
+          var priceNote = document.createElement("small");
           priceNote.className = "price-availability-note";
           priceNote.textContent = italian
             ? "Verifica su Amazon.it il prezzo e la disponibilità aggiornati."
             : "Check Amazon.it for the current price and availability.";
-          priceNote.style.cssText = "display:block;margin-top:3px;font-size:10px;line-height:1.35;color:#64748b";
-          var label = shop.parentNode.querySelector(".affiliate-link-label");
-          (label || shop).insertAdjacentElement("afterend", priceNote);
+          priceNote.style.cssText = "display:block;margin-top:3px;font-size:10px;color:#64748b";
+          disclosureBox.appendChild(priceNote);
         }
       }
     });
