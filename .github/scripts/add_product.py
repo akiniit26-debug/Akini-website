@@ -22,6 +22,16 @@ category = required("PRODUCT_CATEGORY")
 if category not in {"Pets", "Home", "Lifestyle"}:
     raise SystemExit("Invalid category")
 image_url = https_url(required("PRODUCT_IMAGE"), "Image URL")
+image_source = required("PRODUCT_IMAGE_SOURCE")
+parsed_image = urlparse(image_url)
+if parsed_image.hostname != "m.media-amazon.com" and not (
+    parsed_image.hostname == "akini.eu" and parsed_image.path == "/assets/product-image-unavailable.svg"
+):
+    raise SystemExit("Product images must be Amazon-hosted licensed content or the AKINI-owned placeholder")
+if parsed_image.hostname == "m.media-amazon.com" and "Amazon.it" not in image_source:
+    raise SystemExit("Record the exact Amazon.it image source/permission basis")
+if parsed_image.hostname == "akini.eu" and "AKINI-owned" not in image_source:
+    raise SystemExit("Record the AKINI-owned placeholder source")
 retailer_url = https_url(required("PRODUCT_URL"), "Retailer URL")
 slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60]
 if not slug:
@@ -94,6 +104,7 @@ product = {
     "name_it": os.environ.get("PRODUCT_NAME_IT", "").strip() or existing.get("name_it", ""),
     "category": category,
     "image": image_url,
+    "image_source": image_source,
     "url": retailer_url,
     "description": os.environ.get("PRODUCT_DESCRIPTION", "").strip() or existing.get("description", ""),
     "description_it": os.environ.get("PRODUCT_DESCRIPTION_IT", "").strip() or existing.get("description_it", ""),
