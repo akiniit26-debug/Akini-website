@@ -51,6 +51,25 @@ for (const path of pages) {
 }
 
 
+test('active product images use approved sources and the AKINI fallback asset exists', async ({ page }) => {
+  const active = catalogue.filter(product => product.active !== false);
+  expect(active.length).toBeGreaterThan(0);
+  for (const product of active) {
+    const image = new URL(product.image);
+    expect(['m.media-amazon.com', 'akini.eu'], `Unapproved image host for ${product.id}`).toContain(image.hostname);
+    if (image.hostname === 'akini.eu') {
+      expect(image.pathname).toBe('/assets/product-image-unavailable.svg');
+      expect(product.image_source).toContain('AKINI-owned');
+    } else {
+      expect(product.image_source).toContain('Amazon.it');
+    }
+  }
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const fallback = await page.request.get('/assets/product-image-unavailable.svg');
+  expect(fallback.ok(), 'AKINI fallback image must be served').toBeTruthy();
+  expect(fallback.headers()['content-type']).toContain('image/svg+xml');
+});
+
 test.describe('localized homepage runtime and catalogue hydration', () => {
   for (const path of ['/', '/index-it.html']) {
     test(`homepage scripts, live products, filters and controls work on ${path}`, async ({ page }) => {
