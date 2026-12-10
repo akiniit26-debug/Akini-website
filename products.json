@@ -19,7 +19,8 @@
     "review_source": "Desertcart ASIN-matched Amazon product listing for B0BR1RYYFQ; marketplace scope not specified",
     "metadata_source": "Amazon.it price cross-check via Trovaprezzi listing (17.09 EUR, shipping shown separately; 2026-12-03); MerchantWords exact ASIN B0BR1RYYFQ rating 4.7 and 3,716 reviews (2026-12-03)",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "amazon-basics-velvet-nonslip-clothes-hangers-grey-50pack",
@@ -42,7 +43,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €13.93, 4.7/5, 238,023 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "amazon-basics-plastic-hangers-rubber-coating-grey-50pack",
@@ -65,7 +67,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €14.75, 4.6/5, 17,605 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "amazon-basics-vacuum-storage-bags-hand-pump-5pack",
@@ -89,7 +92,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €8.52, 4.5/5, 163,111 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "bialetti-moka-express-1-cup-60ml",
@@ -113,7 +117,8 @@
     "review_source": "Amazon.it exact ASIN product page: 10,222 ratings; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN B0000AN3QH product page; price €19.59, 4.6/5, 10,222 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "bialetti-moka-express-4-cup-silver",
@@ -137,7 +142,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €22.98, 4.6/5, 13,150 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "bissell-pet-hair-eraser-portable-cordless-vacuum-2278n",
@@ -160,7 +166,8 @@
     "review_source": "Amazon.it exact-ASIN search result; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page price €118.36 checked 2026-12-03; Amazon.it exact-ASIN search result rating 4.5/5, 1,380 ratings",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "bosch-ergomixx-msm66120-hand-blender-600w",
@@ -184,7 +191,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €32.70, 4.6/5, 12,210 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "brita-aluna-white-filter-jug-24l",
@@ -230,7 +238,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €18.84, 4.7/5, 2,974 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "brita-maxtra-pro-pure-performance-6-pack",
@@ -255,7 +264,8 @@
     "metadata_source": "Amazon.it exact ASIN B0BXPN4JDD product page; price €22.94, 4.7/5, 7,588 ratings; checked 2026-12-03",
     "best_sellers_rank": "#28 Home & Kitchen; #2 Water Filter Cartridges",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "comfee-mddf-20den7-wf-smart-dehumidifier-20l",
@@ -279,7 +289,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €180.25, 4.3/5, 6,986 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "cosori-cp158-af-air-fryer-57l",
@@ -302,7 +313,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €79.50, 4.7/5, 67,158 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "delonghi-magnifica-s-ecam11112b-automatic-coffee-machine",
@@ -326,7 +338,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €262.21, 4.0/5, 8,108 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "delonghi-tasciugo-ariadry-light-dns65-dehumidifier",
@@ -349,7 +362,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €209.75, 4.3/5, 3,993 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "dreo-atom-316-1500w-quiet-ceramic-fan-heater",
@@ -372,7 +386,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €40.98, 4.5/5, 11,808 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "girmi-sr02-electric-citrus-juicer-red-white",
@@ -396,7 +411,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €9.99, 4.5/5, 5,082 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "imetec-adapto-double-bed-warmer-195x165",
@@ -420,7 +436,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €146.71, 4.7/5, 2,083 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "kenwood-titanium-chef-baker-xl-kvl85424si-mixer",
@@ -444,7 +461,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €614.67, 4.4/5, 473 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "krups-nespresso-pixie-xn306tk-titan-coffee-machine",
@@ -467,7 +485,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €115.98, 4.4/5, 294 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "lagostina-gustosa-nonstick-roasting-dish-42x29",
@@ -490,7 +509,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €11.63, 4.5/5, 2,427 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "lagostina-pratica-nonstick-induction-pan-26cm",
@@ -514,7 +534,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €22.05, 4.6/5, 150 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "levoit-smart-air-purifier-35m2-app-alexa",
@@ -537,7 +558,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €79.48, 4.5/5, 32,794 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "mova-m50-vacuum-cleaner-floor-scrubber",
@@ -560,7 +582,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €138.52, 4.3/5, 119 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "ninja-max-dual-zone-dz400-95l",
@@ -583,7 +606,8 @@
     "review_source": "iSpazio Amazon.it exact-ASIN offer and review cross-check; checked 2026-11-30.",
     "metadata_source": "Amazon.it offer and reviews cross-check via iSpazio",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-11-30"
+    "metadata_checked_at": "2026-11-30",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "ninja-max-pro-air-fryer-af180eu-62l",
@@ -607,7 +631,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €122.94, 4.6/5, 2,689 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-5000-steam-iron-dst5030-80-2400w",
@@ -630,7 +655,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €50.99, 4.3/5, 17,333 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-5000-series-tower-fan-heater-cx5120-11",
@@ -654,7 +680,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €60.65, 4.5/5, 2,555 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-airfryer-1000-flexi-basket-na154-71l",
@@ -678,7 +705,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €123.11, 4.6/5, 1,459 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-airfryer-2000-series-na230-00-62l",
@@ -701,7 +729,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €108.89, 4.7/5, 5,878 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-airfryer-3000-na350-9l",
@@ -724,7 +753,8 @@
     "review_source": "iSpazio Amazon.it exact-ASIN offer and review cross-check; checked 2026-11-26.",
     "metadata_source": "Amazon.it current comparison listing for exact model NA350/00, ASIN B0CQMPH7BJ, price €154.31 checked 2026-12-06 via Trovaprezzi; rating and review count retained from previous exact-ASIN Amazon.it cross-check.",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-11-26"
+    "metadata_checked_at": "2026-11-26",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-daily-electric-kettle-hd9350-90-17l",
@@ -747,7 +777,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €23.35, 4.6/5, 41,045 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-hue-a60-e27-smart-led-bulb-4pack",
@@ -770,7 +801,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €49.17, 4.3/5, 514 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "russell-hobbs-24031-56-american-red-coffee-machine",
@@ -794,7 +826,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €29.50, 4.4/5, 10,754 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "songmics-set-4-kitchen-organizers",
@@ -818,7 +851,8 @@
     "review_source": "Amazon.it product page: 3,997 ratings; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN B0CLDC9N3J product page; total shown €35.84 including €6.10 import charges; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "tapo-l530e-wifi-smart-bulb-e27-multicolour",
@@ -842,7 +876,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €8.19, 4.4/5, 34,586 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "tapo-p105-wifi-smart-plug-italian",
@@ -866,7 +901,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €9.01, 4.7/5, 18,011 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "tefal-ingenio-emotion-20-piece-cookware-set",
@@ -889,7 +925,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €163.34, 4.6/5, 472 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "tesa-adhesive-clear-glass-hooks-1kg-2pack",
@@ -912,7 +949,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €5.16, 4.6/5, 80 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "vileda-steam-plus-xxl-steam-mop",
@@ -935,7 +973,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €85.98, 4.4/5, 5,813 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "adidas-entrada26-mens-hooded-sweatshirt-team-green",
@@ -958,7 +997,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €31.47, 4.4/5, 272 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "american-tourister-take2cabin-rolling-underseat-backpack-black",
@@ -982,7 +1022,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €45.84, 4.5/5, 130 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "american-tourister-take2cabin-24l-underseat-backpack-black",
@@ -1005,7 +1046,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €36.26, 4.6/5, 800 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "anker-633-magnetic-battery-10000mah",
@@ -1052,7 +1094,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €75.37, 4.8/5, 3,756 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "fila-mens-durable-sports-socks-6-pairs",
@@ -1076,7 +1119,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €12.21, 4.2/5, 4,589 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "garmin-vivoactive-6-gps-smartwatch-bone-lunar-gold",
@@ -1100,7 +1144,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €188.52, 4.6/5, 3,398 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "havaianas-top-tiras-womens-flip-flops-brown-3738",
@@ -1124,7 +1169,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €19.67, 4.5/5, 18,831 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "hawkers-one-hybrid-sunglasses-black-men-women",
@@ -1148,7 +1194,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €24.44, 4.3/5, 3,929 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "jack-jones-jjeemil-knit-roll-neck-mens-sweater-navy",
@@ -1172,7 +1219,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €28.61, 4.3/5, 3,574 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "legami-travel-organiser-3-bags-map-print",
@@ -1196,7 +1244,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €13.89 limited-time deal, 4.4/5, 248 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "odlo-active-warm-eco-womens-thermal-top",
@@ -1219,7 +1268,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €18.93, 4.6/5, 574 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "osprey-kestrel-68l-mens-hiking-backpack-black",
@@ -1242,7 +1292,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €160.65, 4.7/5, 183 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "philips-gc026-cordless-lint-remover",
@@ -1267,7 +1318,8 @@
     "metadata_source": "Amazon.it exact ASIN B00E3862DE product page; checked 2026-12-03",
     "best_sellers_rank": "#2 Home & Kitchen; #1 Lint Shavers",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "puma-caven-20-unisex-sneakers-black-grey",
@@ -1290,7 +1342,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €37.61, 4.5/5, 8,480 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "samsonite-neo-flux-75cm-expandable-hard-trolley-black",
@@ -1314,7 +1367,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €185.22, 4.5/5, 288 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "skechers-dlites-fresh-start-womens-shoes-black-39",
@@ -1337,7 +1391,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €46.71, 4.6/5, 40,076 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "stanley-quencher-h20-flowstate-118l-rose-quartz",
@@ -1360,7 +1415,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €49.19, 4.3/5, 15,564 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "super-sparrow-1l-insulated-water-bottle-bpa-free",
@@ -1383,7 +1439,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €13.07, 4.6/5, 62,817 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "supvan-e10-bluetooth-label-maker",
@@ -1413,7 +1470,8 @@
     "image_verified_at": "2026-12-03",
     "commission_category": "Office Products",
     "metadata_checked_at": "2026-12-03",
-    "catalogue_status_note": "Temporarily hidden pending a fresh, traceable Amazon.it price/rating/review verification; product record and affiliate URL retained."
+    "catalogue_status_note": "Temporarily hidden pending a fresh, traceable Amazon.it price/rating/review verification; product record and affiliate URL retained.",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "teehon-rfid-wallet-b0bwf23fp4",
@@ -1460,7 +1518,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €48.28, 4.5/5, 5,935 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "vans-spicoli-black-white-sunglasses-one-size",
@@ -1484,7 +1543,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €8.20, 4.3/5, 630 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "xiaomi-smart-band-10-black-fitness-tracker",
@@ -1508,7 +1568,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €40.98, 4.4/5, 15,665 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "yankee-candle-midsummers-night-large-jar",
@@ -1554,7 +1615,8 @@
     "review_source": "Flash Offerte Amazon.it listing for ASIN B0BDYT9JKV; observed 2026-11-19",
     "metadata_source": "SuperOffertissime Amazon.it price observation 2026-11-27",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-11-27"
+    "metadata_checked_at": "2026-11-27",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "almo-nature-soft-texture-vegetable-cat-litter-454kg",
@@ -1577,7 +1639,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €10.89, 4.4/5, 2,457 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "amazon-basics-dog-hygiene-bags-300",
@@ -1601,7 +1664,8 @@
     "review_source": "Amazon.it exact ASIN product page: 236,424 ratings; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page; one-time price €8.56, 4.8/5, 236,424 ratings, 1K+ bought in past month; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "amazon-basics-dog-training-pads-100-pack",
@@ -1626,7 +1690,8 @@
     "metadata_source": "Amazon.it exact ASIN B00MW8G62E product page; one-time offer price €16.16, 4.4/5, 223,837 ratings, 8K+ bought in past month; checked 2026-12-03",
     "best_sellers_rank": "#3 Pet Supplies; #1 Disposable Dog Training Pads",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "catit-pixi-water-fountain-2l",
@@ -1649,7 +1714,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €24.17, 4.3/5, 1,988 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "croci-happy-nappy-dog-litter-tray-60cm",
@@ -1673,7 +1739,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €29.02, 4.5/5, 2,280 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "croci-tofu-clean-vegetable-cat-litter-10l",
@@ -1696,7 +1763,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €10.40, 4.3/5, 2,287 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "ever-clean-multicat-clumping-cat-litter-20l",
@@ -1719,7 +1787,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €32.78, 4.6/5, 4,349 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "feliway-optimum-calming-pheromone-refill-48ml",
@@ -1743,7 +1812,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €23.15, 4.3/5, 1,378 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "ferplast-ergocomfort-xs-red-dog-harness",
@@ -1766,7 +1836,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €23.57, 4.5/5, 971 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "ferplast-jolly-dog-cat-bed-small-black",
@@ -1789,7 +1860,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €14.06, 4.2/5, 2,777 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "ferplast-relax-small-dog-cat-cushion-43x30-brown",
@@ -1813,7 +1885,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €7.83, 4.4/5, 2,924 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "ferplast-sin-4645-wooden-house-small-pets",
@@ -1836,7 +1909,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €14.87, 4.6/5, 5,531 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "furminator-deshedding-tool-m-medium-long-hair",
@@ -1860,7 +1934,8 @@
     "review_source": "Amazon.it product page: 5,664 ratings; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN B07NSL3TJP product page; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "julius-k9-super-grip-dog-leash-blue-5m",
@@ -1883,7 +1958,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €11.47, 4.6/5, 12,936 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "julius-k9-idc-power-dog-harness-xl-red",
@@ -1907,7 +1983,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €22.94, 4.7/5, 75,544 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "kitty-city-checked-cat-tunnel-bed-large-red",
@@ -1930,7 +2007,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €77.81 total including €6.10 estimated import charges, 4.8/5, 632 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "lionto-folding-dog-cat-carrier-grey-50x34x36",
@@ -1953,7 +2031,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €31.11, 4.4/5, 27,382 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "max-molly-h-shaped-dog-harness-cherry-bloom-xs",
@@ -1976,7 +2055,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €19.52, 4.4/5, 155 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "natural-trainer-medium-adult-beef-dog-food-12kg",
@@ -2001,7 +2081,8 @@
     "metadata_source": "Amazon.it exact ASIN product page; one-time price €33.50, 4.6/5, 1,876 ratings, 400+ bought in past week, category rank #19 and #2; checked 2026-12-03",
     "best_sellers_rank": "#19 Pet Supplies; #2 Dry Dog Food",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "natural-trainer-sensitive-no-gluten-adult-salmon-12kg",
@@ -2025,7 +2106,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €40.49, 4.6/5, 3,009 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "oneisall-double-dog-leash-reflective-3m",
@@ -2048,7 +2130,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €13.93, 4.6/5, 867 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "outward-hound-dog-smart-nina-ottosson-puzzle-toy",
@@ -2071,7 +2154,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €12.22, 4.4/5, 1,107 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "play-feline-frenzy-shrimp-burrito-cat-toy",
@@ -2094,7 +2178,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €11.23, 4.2/5, 63 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "play-avocado-toast-plush-dog-toy-xs",
@@ -2117,7 +2202,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €10.98, 4.5/5, 591 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "petkit-cybertail-raised-stainless-steel-cat-bowl",
@@ -2140,7 +2226,8 @@
     "review_source": "BoomBoomPrice Amazon.it exact-ASIN price and customer-review snapshot; checked 2026-11-24.",
     "metadata_source": "BoomBoomPrice Amazon.it price check 2026-11-24; rating and count from same snapshot",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-11-24"
+    "metadata_checked_at": "2026-11-24",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "petsafe-easy-walk-harness-black-medium",
@@ -2164,7 +2251,8 @@
     "review_source": "Amazon.it product page: 50,388 ratings; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN B01BTM0Z7U product page; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "sanicat-clumping-cat-litter-marseille-soap-10l",
@@ -2187,7 +2275,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €5.73, 4.3/5, 10,897 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "sanicat-white-clumping-cat-litter-rose-petals-8l",
@@ -2210,7 +2299,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €7.37, 4.4/5, 1,271 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "trixie-2561-dog-dental-care-kit",
@@ -2234,7 +2324,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €4.66, 4.2/5, 11,165 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "trixie-cat-activity-fun-board-40cm",
@@ -2258,7 +2349,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €12.86, 4.3/5, 17,415 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "trixie-enno-dog-plush-toy-40cm",
@@ -2281,7 +2373,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €11.47, 4.1/5, 93 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "trixie-stay-dog-harness-ml-black",
@@ -2305,7 +2398,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €10.24, 4.5/5, 710 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "united-pets-lazy-dog-mat-foldable-travel-bed",
@@ -2328,7 +2422,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €18.75, 4.5/5, 103 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "vitakraft-liquid-snack-cat-treats-mega-pack-48x15g",
@@ -2351,7 +2446,8 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €18.79, 4.7/5, 1,624 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   },
   {
     "id": "vitakraft-treaties-bits-dog-snack-liver-120g",
@@ -2374,6 +2470,7 @@
     "review_source": "Amazon.it exact ASIN product page; checked 2026-12-03",
     "metadata_source": "Amazon.it exact ASIN product page: €2.45, 4.7/5, 608 ratings; checked 2026-12-03",
     "image_verified_at": "2026-12-03",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "amazon_program_content_rights_not_yet_verified"
   }
 ]
