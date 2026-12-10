@@ -25,13 +25,13 @@ image_url = https_url(required("PRODUCT_IMAGE"), "Image URL")
 image_source = required("PRODUCT_IMAGE_SOURCE")
 parsed_image = urlparse(image_url)
 if parsed_image.hostname != "m.media-amazon.com" and not (
-    parsed_image.hostname == "akini.eu" and parsed_image.path == "/assets/product-image-unavailable.svg"
+    parsed_image.hostname == "akini.eu" and parsed_image.path == "/product-image-placeholder.svg"
 ):
-    raise SystemExit("Product images must be Amazon-hosted licensed content or the AKINI-owned placeholder")
+    raise SystemExit("Product images must be Amazon-hosted licensed content or the AKINI-created placeholder")
 if parsed_image.hostname == "m.media-amazon.com" and "Amazon.it" not in image_source:
     raise SystemExit("Record the exact Amazon.it image source/permission basis")
-if parsed_image.hostname == "akini.eu" and "AKINI-owned" not in image_source:
-    raise SystemExit("Record the AKINI-owned placeholder source")
+if parsed_image.hostname == "akini.eu" and "placeholder" not in image_source.lower():
+    raise SystemExit("Record the AKINI-created placeholder source")
 retailer_url = https_url(required("PRODUCT_URL"), "Retailer URL")
 slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60]
 if not slug:
