@@ -17,6 +17,21 @@ test('catalogue image source and rights audit metadata are complete', () => {
     .map(product => product.id);
   expect(missing, 'Every product image must have source and rights-status metadata').toEqual([]);
 });
+test('known third-party retailer image hotlinks stay replaced by AKINI-owned placeholders', () => {
+  const ids = [
+    'brita-aluna-white-filter-jug-24l',
+    'anker-633-magnetic-battery-10000mah',
+    'teehon-rfid-wallet-b0bwf23fp4',
+    'yankee-candle-midsummers-night-large-jar'
+  ];
+  for (const id of ids) {
+    const product = catalogue.find(item => item.id === id);
+    expect(product, 'Expected legacy third-party image product '+id).toBeTruthy();
+    expect(product.image).toBe('https://akini.eu/product-image-placeholder.svg');
+    expect(product.image_license_status).toBe('placeholder_only_original_akini_asset');
+  }
+});
+
 if (!Array.isArray(catalogue) || catalogue.length === 0) {
   throw new Error('products.json has no products to test.');
 }
