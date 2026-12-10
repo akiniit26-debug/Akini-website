@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://akini.eu/"
-EXCLUDED = {"404.html", "manage-products.html"}
+EXCLUDED = {"404.html", "manage-products.html", "akini-control-7f3c9a2d81b6.html"}
 
 class HeadParser(HTMLParser):
     def __init__(self):
