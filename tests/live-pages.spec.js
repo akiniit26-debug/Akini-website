@@ -224,6 +224,20 @@ test('admin page is noindex and does not expose a prefilled login email', async 
   await expect(page.locator('#manager')).toBeHidden();
 });
 
+test('admin page never restores a previously saved browser session', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `window.__akiniAuthOptions=null;window.supabase={createClient:(_url,_key,options)=>{window.__akiniAuthOptions=options;return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>({error:{message:'Invalid login credentials'}}),signOut:async()=>({error:null})},from:()=>({select:()=>({order:()=>({order:async()=>({data:[],error:null})})})})}}};`
+  }));
+  await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#authBox')).toBeVisible();
+  await expect(page.locator('#manager')).toBeHidden();
+  const authOptions = await page.evaluate(() => window.__akiniAuthOptions?.auth);
+  expect(authOptions.persistSession).toBe(false);
+  expect(authOptions.detectSessionInUrl).toBe(false);
+});
+
 test('admin product form does not request Amazon price or customer ratings', async ({ page }) => {
   await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#authBox')).toBeVisible();
