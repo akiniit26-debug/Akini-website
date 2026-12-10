@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" role="img" aria-labelledby="title desc">
+<title id="title">AKINI product image unavailable</title>
+<desc id="desc">Neutral AKINI placeholder shown when an authorised product image is not available.</desc>
+<rect width="900" height="700" fill="#f3f6fa"/>
+<rect x="250" y="115" width="400" height="340" rx="34" fill="#ffffff" stroke="#dbe3ec" stroke-width="8"/>
+<rect x="310" y="175" width="280" height="220" rx="20" fill="#eef3f8"/>
+<circle cx="390" cy="245" r="28" fill="#ff7900" opacity=".9"/>
+<path d="M330 355l78-76 55 51 48-40 60 65H330z" fill="#062b52" opacity=".82"/>
+<path d="M365 475h170" stroke="#ff7900" stroke-width="14" stroke-linecap="round"/>
+<text x="450" y="545" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="800" fill="#062b52">AKINI</text>
+<text x="450" y="595" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="25" fill="#64748b">Image unavailable</text>
+</svg>
