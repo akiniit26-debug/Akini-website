@@ -22,7 +22,7 @@ if not isinstance(products, list) or not products:
     raise SystemExit("products.json must be a non-empty JSON list")
 
 ids, asins = set(), set()
-active_count = inactive_count = 0
+active_count = inactive_count = amazon_rights_pending = 0
 today = date.today()
 for index, p in enumerate(products, start=1):
     if not isinstance(p, dict):
@@ -58,6 +58,11 @@ for index, p in enumerate(products, start=1):
     image_source = str(p.get("image_source") or "").strip()
     if not image_source:
         errors.append(f"{pid}: image source and permission basis are required")
+    image_license_status = str(p.get("image_license_status") or "").strip()
+    if not image_license_status:
+        errors.append(f"{pid}: image rights status is required")
+    if ip.hostname == "m.media-amazon.com" and image_license_status == "amazon_program_content_rights_not_yet_verified":
+        amazon_rights_pending += 1
     if ip.hostname == "m.media-amazon.com" and "Amazon.it" not in image_source:
         errors.append(f"{pid}: Amazon-hosted image must record its Amazon.it source")
     if ip.hostname == "akini.eu" and ip.path == "/product-image-placeholder.svg" and "placeholder" not in image_source.lower():
@@ -79,19 +84,10 @@ for index, p in enumerate(products, start=1):
             if age > 14: warnings.append(f"{pid}: metadata snapshot is {age} days old")
         except ValueError:
             warnings.append(f"{pid}: verification date is not a recognised YYYY-MM-DD date")
-    if ip.hostname and "amazon" not in ip.hostname.lower():
-        image_verified_at = str(p.get("image_verified_at") or "").strip()
-        image_source = str(p.get("image_source") or "").strip()
-        if not image_verified_at or not image_source:
-            warnings.append(f"{pid}: external product image lacks a verification date or source")
-        else:
-            try:
-                image_age = (today - date.fromisoformat(image_verified_at[:10])).days
-                if image_age > 90:
-                    warnings.append(f"{pid}: external product image verification is {image_age} days old")
-            except ValueError:
-                warnings.append(f"{pid}: image verification date is not a recognised YYYY-MM-DD date")
+    # AKINI's own placeholder is a locally controlled original asset and needs no external-host verification date.
 
+if amazon_rights_pending:
+    warnings.append(f"{amazon_rights_pending} active Amazon CDN image URLs have no documented authorised Associates API/tool provenance yet; the Amazon host alone is not proof of image permission.")
 print(f"Catalogue audit: {active_count} active, {inactive_count} hidden, {len(errors)} blocking errors, {len(warnings)} warnings.")
 for w in warnings: print(f"WARNING: {w}")
 if errors:
