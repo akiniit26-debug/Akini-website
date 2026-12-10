@@ -49,7 +49,19 @@ for index, p in enumerate(products, start=1):
     elif asin in asins: errors.append(f"{pid}: duplicate ASIN {asin}")
     asins.add(asin)
     ip = urlparse(image)
-    if ip.scheme != "https" or not ip.netloc: errors.append(f"{pid}: image must be a valid HTTPS URL")
+    allowed_image = ip.scheme == "https" and (
+        ip.hostname == "m.media-amazon.com"
+        or (ip.hostname == "akini.eu" and ip.path == "/assets/product-image-unavailable.svg")
+    )
+    if not allowed_image:
+        errors.append(f"{pid}: product image host is not approved; use Amazon-hosted licensed content or the AKINI-owned placeholder")
+    image_source = str(p.get("image_source") or "").strip()
+    if not image_source:
+        errors.append(f"{pid}: image source and permission basis are required")
+    if ip.hostname == "m.media-amazon.com" and "Amazon.it" not in image_source:
+        errors.append(f"{pid}: Amazon-hosted image must record its Amazon.it source")
+    if ip.hostname == "akini.eu" and ip.path == "/assets/product-image-unavailable.svg" and "AKINI-owned" not in image_source:
+        errors.append(f"{pid}: placeholder must be identified as AKINI-owned")
     up = urlparse(url)
     if up.scheme != "https" or up.hostname not in {"amazon.it", "www.amazon.it"}:
         errors.append(f"{pid}: active product must link to Amazon.it over HTTPS")
