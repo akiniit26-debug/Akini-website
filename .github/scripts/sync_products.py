@@ -2,6 +2,7 @@ import html
 import json
 import re
 from pathlib import Path
+from urllib.parse import urlparse
 
 PRODUCTS = Path("products.json")
 UI_TRANSLATIONS = Path("ui_translations.json")
@@ -31,8 +32,14 @@ def render_card(p, lang, index):
     image = p.get("image", "")
     url = p.get("url", "")
     pid = p.get("id", "")
-    if not all((name, image.startswith("https://"), url.startswith("https://"), pid)):
-        raise SystemExit(f"Product has missing/invalid required fields: {pid or name or 'unknown'}")
+    image_url = urlparse(image)
+    image_source = str(p.get("image_source") or "").strip()
+    allowed_image = image_url.scheme == "https" and (
+        image_url.hostname == "m.media-amazon.com"
+        or (image_url.hostname == "akini.eu" and image_url.path == "/assets/product-image-unavailable.svg")
+    )
+    if not all((name, allowed_image, image_source, url.startswith("https://"), pid)):
+        raise SystemExit(f"Product has missing/invalid fields or an unapproved image source: {pid or name or 'unknown'}")
     searchable = (str(name) + " " + str(description)).lower()
     subcategory = p.get("subcategory", "")
     black_friday = "true" if p.get("black_friday") is True else "false"
@@ -48,7 +55,7 @@ def render_card(p, lang, index):
         attrs.append(f'data-subcategory="{esc(subcategory)}"')
     return (
         f'<article class="product" {" ".join(attrs)}>'
-        f'<div class="product-image"><img src="{esc(image)}" alt="{esc(name)}" loading="{loading}" decoding="async"></div>'
+        f'<div class="product-image" style="background:#f1f3f6 url(\'/assets/product-image-unavailable.svg\') center/contain no-repeat"><img src="{esc(image)}" alt="{esc(name)}" loading="{loading}" decoding="async" onerror="this.onerror=null;this.classList.add(\'is-broken\')"></div>'
         f'<div class="product-info"><h3>{esc(name)}</h3>'
         f'<p style="font-size:12px;color:#64748b;margin:4px 0">{esc(description)}</p>'
         f'<div class="product-actions"><a class="visit" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">{shop}</a></div>'
