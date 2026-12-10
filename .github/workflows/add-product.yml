@@ -26,6 +26,16 @@ on:
         description: Image source and permission basis (e.g. Amazon.it licensed product content)
         required: true
         type: string
+      image_license_status:
+        description: Explicit image rights status (Amazon rights unverified, verified via API/feed, or AKINI placeholder)
+        required: true
+        type: choice
+        options:
+          - amazon_program_content_rights_not_yet_verified
+          - amazon_program_content_rights_verified_via_pa_api
+          - amazon_program_content_rights_verified_via_creators_api
+          - amazon_program_content_rights_verified_via_data_feed
+          - placeholder_only_original_akini_asset
       retailer_url:
         description: Retailer product page URL (HTTPS)
         required: true
@@ -72,6 +82,7 @@ jobs:
           PRODUCT_CATEGORY: ${{ inputs.category }}
           PRODUCT_IMAGE: ${{ inputs.image_url }}
           PRODUCT_IMAGE_SOURCE: ${{ inputs.image_source }}
+          PRODUCT_IMAGE_LICENSE_STATUS: ${{ inputs.image_license_status }}
           PRODUCT_URL: ${{ inputs.retailer_url }}
           PRODUCT_ASIN: ${{ inputs.asin }}
           PRODUCT_PRICE: ${{ inputs.price }}
