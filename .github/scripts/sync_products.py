@@ -34,12 +34,20 @@ def render_card(p, lang, index):
     pid = p.get("id", "")
     image_url = urlparse(image)
     image_source = str(p.get("image_source") or "").strip()
+    image_license_status = str(p.get("image_license_status") or "").strip()
+    amazon_statuses = {
+        "amazon_program_content_rights_not_yet_verified",
+        "amazon_program_content_rights_verified_via_pa_api",
+        "amazon_program_content_rights_verified_via_creators_api",
+        "amazon_program_content_rights_verified_via_data_feed",
+    }
     allowed_image = image_url.scheme == "https" and (
-        image_url.hostname == "m.media-amazon.com"
-        or (image_url.hostname == "akini.eu" and image_url.path == "/product-image-placeholder.svg")
+        (image_url.hostname == "m.media-amazon.com" and image_license_status in amazon_statuses)
+        or (image_url.hostname == "akini.eu" and image_url.path == "/product-image-placeholder.svg"
+            and image_license_status == "placeholder_only_original_akini_asset")
     )
     if not all((name, allowed_image, image_source, url.startswith("https://"), pid)):
-        raise SystemExit(f"Product has missing/invalid fields or an unapproved image source: {pid or name or 'unknown'}")
+        raise SystemExit("Product has missing/invalid fields or an unapproved image source/licence status: " + str(pid or name or "unknown"))
     searchable = (str(name) + " " + str(description)).lower()
     subcategory = p.get("subcategory", "")
     black_friday = "true" if p.get("black_friday") is True else "false"
