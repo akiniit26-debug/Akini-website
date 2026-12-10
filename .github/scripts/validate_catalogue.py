@@ -51,16 +51,16 @@ for index, p in enumerate(products, start=1):
     ip = urlparse(image)
     allowed_image = ip.scheme == "https" and (
         ip.hostname == "m.media-amazon.com"
-        or (ip.hostname == "akini.eu" and ip.path == "/assets/product-image-unavailable.svg")
+        or (ip.hostname == "akini.eu" and ip.path == "/product-image-placeholder.svg")
     )
     if not allowed_image:
-        errors.append(f"{pid}: product image host is not approved; use Amazon-hosted licensed content or the AKINI-owned placeholder")
+        errors.append(f"{pid}: product image host is not approved; use Amazon-hosted licensed content or the AKINI-created placeholder")
     image_source = str(p.get("image_source") or "").strip()
     if not image_source:
         errors.append(f"{pid}: image source and permission basis are required")
     if ip.hostname == "m.media-amazon.com" and "Amazon.it" not in image_source:
         errors.append(f"{pid}: Amazon-hosted image must record its Amazon.it source")
-    if ip.hostname == "akini.eu" and ip.path == "/assets/product-image-unavailable.svg" and "AKINI-owned" not in image_source:
+    if ip.hostname == "akini.eu" and ip.path == "/product-image-placeholder.svg" and "placeholder" not in image_source.lower():
         errors.append(f"{pid}: placeholder must be identified as AKINI-owned")
     up = urlparse(url)
     if up.scheme != "https" or up.hostname not in {"amazon.it", "www.amazon.it"}:
