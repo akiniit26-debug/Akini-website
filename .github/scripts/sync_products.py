@@ -36,7 +36,7 @@ def render_card(p, lang, index):
     image_source = str(p.get("image_source") or "").strip()
     allowed_image = image_url.scheme == "https" and (
         image_url.hostname == "m.media-amazon.com"
-        or (image_url.hostname == "akini.eu" and image_url.path == "/assets/product-image-unavailable.svg")
+        or (image_url.hostname == "akini.eu" and image_url.path == "/product-image-placeholder.svg")
     )
     if not all((name, allowed_image, image_source, url.startswith("https://"), pid)):
         raise SystemExit(f"Product has missing/invalid fields or an unapproved image source: {pid or name or 'unknown'}")
@@ -55,7 +55,7 @@ def render_card(p, lang, index):
         attrs.append(f'data-subcategory="{esc(subcategory)}"')
     return (
         f'<article class="product" {" ".join(attrs)}>'
-        f'<div class="product-image" style="background:#f1f3f6 url(\'/assets/product-image-unavailable.svg\') center/contain no-repeat"><img src="{esc(image)}" alt="{esc(name)}" loading="{loading}" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'"></div>'
+        f'<div class="product-image" style="background:#f1f3f6 url(\'/product-image-placeholder.svg\') center/contain no-repeat"><img src="{esc(image)}" alt="{esc(name)}" loading="{loading}" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'"></div>'
         f'<div class="product-info"><h3>{esc(name)}</h3>'
         f'<p style="font-size:12px;color:#64748b;margin:4px 0">{esc(description)}</p>'
         f'<div class="product-actions"><a class="visit" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">{shop}</a></div>'
