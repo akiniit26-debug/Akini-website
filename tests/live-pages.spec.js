@@ -75,6 +75,12 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       await expect(grid.locator('.add-cart')).toHaveCount(0);
       await expect(grid.locator('.image-shop-link')).toHaveCount(liveProductCount);
       for (const card of await grid.locator('.product').all()) {
+        const productImage = await card.locator('.product-image img').getAttribute('src');
+        const parsedProductImage = new URL(productImage, page.url());
+        expect(['m.media-amazon.com', 'akini.eu']).toContain(parsedProductImage.hostname);
+        if (parsedProductImage.hostname === 'akini.eu') {
+          expect(parsedProductImage.pathname).toBe('/product-image-placeholder.svg');
+        }
         const imageDestination = await card.locator('.image-shop-link').getAttribute('href');
         const shopDestination = await card.locator('a.visit').getAttribute('href');
         expect(imageDestination, 'Product image must open the same affiliate destination as the shop link').toBe(shopDestination);
