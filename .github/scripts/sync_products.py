@@ -96,6 +96,17 @@ for page, lang in PAGES.items():
     path = Path(page)
     source = path.read_text(encoding="utf-8")
     cards = "\n".join(render_card(p, lang, i) for i, p in enumerate(products) if p.get("active", True))
+    active_count = sum(1 for product in products if product.get("active", True))
+    count_label = f"{active_count} products" if lang == "en" else f"{active_count} prodotti"
+    source, count_replacements = re.subn(
+        r'(<span id="resultCount"[^>]*>).*?(</span>)',
+        lambda match: match.group(1) + count_label + match.group(2),
+        source,
+        count=1,
+        flags=re.S,
+    )
+    if count_replacements != 1:
+        raise SystemExit(f"Could not update the localized product count in {page}")
     source = replace_grid(source, '<div class="product-grid" id="productGrid">\n' + cards + '\n</div>')
     # Provide localized labels to the homepage's interactive product buttons.
     source = re.sub(r'<script id="akini-ui-copy">.*?</script>\s*', '', source, flags=re.S)
