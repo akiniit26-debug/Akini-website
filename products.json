@@ -1427,7 +1427,7 @@
     "description_it": "Un classico cappellino da baseball Levi's blu navy, con l’iconica etichetta rossa e chiusura posteriore regolabile. La scheda Amazon.it indica un tessuto in 100% cotone e una taglia unica. Un accessorio essenziale da abbinare facilmente agli outfit casual; controlla l’offerta Amazon e i dettagli della vestibilità prima dell’acquisto.",
     "active": true,
     "created_at": "2026-12-10T16:14:33.407608+00:00",
-    "updated_at": "2026-12-10T16:14:33.407608+00:00",
+    "updated_at": "2026-12-10T16:15:40.647284+00:00",
     "trend_label": "200+ bought in past month · #6 in Men's Baseball Caps",
     "image_source": "Amazon.it exact ASIN B00FOI1JF8 product page image gallery URL extracted from the matching listing; image rights not yet verified",
     "rating_count": 7601,
@@ -1437,12 +1437,13 @@
     "seller_status": "Seller identity not confirmed from extracted page; do not describe as sold by Amazon",
     "price_snapshot": "€8.79",
     "metadata_source": "Amazon.it exact ASIN B00FOI1JF8 product page: €8.79, 4.5/5, 7,601 global ratings, 200+ bought in past month; checked 2026-12-10. Seller identity not confirmed.",
-    "image_verified_at": "2026-12-10",
     "rating_checked_at": "2026-12-10",
     "availability_status": "Price displayed on Amazon.it page at check time; page also showed other colour options without featured offers; recheck before purchase",
+    "image_source_status": "Amazon CDN image URL extracted from the exact ASIN page image links; visual match not independently confirmed and Amazon Program Content rights remain unverified",
     "metadata_checked_at": "2026-12-10",
     "image_license_status": "amazon_program_content_rights_not_yet_verified",
-    "rating_display_source": "Amazon.it exact ASIN product-page snapshot"
+    "rating_display_source": "Amazon.it exact ASIN product-page snapshot",
+    "image_url_extracted_at": "2026-12-10"
   },
   {
     "id": "new-era-9forty-yankees-black-b01k9y4ufc",
@@ -1458,7 +1459,7 @@
     "description_it": "Cappellino New Era 9FORTY dei New York Yankees, nero e con licenza ufficiale. La corona strutturata, la visiera curva e il cinturino posteriore regolabile offrono la classica vestibilità da baseball per tutti i giorni. Sul davanti è presente il logo Yankees e sul lato la bandiera New Era. Controlla la pagina Amazon per il colore esatto e l’offerta aggiornata.",
     "active": true,
     "created_at": "2026-12-10T16:14:33.407608+00:00",
-    "updated_at": "2026-12-10T16:14:33.407608+00:00",
+    "updated_at": "2026-12-10T16:15:40.647284+00:00",
     "trend_label": "Amazon's Choice · #1 in Men's Baseball Caps · 3K+ bought in past month",
     "image_source": "Amazon.it exact ASIN B01K9Y4UFC product page image gallery URL extracted from the matching listing; image rights not yet verified",
     "rating_count": 5389,
@@ -1468,12 +1469,13 @@
     "seller_status": "Seller identity not confirmed from extracted page; do not describe as sold by Amazon",
     "price_snapshot": "€13.93",
     "metadata_source": "Amazon.it exact ASIN B01K9Y4UFC product page: €13.93, 4.7/5, 5,389 global ratings, Amazon's Choice and 3K+ bought in past month; checked 2026-12-10. Seller identity not confirmed.",
-    "image_verified_at": "2026-12-10",
     "rating_checked_at": "2026-12-10",
     "availability_status": "Price and buying option displayed on Amazon.it page at check time; recheck before purchase",
+    "image_source_status": "Amazon CDN image URL extracted from the exact ASIN page image links; visual match not independently confirmed and Amazon Program Content rights remain unverified",
     "metadata_checked_at": "2026-12-10",
     "image_license_status": "amazon_program_content_rights_not_yet_verified",
-    "rating_display_source": "Amazon.it exact ASIN product-page snapshot"
+    "rating_display_source": "Amazon.it exact ASIN product-page snapshot",
+    "image_url_extracted_at": "2026-12-10"
   },
   {
     "id": "odlo-active-warm-eco-womens-thermal-top",
