@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, '../products.json'), 'utf8'));
-test('catalogue product images use Amazon CDN or the AKINI-owned placeholder only', () => {
+test('catalogue product images use Amazon CDN or the AKINI-created placeholder only', () => {
   const rejected = catalogue.filter(product => {
     try {
       const url = new URL(product.image);
