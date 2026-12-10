@@ -22,6 +22,10 @@ on:
         description: Public HTTPS image URL
         required: true
         type: string
+      image_source:
+        description: Image source and permission basis (e.g. Amazon.it licensed product content)
+        required: true
+        type: string
       retailer_url:
         description: Retailer product page URL (HTTPS)
         required: true
@@ -67,6 +71,7 @@ jobs:
           PRODUCT_NAME_IT: ${{ inputs.name_it }}
           PRODUCT_CATEGORY: ${{ inputs.category }}
           PRODUCT_IMAGE: ${{ inputs.image_url }}
+          PRODUCT_IMAGE_SOURCE: ${{ inputs.image_source }}
           PRODUCT_URL: ${{ inputs.retailer_url }}
           PRODUCT_ASIN: ${{ inputs.asin }}
           PRODUCT_PRICE: ${{ inputs.price }}
