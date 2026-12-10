@@ -1,5 +1,6 @@
 -- AKINI Supabase product catalogue
--- Run once in Supabase SQL Editor. RLS keeps writes restricted to the owner's email.
+-- Run once in Supabase SQL Editor. RLS keeps writes restricted to a server-assigned app_metadata admin role.
+-- Assign akini_role=admin only through a trusted Supabase admin operation; never use user_metadata for authorization.
 create table if not exists public.products (
   id text primary key,
   name text not null,
@@ -23,14 +24,31 @@ alter table public.products enable row level security;
 grant select on public.products to anon, authenticated;
 grant insert, update, delete on public.products to authenticated;
 drop policy if exists "Public can read active AKINI products" on public.products;
+drop policy if exists "AKINI owner can manage products" on public.products;
+drop policy if exists "AKINI products delete access" on public.products;
+drop policy if exists "AKINI products insert access" on public.products;
+drop policy if exists "AKINI products read access" on public.products;
+drop policy if exists "AKINI products update access" on public.products;
+drop policy if exists "AKINI admin can insert products" on public.products;
+drop policy if exists "AKINI admin can update products" on public.products;
+drop policy if exists "AKINI admin can delete products" on public.products;
+
 create policy "Public can read active AKINI products"
 on public.products for select to anon, authenticated
-using (active = true);
-drop policy if exists "AKINI owner can manage products" on public.products;
-create policy "AKINI owner can manage products"
-on public.products for all to authenticated
-using ((auth.jwt() ->> 'email') = 'mansurahmed833@gmail.com')
-with check ((auth.jwt() ->> 'email') = 'mansurahmed833@gmail.com');
+using (active = true or (auth.jwt() -> 'app_metadata' ->> 'akini_role') = 'admin');
+
+create policy "AKINI admin can insert products"
+on public.products for insert to authenticated
+with check ((auth.jwt() -> 'app_metadata' ->> 'akini_role') = 'admin');
+
+create policy "AKINI admin can update products"
+on public.products for update to authenticated
+using ((auth.jwt() -> 'app_metadata' ->> 'akini_role') = 'admin')
+with check ((auth.jwt() -> 'app_metadata' ->> 'akini_role') = 'admin');
+
+create policy "AKINI admin can delete products"
+on public.products for delete to authenticated
+using ((auth.jwt() -> 'app_metadata' ->> 'akini_role') = 'admin');
 create or replace function public.set_products_updated_at()
 returns trigger language plpgsql as $$
 begin new.updated_at = now(); return new; end;
