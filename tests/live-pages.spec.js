@@ -65,6 +65,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
         expect(imageDestination, 'Product image must open the same affiliate destination as the shop link').toBe(shopDestination);
         await expect(card.locator('.image-shop-link')).toHaveAttribute('target', '_blank');
         await expect(card.locator('.image-shop-link')).toHaveAttribute('rel', /sponsored/);
+        await expect(card.locator('.product-image img')).toHaveAttribute('onerror', /style.display/);
       }
       await expect(grid.locator('.save')).toHaveCount(liveProductCount);
 
