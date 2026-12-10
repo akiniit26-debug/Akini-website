@@ -223,6 +223,7 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await page.locator('#image').fill('https://m.media-amazon.com/images/I/test.jpg');
   await page.locator('#imageSource').fill('Test fixture only; not a production rights claim.');
   await page.locator('#imageSource').fill('Amazon.it exact ASIN product advertising content');
+  await page.locator('#imageLicenseStatus').selectOption('amazon_program_content_rights_not_yet_verified');
   await page.locator('#url').fill('https://www.amazon.it/dp/B000000001?tag=akiniit26-21');
   await page.getByRole('button', { name: 'Save product' }).click();
   await expect(page.locator('#list .item')).toHaveCount(2);
