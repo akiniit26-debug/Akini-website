@@ -23,15 +23,24 @@ if category not in {"Pets", "Home", "Lifestyle"}:
     raise SystemExit("Invalid category")
 image_url = https_url(required("PRODUCT_IMAGE"), "Image URL")
 image_source = required("PRODUCT_IMAGE_SOURCE")
+image_license_status = required("PRODUCT_IMAGE_LICENSE_STATUS")
 parsed_image = urlparse(image_url)
-if parsed_image.hostname != "m.media-amazon.com" and not (
-    parsed_image.hostname == "akini.eu" and parsed_image.path == "/product-image-placeholder.svg"
-):
-    raise SystemExit("Product images must be Amazon-hosted licensed content or the AKINI-created placeholder")
-if parsed_image.hostname == "m.media-amazon.com" and "Amazon.it" not in image_source:
-    raise SystemExit("Record the exact Amazon.it image source/permission basis")
-if parsed_image.hostname == "akini.eu" and "placeholder" not in image_source.lower():
-    raise SystemExit("Record the AKINI-created placeholder source")
+amazon_statuses = {
+    "amazon_program_content_rights_not_yet_verified",
+    "amazon_program_content_rights_verified_via_pa_api",
+    "amazon_program_content_rights_verified_via_creators_api",
+    "amazon_program_content_rights_verified_via_data_feed",
+}
+if parsed_image.hostname == "m.media-amazon.com":
+    if image_license_status not in amazon_statuses or "Amazon.it" not in image_source:
+        raise SystemExit("Amazon images require Amazon.it source notes and an explicit Amazon Program Content rights status")
+    if "rights_verified" in image_license_status and not any(token in image_source.lower() for token in ("pa api", "creators api", "data feed")):
+        raise SystemExit("Verified Amazon image rights require PA API, Creators API, or Data Feed provenance")
+elif parsed_image.hostname == "akini.eu" and parsed_image.path == "/product-image-placeholder.svg":
+    if image_license_status != "placeholder_only_original_akini_asset" or "placeholder" not in image_source.lower():
+        raise SystemExit("AKINI placeholder requires its original-asset rights status and source note")
+else:
+    raise SystemExit("Product images from third-party retailer/manufacturer hosts are blocked until a documented licence is approved")
 retailer_url = https_url(required("PRODUCT_URL"), "Retailer URL")
 slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60]
 if not slug:
@@ -105,6 +114,7 @@ product = {
     "category": category,
     "image": image_url,
     "image_source": image_source,
+    "image_license_status": image_license_status,
     "url": retailer_url,
     "description": os.environ.get("PRODUCT_DESCRIPTION", "").strip() or existing.get("description", ""),
     "description_it": os.environ.get("PRODUCT_DESCRIPTION_IT", "").strip() or existing.get("description_it", ""),
