@@ -184,7 +184,7 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
-    body: `window.__akiniMockRows=[{id:'sample-pet-product',name:'Sample Pet Product',category:'Pets',image:'https://example.com/sample.jpg',url:'https://example.com/product',asin:null,active:true,extra:{price:'€12.00',rating:4.5,review_count:20}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null}),signInWithPassword:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})},upsert:async row=>{const index=window.__akiniMockRows.findIndex(item=>item.id===row.id);if(index>=0)window.__akiniMockRows[index]=row;else window.__akiniMockRows.push(row);return {error:null}},delete(){return {eq:async(_column,id)=>{window.__akiniMockRows=window.__akiniMockRows.filter(row=>row.id!==id);return {error:null}}}}})})};`
+    body: `window.__akiniMockRows=[{id:'sample-pet-product',name:'Sample Pet Product',category:'Pets',image:'https://m.media-amazon.com/images/I/sample.jpg',url:'https://example.com/product',asin:null,active:true,extra:{image_source:'Amazon.it exact ASIN image; licence/source to be confirmed',price:'€12.00',rating:4.5,review_count:20}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null}),signInWithPassword:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})},upsert:async row=>{const index=window.__akiniMockRows.findIndex(item=>item.id===row.id);if(index>=0)window.__akiniMockRows[index]=row;else window.__akiniMockRows.push(row);return {error:null}},delete(){return {eq:async(_column,id)=>{window.__akiniMockRows=window.__akiniMockRows.filter(row=>row.id!==id);return {error:null}}}}})})};`
   }));
   await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#manager')).toBeVisible();
@@ -193,7 +193,13 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await page.locator('#name').fill('AKINI Test Product');
   await page.locator('#category').selectOption('Home');
   await page.locator('#asin').fill('B000000001');
+  await page.locator('#image').fill('https://www.costco.co.kr/images/test.jpg');
+  await page.locator('#imageSource').fill('Retailer image; no permission');
+  await page.getByRole('button', { name: 'Save product' }).click();
+  await expect(page.locator('#status')).toContainText('Third-party retailer image URLs are blocked');
+  await expect(page.locator('#list .item')).toHaveCount(1);
   await page.locator('#image').fill('https://m.media-amazon.com/images/I/test.jpg');
+  await page.locator('#imageSource').fill('Amazon.it exact ASIN product advertising content');
   await page.locator('#url').fill('https://www.amazon.it/dp/B000000001?tag=akiniit26-21');
   await page.getByRole('button', { name: 'Save product' }).click();
   await expect(page.locator('#list .item')).toHaveCount(2);
