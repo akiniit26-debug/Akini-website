@@ -55,7 +55,7 @@ def render_card(p, lang, index):
         attrs.append(f'data-subcategory="{esc(subcategory)}"')
     return (
         f'<article class="product" {" ".join(attrs)}>'
-        f'<div class="product-image" style="background:#f1f3f6 url(\'/assets/product-image-unavailable.svg\') center/contain no-repeat"><img src="{esc(image)}" alt="{esc(name)}" loading="{loading}" decoding="async" onerror="this.onerror=null;this.classList.add(\'is-broken\')"></div>'
+        f'<div class="product-image" style="background:#f1f3f6 url(\'/assets/product-image-unavailable.svg\') center/contain no-repeat"><img src="{esc(image)}" alt="{esc(name)}" loading="{loading}" decoding="async" onerror="this.onerror=null;this.style.display=\'none\'"></div>'
         f'<div class="product-info"><h3>{esc(name)}</h3>'
         f'<p style="font-size:12px;color:#64748b;margin:4px 0">{esc(description)}</p>'
         f'<div class="product-actions"><a class="visit" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">{shop}</a></div>'
