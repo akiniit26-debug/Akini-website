@@ -2,6 +2,16 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, '../products.json'), 'utf8'));
+test('catalogue product images use Amazon CDN or the AKINI-owned placeholder only', () => {
+  const rejected = catalogue.filter(product => {
+    try {
+      const url = new URL(product.image);
+      return !(url.protocol === 'https:' && (url.hostname === 'm.media-amazon.com' ||
+        (url.hostname === 'akini.eu' && url.pathname === '/product-image-placeholder.svg')));
+    } catch { return true; }
+  }).map(product => ({ id: product.id, image: product.image }));
+  expect(rejected, 'Third-party retailer/manufacturer image hotlinks must not enter the catalogue').toEqual([]);
+});
 if (!Array.isArray(catalogue) || catalogue.length === 0) {
   throw new Error('products.json has no products to test.');
 }
@@ -200,6 +210,7 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await expect(page.locator('#status')).toContainText('Third-party retailer image URLs are blocked');
   await expect(page.locator('#list .item')).toHaveCount(1);
   await page.locator('#image').fill('https://m.media-amazon.com/images/I/test.jpg');
+  await page.locator('#imageSource').fill('Test fixture only; not a production rights claim.');
   await page.locator('#imageSource').fill('Amazon.it exact ASIN product advertising content');
   await page.locator('#url').fill('https://www.amazon.it/dp/B000000001?tag=akiniit26-21');
   await page.getByRole('button', { name: 'Save product' }).click();

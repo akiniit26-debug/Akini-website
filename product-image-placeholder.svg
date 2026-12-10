@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" role="img" aria-labelledby="title desc">
+  <title id="title">AKINI product photo pending</title>
+  <desc id="desc">Original AKINI placeholder graphic used while a product image's display permission is being verified.</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8f1"/><stop offset="1" stop-color="#eee8dc"/></linearGradient></defs>
+  <rect width="600" height="400" rx="22" fill="url(#bg)"/>
+  <g fill="none" stroke="#17304f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity=".8">
+    <path d="M225 150h150l32 35v108H193V185z"/>
+    <path d="M225 150v-27h150v27M193 185l107 61 107-61M300 246v47"/>
+    <path d="M263 205h74"/>
+  </g>
+  <path d="M300 68l17 35 39 6-28 27 7 39-35-18-35 18 7-39-28-27 39-6z" fill="#d58a32" opacity=".92"/>
+  <text x="300" y="344" text-anchor="middle" fill="#17304f" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="4">AKINI</text>
+  <text x="300" y="374" text-anchor="middle" fill="#667085" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">PHOTO PENDING RIGHTS CHECK</text>
+</svg>

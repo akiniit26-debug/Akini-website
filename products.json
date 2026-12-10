@@ -191,7 +191,7 @@
     "name": "BRITA Aluna White Water Filter Jug 2.4 L with MAXTRA PRO Filter",
     "name_it": "Caraffa filtrante BRITA Aluna White da 2,4 L con filtro MAXTRA PRO",
     "category": "Home",
-    "image": "https://akini.eu/assets/product-image-unavailable.svg",
+    "image": "https://akini.eu/product-image-placeholder.svg",
     "url": "https://www.amazon.it/dp/B0BSXDN3TK?tag=akiniit26-21",
     "asin": "B0BSXDN3TK",
     "brand": "BRITA",
@@ -201,13 +201,13 @@
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
     "updated_at": "2026-12-10T00:34:11.073322+00:00",
-    "image_source": "AKINI-owned neutral placeholder; no third-party product image used",
+    "image_source": "AKINI-created original SVG placeholder; third-party hosted image removed pending documented permission",
     "rating_source": "Public Amazon listing specification snapshot",
     "review_source": "Public Amazon listing specification snapshot; 5,119 customer ratings (source date not stated).",
     "metadata_source": "OfferteVere Amazon.it price snapshot 2026-12-01; Device.report rating snapshot",
-    "image_verified_at": "2026-12-10",
     "image_source_status": "placeholder_no_third_party_rights_claimed",
-    "metadata_checked_at": "2026-12-01"
+    "metadata_checked_at": "2026-12-01",
+    "image_license_status": "placeholder_only_original_akini_asset"
   },
   {
     "id": "brita-maxtra-pro-pure-performance-filter-4pack",
@@ -1012,7 +1012,7 @@
     "name": "Anker 633 Magnetic Battery (MagGo), 10,000mAh – White",
     "name_it": "Batteria magnetica Anker 633 (MagGo), 10.000 mAh – Bianca",
     "category": "Lifestyle",
-    "image": "https://akini.eu/assets/product-image-unavailable.svg",
+    "image": "https://akini.eu/product-image-placeholder.svg",
     "url": "https://www.amazon.it/dp/B09P8CX1X7?tag=akiniit26-21",
     "asin": "B09P8CX1X7",
     "brand": "Anker",
@@ -1022,13 +1022,13 @@
     "active": true,
     "created_at": "2026-11-25T23:39:39.1398+00:00",
     "updated_at": "2026-12-10T00:34:11.073322+00:00",
-    "image_source": "AKINI-owned neutral placeholder; no third-party product image used",
+    "image_source": "AKINI-created original SVG placeholder; third-party hosted image removed pending documented permission",
     "rating_source": "Fiuta Offerte Amazon customer review snapshot for Anker 633 A1641; checked 2026-11-13",
     "review_source": "Fiuta Offerte Amazon customer review snapshot for Anker 633 A1641; checked 2026-11-13",
     "metadata_source": "Anker 633 Magnetic Battery A1641 exact model and ASIN B09P8CX1X7; current Amazon.it listing €34.99 shown by Fiuta Offerte on 2026-12-06, consistent with the exact-ASIN €34.99 Amazon.it observation from 2026-11-22. Rating and 10,374 review snapshot retained from Fiuta Offerte.",
-    "image_verified_at": "2026-12-10",
     "image_source_status": "placeholder_no_third_party_rights_claimed",
-    "metadata_checked_at": "2026-11-22"
+    "metadata_checked_at": "2026-11-22",
+    "image_license_status": "placeholder_only_original_akini_asset"
   },
   {
     "id": "eastpak-tutor-backpack-39l-ultra-marine",
@@ -1420,7 +1420,7 @@
     "name": "TEEHON Men’s Slim RFID Wallet with Pop-Up Card Holder, Coin Pocket, Black/Carbon",
     "name_it": "Portafoglio slim TEEHON da uomo con protezione RFID, portacarte pop-up e tasca portamonete, nero/carbonio",
     "category": "Lifestyle",
-    "image": "https://akini.eu/assets/product-image-unavailable.svg",
+    "image": "https://akini.eu/product-image-placeholder.svg",
     "url": "https://www.amazon.it/dp/B0BWF23FP4?tag=akiniit26-21",
     "asin": "B0BWF23FP4",
     "brand": "TEEHON",
@@ -1431,13 +1431,13 @@
     "created_at": "2026-12-05T23:42:46.176221+00:00",
     "updated_at": "2026-12-10T00:34:11.073322+00:00",
     "trend_label": "Men’s wallet pick",
-    "image_source": "AKINI-owned neutral placeholder; no third-party product image used",
+    "image_source": "AKINI-created original SVG placeholder; third-party hosted image removed pending documented permission",
     "rating_source": "Amazon.it wallet market data, exact ASIN B0BWF23FP4; 4.5/5, checked 2026-12-02",
     "review_source": "Amazon.it wallet market data, exact ASIN B0BWF23FP4; 2,448 reviews, checked 2026-12-02",
     "metadata_source": "Amazon.it price €23.46 for exact ASIN B0BWF23FP4, checked 2026-12-04 via OfferteVere; rating and review count from exact-ASIN Amazon.it market data checked 2026-12-02",
-    "image_verified_at": "2026-12-10",
     "image_source_status": "placeholder_no_third_party_rights_claimed",
-    "metadata_checked_at": "2026-12-04"
+    "metadata_checked_at": "2026-12-04",
+    "image_license_status": "placeholder_only_original_akini_asset"
   },
   {
     "id": "travelite-basics-medium-expandable-soft-suitcase-51-64l",
@@ -1515,7 +1515,7 @@
     "name": "Yankee Candle Midsummer’s Night Large Jar Scented Candle",
     "name_it": "Candela profumata Yankee Candle “Midsummer’s Night” in barattolo grande",
     "category": "Lifestyle",
-    "image": "https://akini.eu/assets/product-image-unavailable.svg",
+    "image": "https://akini.eu/product-image-placeholder.svg",
     "url": "https://www.amazon.it/dp/B00389H738?tag=akiniit26-21",
     "asin": "B00389H738",
     "brand": "Yankee Candle",
@@ -1526,13 +1526,13 @@
     "created_at": "2026-11-25T23:39:39.1398+00:00",
     "updated_at": "2026-12-10T00:34:11.073322+00:00",
     "trend_label": "Trending",
-    "image_source": "AKINI-owned neutral placeholder; no third-party product image used",
+    "image_source": "AKINI-created original SVG placeholder; third-party hosted image removed pending documented permission",
     "rating_source": "iSpazio Amazon.it exact-ASIN listing: 4.6/5 and 9,039 reviews; checked 2026-12-03.",
     "review_source": "iSpazio Amazon.it exact-ASIN listing: 4.6/5 and 9,039 reviews; checked 2026-12-03.",
     "metadata_source": "iSpazio Amazon.it exact ASIN B00389H738 listing: €23.27, 4.6/5, 9,039 reviews (2026-12-03)",
-    "image_verified_at": "2026-12-10",
     "image_source_status": "placeholder_no_third_party_rights_claimed",
-    "metadata_checked_at": "2026-12-03"
+    "metadata_checked_at": "2026-12-03",
+    "image_license_status": "placeholder_only_original_akini_asset"
   },
   {
     "id": "yankee-candle-snow-globe-wonderland-large-jar",
