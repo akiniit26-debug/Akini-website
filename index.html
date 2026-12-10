@@ -458,6 +458,12 @@ filterButtons.forEach(btn => btn.addEventListener('click', () => setFilter(btn.d
 document.querySelectorAll('.category[data-category]').forEach(link =>
   link.addEventListener('click', () => setFilter(link.dataset.category))
 );
+document.querySelectorAll('.pet-category-card[data-category]').forEach(link =>
+  link.addEventListener('click', () => {
+    setFilter(link.dataset.category);
+    document.getElementById('products').scrollIntoView();
+  })
+);
 document.querySelectorAll('.nav a[data-category]').forEach(link =>
   link.addEventListener('click', () => {
     setFilter(link.dataset.category);
