@@ -265,6 +265,9 @@ test('admin edit form restores legacy verified ratings without treating old pric
   await expect(page.locator('#review_count')).toHaveValue('5389');
   await expect(page.locator('#price')).toHaveValue('');
   await expect(page.locator('#list')).toContainText('Price not verified');
+  await expect(page.locator('body')).toHaveClass(/editing/);
+  await page.getByRole('button', { name: 'Cancel edit' }).click();
+  await expect(page.locator('body')).not.toHaveClass(/editing/);
   await page.locator('[data-edit="awin-legacy"]').click();
   await expect(page.locator('#price')).toHaveValue('€10.90');
   await expect(page.locator('#rating')).toHaveValue('');
