@@ -446,7 +446,8 @@ function updateProducts() {
   if (catalogSearchInput && searchInput.value !== catalogSearchInput.value) searchInput.value = catalogSearchInput.value;
   let count = 0;
   cards.forEach(card => {
-    const categoryMatch = (active === 'All' || active === 'Tutti' || (active === 'Cats' ? (card.dataset.species || '').split(' ').includes('cats') : (active === 'Dogs' ? (card.dataset.species || '').split(' ').includes('dogs') : card.dataset.category === active)));
+    const speciesText = ((card.dataset.species || '') + ' ' + (card.dataset.subcategory || '')).toLowerCase();
+    const categoryMatch = (active === 'All' || active === 'Tutti' || (active === 'Cats' ? speciesText.includes('cat') : (active === 'Dogs' ? speciesText.includes('dog') : card.dataset.category === active)));
     const searchable = [card.dataset.name, card.querySelector('h3')?.textContent, card.querySelector('.product-info > p')?.textContent].filter(Boolean).join(' ').toLowerCase();
     const show = categoryMatch && searchable.includes(q);
     card.hidden = !show;
