@@ -7,9 +7,9 @@
   const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Only English and Italian are supported on AKINI.
   const copy = {
-    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista su Amazon',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale',rating:'Valutazione non verificata',reviews:'recensioni',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
+    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista su Amazon',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale',rating:'Valutazione non verificata',reviews:'valutazioni',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
   };
-  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',visitRetailer:'Shop at retailer',price:'Check current price',rating:'Rating not verified',reviews:'reviews',note:'Prices and availability may change. Check current details with the retailer.'};
+  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',visitRetailer:'Shop at retailer',price:'Check current price',rating:'Rating not verified',reviews:'ratings',note:'Prices and availability may change. Check current details with the retailer.'};
   const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   const render = async () => {
@@ -24,6 +24,10 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       if (!Array.isArray(rows) || !rows.length) throw new Error('Supabase returned no active products.');
 
       const products = rows.map(row => ({ ...row, ...(row.extra || {}) }));
+      // Older Amazon records store verified rating metadata under rating_value/rating_count.
+      // Read both the current and legacy field names without treating stale price snapshots as current.
+      const ratingValueOf = product => Number(product.rating ?? product.rating_value);
+      const ratingCountOf = product => Number(product.review_count ?? product.rating_count);
       const byId = new Map(products.map(product => [String(product.id), product]));
       const cards = [...grid.querySelectorAll('.product')];
       let updated = 0;
@@ -85,12 +89,12 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           else heading.insertAdjacentElement('afterend', rating);
         }
         rating.replaceChildren();
-        rating.dataset.verified = String(Number(product.rating) > 0);
+        rating.dataset.verified = String(ratingValueOf(product) > 0);
         if (Number(product.rating) > 0) {
-          rating.append(document.createTextNode('★ ' + Number(product.rating).toFixed(1) + ' / 5'));
+          rating.append(document.createTextNode('★ ' + ratingValueOf(product).toFixed(1) + ' / 5'));
           const reviews = document.createElement('small');
-          reviews.textContent = ' (' + (Number(product.review_count) > 0
-            ? format.format(Number(product.review_count)) + ' ' + t.reviews
+          reviews.textContent = ' (' + (ratingCountOf(product) > 0
+            ? format.format(ratingCountOf(product)) + ' ' + t.reviews
             : t.reviews) + ')';
           rating.append(reviews);
         } else {
