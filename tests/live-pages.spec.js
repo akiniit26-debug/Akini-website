@@ -203,7 +203,7 @@ test('language picker switches between English and Italian only', async ({ page 
 });
 
 test('admin manager denies an authenticated non-admin account', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+  await page.route('**/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
     body: `window.__akiniSignOutCount=0;window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'00000000-0000-4000-8000-000000000001',app_metadata:{}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>{window.__akiniSignOutCount++;return {error:null}},signInWithPassword:async()=>({error:{message:'Invalid login credentials'}})},from:()=>({select:()=>({order:()=>({order:async()=>({data:[],error:null})})})})})};`
@@ -217,7 +217,7 @@ test('admin manager denies an authenticated non-admin account', async ({ page })
 });
 
 test('authorised admin can add, edit and delete catalogue products', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+  await page.route('**/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
     body: `window.__akiniMockRows=[{id:'sample-pet-product',name:'Sample Pet Product',category:'Pets',image:'https://m.media-amazon.com/images/I/sample.jpg',url:'https://example.com/product',asin:null,active:true,extra:{image_source:'Amazon.it exact ASIN image; licence/source to be confirmed',price:'€12.00',rating:4.5,review_count:20}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null}),signInWithPassword:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})},upsert:async row=>{const index=window.__akiniMockRows.findIndex(item=>item.id===row.id);if(index>=0)window.__akiniMockRows[index]=row;else window.__akiniMockRows.push(row);return {error:null}},delete(){return {eq:async(_column,id)=>{window.__akiniMockRows=window.__akiniMockRows.filter(row=>row.id!==id);return {error:null}}}}})})};`
@@ -269,7 +269,7 @@ test('admin page is noindex and does not expose a prefilled login email', async 
 });
 
 test('admin page never restores a previously saved browser session', async ({ page }) => {
-  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', route => route.fulfill({
+  await page.route('**/supabase-js@2*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
     body: `window.__akiniAuthOptions=null;window.supabase={createClient:(_url,_key,options)=>{window.__akiniAuthOptions=options;return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>({error:{message:'Invalid login credentials'}}),signOut:async()=>({error:null})},from:()=>({select:()=>({order:()=>({order:async()=>({data:[],error:null})})})})}}};`
