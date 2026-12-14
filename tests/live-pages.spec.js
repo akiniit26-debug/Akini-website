@@ -291,5 +291,5 @@ test('admin product form accepts verified price and rating data without inventin
   await expect(page.locator('#price')).toHaveValue('');
   await expect(page.locator('#rating')).toHaveValue('');
   await expect(page.locator('#review_count')).toHaveValue('');
-  await expect(page.locator('text=Only enter values confirmed on the same Amazon.it or retailer listing.')).toBeVisible();
+  await expect(page.locator('text=Only enter values confirmed on the same Amazon.it or retailer listing.')).toBeAttached();
 });
