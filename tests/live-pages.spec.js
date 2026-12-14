@@ -124,7 +124,7 @@ test.describe('homepage product interactions', () => {
 
       const expectedCatCount = await cards.evaluateAll(items => items.filter(card => (card.dataset.subcategory || '').toLowerCase().includes('cat')).length);
       expect(expectedCatCount, 'The live catalogue should include cat products for the filter test').toBeGreaterThan(0);
-      await page.locator('[data-filter="Cat"]').click();
+      await page.locator('[data-filter="Cats"]').click();
       await expect(page.locator('#productGrid .product:visible')).toHaveCount(expectedCatCount);
       await expect(page.locator('#productGrid .product:visible h3')).toContainText(['Catit', 'PETKIT']);
 
