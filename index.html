@@ -627,32 +627,37 @@ updateProducts();
     if (searchLink) {
       searchLink.rel = "sponsored nofollow noopener";
       searchLink.target = "_blank";
-      searchLink.textContent = italian
-        ? "Amazon.it ↗ · Link a pagamento"
-        : "Amazon.it ↗ · Paid link";
+      searchLink.textContent = italian ? "Amazon.it ↗ · Link a pagamento" : "Amazon.it ↗ · Paid link";
     }
     document.querySelectorAll("#productGrid article.product").forEach(function (card) {
-      var shop = card.querySelector(".product-actions a.visit");
+      var shop = card.querySelector(".product-actions a.visit, .product-actions a.price-check");
       if (!shop || !shop.href) return;
-      var href = shop.href;
+      var isAmazon = /(^|\\.)amazon\\.it(\\/|$)/i.test(new URL(shop.href).hostname);
+      var nameNode = card.querySelector(".product-info h3");
+      var name = nameNode ? nameNode.textContent.trim() : "product";
+      var platform = isAmazon ? "Amazon.it" : "retailer";
+      var action = isAmazon
+        ? (italian ? "Acquista su Amazon.it" : "Buy on Amazon.it")
+        : (italian ? "Acquista sul sito del rivenditore" : "Shop at retailer");
+      shop.textContent = action;
+      shop.rel = "sponsored nofollow noopener";
+      shop.target = "_blank";
+      shop.setAttribute("aria-label", (italian ? "Apri " : "Open ") + name + (isAmazon ? (italian ? " su Amazon.it" : " on Amazon.it") : (italian ? " sul sito del rivenditore" : " at retailer")));
       var image = card.querySelector(".product-image");
-      var title = card.querySelector(".product-info h3");
-      [image, title].forEach(function (element) {
+      [image, nameNode].forEach(function (element) {
         if (!element || element.closest("a")) return;
         var link = document.createElement("a");
-        link.href = href;
+        link.href = shop.href;
         link.target = "_blank";
         link.rel = "sponsored nofollow noopener";
-        link.setAttribute("aria-label", (element === title ? "Buy " : "View and buy ") + (title ? title.textContent.trim() : "this product") + " on Amazon.it");
+        link.setAttribute("aria-label", (italian ? "Apri " : "Open ") + name + (isAmazon ? (italian ? " su Amazon.it" : " on Amazon.it") : (italian ? " presso il rivenditore" : " at retailer")));
         link.style.display = "block";
         link.style.color = "inherit";
         link.style.textDecoration = "none";
         element.parentNode.insertBefore(link, element);
         link.appendChild(element);
       });
-      if (/amazon\.it/i.test(href)) {
-        shop.textContent = italian ? "Acquista su Amazon.it" : "Buy on Amazon.it";
-        shop.setAttribute("aria-label", (italian ? "Acquista " : "Buy ") + (title ? title.textContent.trim() : "product") + (italian ? " su Amazon.it" : " on Amazon.it"));
+      if (isAmazon) {
         var disclosureBox = card.querySelector(".affiliate-disclosure-note");
         if (!disclosureBox) {
           disclosureBox = document.createElement("div");
@@ -670,21 +675,15 @@ updateProducts();
         if (!disclosureBox.querySelector(".price-availability-note")) {
           var priceNote = document.createElement("small");
           priceNote.className = "price-availability-note";
-          priceNote.textContent = italian
-            ? "Verifica su Amazon.it il prezzo e la disponibilità aggiornati."
-            : "Check Amazon.it for the current price and availability.";
+          priceNote.textContent = italian ? "Verifica su Amazon.it il prezzo e la disponibilità aggiornati." : "Check Amazon.it for the current price and availability.";
           priceNote.style.cssText = "display:block;margin-top:3px;font-size:10px;color:#64748b";
           disclosureBox.appendChild(priceNote);
         }
       }
     });
   }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", enableDirectAffiliateShopping);
-  } else {
-    enableDirectAffiliateShopping();
-  }
-})();
-</script>
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", enableDirectAffiliateShopping);
+  else enableDirectAffiliateShopping();
+})();</script>
 
 </body></html>
