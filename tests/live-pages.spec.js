@@ -4,10 +4,10 @@ const path = require('path');
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, '../products.json'), 'utf8'));
 
 async function installSupabaseMock(page, source) {
-  // Inject the deterministic Supabase test double before any page script runs.
-  // Abort only the CDN SDK request so it cannot overwrite the injected mock.
+  // Install the test client before document scripts and block every CDN URL
+  // containing supabase-js so the real SDK cannot replace the deterministic mock.
   await page.addInitScript(source);
-  await page.route('**/npm/@supabase/supabase-js@2*', route => route.abort());
+  await page.route('**/*supabase-js*', route => route.abort());
 }
 
 test('catalogue product images use Amazon CDN or the AKINI-created placeholder only', () => {
