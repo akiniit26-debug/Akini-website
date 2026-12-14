@@ -4,32 +4,10 @@ const path = require('path');
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, '../products.json'), 'utf8'));
 
 async function installSupabaseMock(page, source) {
-  // Run the fixture as part of the init script itself. Do not use eval:
-  // browser CSP can reject eval and leave the Admin stuck at "Checking configuration…".
-  // Record the real createClient options so the session-persistence test verifies
-  // the production Admin configuration without changing its security behavior.
-  const fixture = `(() => {
-    let injectedClient;
-    Object.defineProperty(window, 'supabase', {
-      configurable: false,
-      enumerable: true,
-      get: () => injectedClient,
-      set: value => {
-        if (injectedClient !== undefined) return;
-        if (value && typeof value.createClient === 'function') {
-          const createClient = value.createClient.bind(value);
-          value.createClient = (url, key, options) => {
-            window.__akiniAuthOptions = options || {};
-            return createClient(url, key, options);
-          };
-        }
-        injectedClient = value;
-      }
-    });
-    ${source}
-  })();`;
-  await page.addInitScript(fixture);
-  await page.route('**/supabase-js@2*', route => route.abort());
+  // Install the test client before document scripts and block every CDN URL
+  // containing supabase-js so the real SDK cannot replace the deterministic mock.
+  await page.addInitScript(source);
+  await page.route('**/*supabase-js*', route => route.abort());
 }
 
 test('catalogue product images use Amazon CDN or the AKINI-created placeholder only', () => {
