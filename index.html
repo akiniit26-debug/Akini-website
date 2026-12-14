@@ -632,7 +632,7 @@ updateProducts();
     document.querySelectorAll("#productGrid article.product").forEach(function (card) {
       var shop = card.querySelector(".product-actions a.visit, .product-actions a.price-check");
       if (!shop || !shop.href) return;
-      var isAmazon = /(^|\\.)amazon\\.it(\\/|$)/i.test(new URL(shop.href).hostname);
+      var isAmazon = /^(?:www\.)?amazon\.it$/i.test(new URL(shop.href).hostname);
       var nameNode = card.querySelector(".product-info h3");
       var name = nameNode ? nameNode.textContent.trim() : "product";
       var platform = isAmazon ? "Amazon.it" : "retailer";
