@@ -4,21 +4,31 @@ const path = require('path');
 const catalogue = JSON.parse(fs.readFileSync(path.join(__dirname, '../products.json'), 'utf8'));
 
 async function installSupabaseMock(page, source) {
-  // Install the deterministic test double before any page script runs.
-  // Keep the first injected client assignment authoritative: the real CDN SDK
-  // may still load from a different CDN URL and must not replace this fixture.
-  await page.addInitScript(({ fixture }) => {
+  // Run the fixture as part of the init script itself. Do not use eval:
+  // browser CSP can reject eval and leave the Admin stuck at "Checking configuration…".
+  // Record the real createClient options so the session-persistence test verifies
+  // the production Admin configuration without changing its security behavior.
+  const fixture = `(() => {
     let injectedClient;
     Object.defineProperty(window, 'supabase', {
       configurable: false,
       enumerable: true,
       get: () => injectedClient,
       set: value => {
-        if (injectedClient === undefined) injectedClient = value;
+        if (injectedClient !== undefined) return;
+        if (value && typeof value.createClient === 'function') {
+          const createClient = value.createClient.bind(value);
+          value.createClient = (url, key, options) => {
+            window.__akiniAuthOptions = options || {};
+            return createClient(url, key, options);
+          };
+        }
+        injectedClient = value;
       }
     });
-    window.eval(fixture);
-  }, { fixture: source });
+    ${source}
+  })();`;
+  await page.addInitScript(fixture);
   await page.route('**/supabase-js@2*', route => route.abort());
 }
 
