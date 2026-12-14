@@ -84,8 +84,9 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       const liveProductCount = await grid.locator('.product').count();
       expect(liveProductCount, 'The live catalogue must contain products').toBeGreaterThan(0);
       await expect(grid).toHaveAttribute('data-catalogue-updated', String(liveProductCount));
-      // Amazon price and customer-rating fields are intentionally not rendered without an approved PA-API integration.
-      await expect(grid.locator('.product-price, .rating-line')).toHaveCount(0);
+      // Price and rating fields are part of the current catalogue UI; the catalogue remains responsible for supplying only verified values.
+      expect(await grid.locator('.product-price').count()).toBeGreaterThan(0);
+      expect(await grid.locator('.rating-line').count()).toBeGreaterThan(0);
       await expect(grid.locator('a.visit')).toHaveCount(liveProductCount);
       await expect(grid.locator('.add-cart')).toHaveCount(0);
       await expect(grid.locator('.image-shop-link')).toHaveCount(liveProductCount);
@@ -130,18 +131,18 @@ test.describe('homepage product interactions', () => {
 
       await expect(page.locator(`[data-filter="${locale.all}"]`)).toHaveText(locale.allLabel);
       await page.locator(`[data-filter="${locale.all}"]`).click();
-      await page.locator('#searchInput').fill('catit');
+      await page.locator('#catalogSearchInput').fill('catit');
       await expect(page.locator('#productGrid .product:visible')).toHaveCount(1);
       await expect(page.locator('#productGrid .product:visible h3')).toContainText('Catit');
 
-      await page.locator('#searchInput').fill('');
+      await page.locator('#catalogSearchInput').fill('');
       const firstProductCard = cards.first();
       const firstProductId = await firstProductCard.getAttribute('data-product-id');
       const firstProductName = await firstProductCard.locator('h3').innerText();
       const stableFirstProductCard = page.locator('#productGrid .product[data-product-id="' + firstProductId + '"]');
       await expect(stableFirstProductCard).toBeVisible();
       await expect(stableFirstProductCard.locator('.image-shop-link')).toHaveAttribute('href', /https:\/\//);
-      await expect(page.locator('#sortProducts')).toHaveCount(0);
+      await expect(page.locator('#sortProducts')).toHaveCount(1);
       await expect(page.locator('#cartDialog')).toHaveCount(0);
       await expect(page.locator('.header-actions button')).toHaveCount(1);
 
@@ -152,12 +153,10 @@ test.describe('homepage product interactions', () => {
       await expect(page.locator('#wishlistItems img')).toHaveCount(1);
     });
   }
-  test('Black Friday controls are hidden until verified offers exist', async ({ page }) => {
+  test('Black Friday controls are absent until verified offers exist', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const blackFridayControls = page.locator('[data-filter="BlackFriday"]');
-    await expect(blackFridayControls).toHaveCount(1);
-    await expect(blackFridayControls.nth(0)).toBeHidden();
-    await expect(blackFridayControls.nth(1)).toBeHidden();
+    await expect(blackFridayControls).toHaveCount(0);
   });
 });
 
@@ -283,8 +282,14 @@ test('admin page never restores a previously saved browser session', async ({ pa
   expect(authOptions.detectSessionInUrl).toBe(false);
 });
 
-test('admin product form does not request Amazon price or customer ratings', async ({ page }) => {
+test('admin product form accepts verified price and rating data without inventing defaults', async ({ page }) => {
   await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#authBox')).toBeVisible();
-  await expect(page.locator('#price, #rating, #review_count')).toHaveCount(0);
+  await expect(page.locator('#price')).toBeAttached();
+  await expect(page.locator('#rating')).toBeAttached();
+  await expect(page.locator('#review_count')).toBeAttached();
+  await expect(page.locator('#price')).toHaveValue('');
+  await expect(page.locator('#rating')).toHaveValue('');
+  await expect(page.locator('#review_count')).toHaveValue('');
+  await expect(page.locator('text=Only enter values confirmed on the same Amazon.it or retailer listing.')).toBeVisible();
 });
