@@ -256,6 +256,21 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await expect(page.locator('#list')).not.toContainText('AKINI Updated Test Product');
 });
 
+test('admin edit form restores legacy verified ratings without treating old price snapshots as current', async ({ page }) => {
+  await installSupabaseMock(page, `window.AKINI_SUPABASE={url:'https://test.supabase.co',publishableKey:'test-publishable-key',adminUserId:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a'};window.__akiniMockRows=[{id:'amazon-legacy',name:'Legacy Amazon Product',category:'Lifestyle',image:'https://m.media-amazon.com/images/I/sample.jpg',url:'https://www.amazon.it/dp/B000000001?tag=akiniit26-21',asin:'B000000001',active:true,extra:{rating_value:4.7,rating_count:5389,price_snapshot:'€13.93',rating_source:'Amazon.it exact ASIN snapshot'}},{id:'awin-legacy',name:'Legacy Awin Product',category:'Pets',image:'https://akini.eu/product-image-placeholder.svg',url:'https://www.robinsonpetshop.it/product/test',asin:null,active:false,extra:{price:'€10.90',price_eur:10.9,rating_value:null,rating_count:null,image_source:'AKINI original placeholder',image_license_status:'placeholder_only_original_akini_asset'}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})}})})};`);
+  await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#manager')).toBeVisible();
+  await page.locator('[data-edit="amazon-legacy"]').click();
+  await expect(page.locator('#rating')).toHaveValue('4.7');
+  await expect(page.locator('#review_count')).toHaveValue('5389');
+  await expect(page.locator('#price')).toHaveValue('');
+  await expect(page.locator('#list')).toContainText('Price not verified');
+  await page.locator('[data-edit="awin-legacy"]').click();
+  await expect(page.locator('#price')).toHaveValue('€10.90');
+  await expect(page.locator('#rating')).toHaveValue('');
+  await expect(page.locator('#review_count')).toHaveValue('');
+});
+
 test('legacy admin URL is no longer served', async ({ page }) => {
   const response = await page.goto('/manage-products.html', { waitUntil: 'domcontentloaded' });
   expect(response.status()).toBe(404);
