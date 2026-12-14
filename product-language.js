@@ -7,9 +7,9 @@
   const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Only English and Italian are supported on AKINI.
   const copy = {
-    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista su Amazon',price:'Controlla il prezzo attuale',rating:'Valutazione non verificata',reviews:'recensioni',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
+    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista su Amazon',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale',rating:'Valutazione non verificata',reviews:'recensioni',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
   };
-  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',price:'Check current price',rating:'Rating not verified',reviews:'reviews',note:'Prices and availability may change. Check current details with the retailer.'};
+  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',visitRetailer:'Shop at retailer',price:'Check current price',rating:'Rating not verified',reviews:'reviews',note:'Prices and availability may change. Check current details with the retailer.'};
   const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   const render = async () => {
@@ -126,17 +126,101 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           link.rel = 'sponsored nofollow noopener';
         });
         const visit = card.querySelector('a.visit');
-        if (visit) visit.textContent = t.visit;
+        if (visit) visit.textContent = product.affiliate_network === 'Awin' ? t.visitRetailer : t.visit;
         const imageLink = card.querySelector('a.image-shop-link');
         if (imageLink) {
           imageLink.href = product.url;
           imageLink.target = '_blank';
           imageLink.rel = 'sponsored nofollow noopener';
-          imageLink.setAttribute('aria-label', 'Shop ' + name + ' on Amazon');
+          imageLink.setAttribute('aria-label', (product.affiliate_network === 'Awin' ? 'Shop ' : 'Shop ') + name + (product.affiliate_network === 'Awin' ? ' at retailer' : ' on Amazon'));
         }
 
         const save = card.querySelector('.save');
         if (save) save.setAttribute('aria-label', 'Save ' + name + ' to wishlist');
+        updated++;
+      });
+
+      // Add newly imported active products that do not yet have a static homepage card.
+      const existingIds = new Set([...grid.querySelectorAll('.product')].map(card => String(card.dataset.productId || '')));
+      products.filter(product => product.active !== false && !existingIds.has(String(product.id))).forEach(product => {
+        const name = product['name_' + lang] || (lang === 'it' ? product.name_it : '') || product.name || '';
+        const description = product['description_' + lang] || (lang === 'it' ? product.description_it : '') || product.description || '';
+        const card = document.createElement('article');
+        card.className = 'product';
+        card.dataset.productId = String(product.id);
+        card.dataset.category = lang === 'it'
+          ? ({ Pets: 'Animali', Home: 'Casa', Lifestyle: 'Lifestyle' }[product.category] || product.category || '')
+          : (product.category || '');
+        card.dataset.subcategory = String(product.subcategory || '').trim();
+        card.dataset.blackFriday = String(product.black_friday === true);
+        card.dataset.name = (name + ' ' + description).toLocaleLowerCase(document.documentElement.lang || 'en');
+
+        const imageLink = document.createElement('a');
+        imageLink.className = 'image-shop-link';
+        imageLink.href = product.url;
+        imageLink.target = '_blank';
+        imageLink.rel = 'sponsored nofollow noopener';
+        imageLink.setAttribute('aria-label', (product.affiliate_network === 'Awin' ? 'Shop ' + name + ' at retailer' : 'Shop ' + name + ' on Amazon'));
+        const imageWrap = document.createElement('div');
+        imageWrap.className = 'product-image';
+        const img = document.createElement('img');
+        img.src = product.image || '/product-image-placeholder.svg';
+        img.alt = name;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.onerror = () => { img.onerror = null; img.style.display = 'none'; };
+        imageWrap.append(img);
+        imageLink.append(imageWrap);
+        card.append(imageLink);
+
+        const info = document.createElement('div');
+        info.className = 'product-info';
+        const heading = document.createElement('h3');
+        heading.textContent = name;
+        info.append(heading);
+
+        const price = document.createElement('div');
+        price.className = 'product-price';
+        price.dataset.verified = String(Boolean(product.price));
+        price.textContent = product.price ? String(product.price) : t.price;
+        info.append(price);
+
+        const rating = document.createElement('p');
+        rating.className = 'rating-line';
+        rating.dataset.verified = String(Number(product.rating) > 0);
+        if (Number(product.rating) > 0) {
+          rating.append(document.createTextNode('★ ' + Number(product.rating).toFixed(1) + ' / 5'));
+          const reviews = document.createElement('small');
+          reviews.textContent = ' (' + (Number(product.review_count) > 0 ? format.format(Number(product.review_count)) + ' ' + t.reviews : t.reviews) + ')';
+          rating.append(reviews);
+        } else {
+          rating.textContent = t.rating;
+        }
+        info.append(rating);
+
+        if (description) {
+          const detail = document.createElement('p');
+          detail.className = 'product-description';
+          detail.textContent = description;
+          info.append(detail);
+        }
+        const note = document.createElement('p');
+        note.className = 'price-note';
+        note.textContent = t.note;
+        info.append(note);
+
+        const actions = document.createElement('div');
+        actions.className = 'product-actions';
+        const visit = document.createElement('a');
+        visit.className = 'visit';
+        visit.href = product.url;
+        visit.target = '_blank';
+        visit.rel = 'sponsored nofollow noopener';
+        visit.textContent = product.affiliate_network === 'Awin' ? t.visitRetailer : t.visit;
+        actions.append(visit);
+        info.append(actions);
+        card.append(info);
+        grid.append(card);
         updated++;
       });
 
