@@ -1,0 +1,27 @@
+name: AKINI Awin Robinsonpetshop Feed Sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: akini-awin-feed-sync
+  queue: max
+jobs:
+  sync-robinsonpetshop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out AKINI
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Sync Awin feed into Supabase
+        env:
+          AWIN_ROBINSONPETSHOP_FEED_URL: \${{ secrets.AWIN_ROBINSONPETSHOP_FEED_URL }}
+          SUPABASE_URL: \${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: \${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 .github/scripts/import_awin_robinsonpetshop.py
