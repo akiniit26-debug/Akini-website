@@ -101,6 +101,7 @@ def main():
         raise RuntimeError("Awin CSV is missing required columns: " + ", ".join(sorted(missing)))
     existing = get_existing(supabase_url, supabase_key)
     now = datetime.now(timezone.utc).isoformat()
+    dry_run = os.environ.get("DRY_RUN", "false").strip().lower() == "true"
     payload, seen = [], set()
     for row in rows:
         awid = clean(row.get("aw_product_id"))
@@ -180,12 +181,14 @@ def main():
                 inserted += 1
             else:
                 updated += 1
-        query = urllib.parse.urlencode({"on_conflict": "id"})
-        url = f"{supabase_url}/rest/v1/products?{query}"
-        body = json.dumps(batch, ensure_ascii=False).encode("utf-8")
-        request(url, supabase_headers(supabase_key, "resolution=merge-duplicates,return=minimal"), body, "POST")
+        if not dry_run:
+            query = urllib.parse.urlencode({"on_conflict": "id"})
+            url = f"{supabase_url}/rest/v1/products?{query}"
+            body = json.dumps(batch, ensure_ascii=False).encode("utf-8")
+            request(url, supabase_headers(supabase_key, "resolution=merge-duplicates,return=minimal"), body, "POST")
     print(json.dumps({
         "feed_id": FEED_ID,
+        "dry_run": dry_run,
         "feed_rows": len(rows),
         "valid_unique_products": len(payload),
         "previously_existing_products": len(existing),
