@@ -1,5 +1,10 @@
 name: AKINI Robinsonpetshop Awin feed sync
 on:
+  pull_request:
+    paths:
+      - '.github/scripts/sync_awin_robinsonpetshop.py'
+      - '.github/workflows/sync-awin-robinsonpetshop.yml'
+      - 'tests/test_awin_import.py'
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * *"
@@ -9,9 +14,9 @@ concurrency:
   group: akini-awin-feed-sync
   queue: max
 jobs:
-  sync-awin-feed:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - name: Check out AKINI website
         uses: actions/checkout@v7
@@ -23,6 +28,18 @@ jobs:
         run: |
           python3 -m py_compile .github/scripts/sync_awin_robinsonpetshop.py
           python3 -m unittest tests.test_awin_import -v
+  sync-awin-feed:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out AKINI website
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - name: Download and sync Robinsonpetshop feed
         env:
           AWIN_ROBINSONPETSHOP_FEED_URL: \${{ secrets.AWIN_ROBINSONPETSHOP_FEED_URL }}
