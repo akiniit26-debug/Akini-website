@@ -65,28 +65,55 @@ def supabase_headers(key, prefer=None):
         h["Prefer"] = prefer
     return h
 
-def get_existing(base, key):
-    found = {}
+def normalize_name(value):
+    value = clean(value).casefold()
+    return re.sub(r"[^a-z0-9]+", "", value)
+
+def normalize_url(value):
+    value = clean(value)
+    if not value:
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(value)
+        if not parts.scheme or not parts.netloc:
+            return ""
+        host = parts.netloc.lower()
+        path = re.sub(r"/+", "/", parts.path or "/").rstrip("/")
+        return f"{host}{path}".casefold()
+    except ValueError:
+        return ""
+
+def first_value(row, candidates):
+    for key in candidates:
+        value = clean(row.get(key))
+        if value:
+            return value
+    return ""
+
+def get_catalog(base, key):
+    feed_products, catalog = {}, []
     offset = 0
     while True:
         query = urllib.parse.urlencode({
-            "select": "id,name,name_it,category,image,url,asin,brand,subcategory,description,description_it,active,extra,created_at",
-            "extra->>feed_id": f"eq.{FEED_ID}",
+            "select": "id,name,name_it,url,asin,extra",
             "limit": "1000",
             "offset": str(offset),
+            "order": "id.asc",
         })
         url = f"{base}/rest/v1/products?{query}"
         _, raw, _ = request(url, supabase_headers(key, "count=none"))
         page = json.loads(raw.decode("utf-8"))
+        catalog.extend(page)
         for product in page:
             extra = product.get("extra") or {}
-            awid = clean(extra.get("awin_product_id"))
-            if awid:
-                found[awid] = product
+            if clean(extra.get("feed_id")) == FEED_ID:
+                awid = clean(extra.get("awin_product_id"))
+                if awid:
+                    feed_products[awid] = product
         if len(page) < 1000:
             break
         offset += len(page)
-    return found
+    return feed_products, catalog
 
 def main():
     feed_url = required_env("AWIN_ROBINSONPETSHOP_FEED_URL")
