@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""Sync Robinsonpetshop Awin feed into Supabase; imported products remain inactive."""
+import csv
+import gzip
+import io
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+FEED_ID = "55253"
+MERCHANT_ID = "15892"
+PUBLISHER_ID = "3177624"
+PLACEHOLDER = "https://akini.eu/product-image-placeholder.svg"
+BATCH_SIZE = 100
+
+def required_env(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise RuntimeError(f"Missing required GitHub secret: {name}")
+    return value
+
+def request(url, headers=None, data=None, method=None, timeout=90):
+    req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return response.status, response.read(), dict(response.headers)
+    except urllib.error.HTTPError as exc:
+        body = exc.read(2000).decode("utf-8", "replace")
+        raise RuntimeError(f"HTTP {exc.code} from {urllib.parse.urlsplit(url).netloc}: {body}") from None
+
+def download_feed(url):
+    status, raw, headers = request(url, {"User-Agent": "AKINI-Awin-Sync/1.0"})
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    # Awin feed exports are UTF-8 CSV; tolerate a UTF-8 BOM.
+    text = raw.decode("utf-8-sig")
+    sample = text[:8192]
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
+        delimiter = dialect.delimiter
+    except csv.Error:
+        delimiter = ","
+    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
+    if not reader.fieldnames:
+        raise RuntimeError("Awin feed has no CSV header")
+    rows = list(reader)
+    return rows, reader.fieldnames
+
+def clean(value):
+    return str(value or "").strip()
+
+def price_value(value):
+    raw = clean(value).replace("€", "").replace(" ", "").replace(",", ".")
+    match = re.search(r"\d+(?:\.\d{1,2})?", raw)
+    return float(match.group(0)) if match else None
+
+def supabase_headers(key, prefer=None):
+    h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    if prefer:
+        h["Prefer"] = prefer
+    return h
+
+def get_existing(base, key):
+    found = {}
+    offset = 0
+    while True:
+        query = urllib.parse.urlencode({
+            "select": "id,name,name_it,category,image,url,asin,brand,subcategory,description,description_it,active,extra,created_at",
+            "extra->>feed_id": f"eq.{FEED_ID}",
+            "limit": "1000",
+            "offset": str(offset),
+        })
+        url = f"{base}/rest/v1/products?{query}"
+        _, raw, _ = request(url, supabase_headers(key, "count=none"))
+        page = json.loads(raw.decode("utf-8"))
+        for product in page:
+            extra = product.get("extra") or {}
+            awid = clean(extra.get("awin_product_id"))
+            if awid:
+                found[awid] = product
+        if len(page) < 1000:
+            break
+        offset += len(page)
+    return found
+
+def main():
+    feed_url = required_env("AWIN_ROBINSONPETSHOP_FEED_URL")
+    supabase_url = required_env("SUPABASE_URL").rstrip("/")
+    supabase_key = required_env("SUPABASE_SERVICE_ROLE_KEY")
+    if not supabase_url.startswith("https://"):
+        raise RuntimeError("SUPABASE_URL must use HTTPS")
+    rows, headers = download_feed(feed_url)
+    required_columns = {"aw_product_id", "product_name"}
+    missing = required_columns - set(headers)
+    if missing:
+        raise RuntimeError("Awin CSV is missing required columns: " + ", ".join(sorted(missing)))
+    existing = get_existing(supabase_url, supabase_key)
+    now = datetime.now(timezone.utc).isoformat()
+    payload, seen = [], set()
+    for row in rows:
+        awid = clean(row.get("aw_product_id"))
+        name_it = clean(row.get("product_name"))
+        if not awid or not name_it or awid in seen:
+            continue
+        seen.add(awid)
+        old = existing.get(awid) or {}
+        old_extra = old.get("extra") or {}
+        name = clean(old.get("name")) or name_it
+        brand = clean(row.get("brand_name")) or old.get("brand")
+        category = clean(old.get("category")) or "Pets"
+        deep_link = clean(row.get("aw_deep_link")) or clean(row.get("merchant_deep_link"))
+        if not deep_link:
+            deep_link = f"https://www.awin1.com/pclick.php?p={urllib.parse.quote(awid)}&a={PUBLISHER_ID}&m={MERCHANT_ID}"
+        if not deep_link.startswith("https://"):
+            continue
+        price = price_value(row.get("search_price"))
+        extra = dict(old_extra)
+        extra.update({
+            "affiliate_network": "Awin",
+            "feed_id": FEED_ID,
+            "merchant_id": MERCHANT_ID,
+            "merchant": "Robinsonpetshop IT",
+            "awin_product_id": awid,
+            "merchant_product_id": clean(row.get("merchant_product_id")) or old_extra.get("merchant_product_id"),
+            "feed_last_updated": now,
+            "feed_product_name_it": name_it,
+            "source_category": clean(row.get("merchant_category")) or clean(row.get("category_name")),
+            "brand_name": brand,
+            "currency": "EUR",
+            "price_source": f"Awin Robinsonpetshop datafeed {FEED_ID}",
+            "live_status": clean(row.get("stock_status")) or old_extra.get("live_status"),
+            "image_source": "AKINI original placeholder; Awin feed image not used because image permission is not established",
+            "image_license_status": "placeholder_only_original_akini_asset",
+            "translation_status_en": old_extra.get("translation_status_en", "English translation pending"),
+            "publication_hold": old_extra.get("publication_hold") or [
+                "English translation pending",
+                "Merchant image permission not established; AKINI placeholder used",
+                "Keep hidden until publication checks completed",
+            ],
+        })
+        if price is not None:
+            extra["price_eur"] = price
+            extra["price"] = f"€{price:.2f}"
+        product = {
+            "id": old.get("id") or f"robinson-{awid}",
+            "name": name,
+            "name_it": name_it,
+            "category": category,
+            "image": old.get("image") or PLACEHOLDER,
+            "url": deep_link,
+            "asin": old.get("asin"),
+            "brand": brand,
+            "subcategory": old.get("subcategory") or clean(row.get("category_name")) or "Dogs & Cats",
+            "description": old.get("description") or "",
+            "description_it": clean(row.get("description")) or old.get("description_it") or "",
+            "active": False if not old else bool(old.get("active", False)),
+            "extra": extra,
+            "created_at": old.get("created_at") or now,
+            "updated_at": now,
+        }
+        # Preserve a previous explicit manual publication decision for existing products.
+        if old:
+            product["active"] = bool(old.get("active", False))
+        payload.append(product)
+
+    if not payload:
+        raise RuntimeError("No valid products found in Awin feed; database was not changed")
+    # Keep batches small and upsert on the primary product ID. Existing rows are matched
+    # by the Awin product ID in extra; all new rows start inactive.
+    inserted = updated = 0
+    for start in range(0, len(payload), BATCH_SIZE):
+        batch = payload[start:start + BATCH_SIZE]
+        for item in batch:
+            if item["id"].startswith("robinson-") and item["id"].removeprefix("robinson-") not in existing:
+                inserted += 1
+            else:
+                updated += 1
+        query = urllib.parse.urlencode({"on_conflict": "id"})
+        url = f"{supabase_url}/rest/v1/products?{query}"
+        body = json.dumps(batch, ensure_ascii=False).encode("utf-8")
+        request(url, supabase_headers(supabase_key, "resolution=merge-duplicates,return=minimal"), body, "POST")
+    print(json.dumps({
+        "feed_id": FEED_ID,
+        "feed_rows": len(rows),
+        "valid_unique_products": len(payload),
+        "previously_existing_products": len(existing),
+        "inserted": inserted,
+        "updated": updated,
+        "all_new_products_inactive": True,
+        "new_or_existing_publication_state_preserved": True,
+    }, ensure_ascii=False))
+    
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(1)
