@@ -31,15 +31,13 @@ class AwinFeedTests(unittest.TestCase):
 
     def test_wrong_merchant_is_skipped(self):
         bad = GOOD.replace(",15892,42029566328,", ",99999,42029566328,")
-        rows, skipped = awin.parse_feed(HEADER + "\n" + bad + "\n")
-        self.assertEqual(rows, [])
-        self.assertEqual(skipped, 1)
+        with self.assertRaises(SystemExit):
+            awin.parse_feed(HEADER + "\n" + bad + "\n")
 
     def test_wrong_publisher_affiliate_is_skipped(self):
         bad = GOOD.replace("a=3177624", "a=123456")
-        rows, skipped = awin.parse_feed(HEADER + "\n" + bad + "\n")
-        self.assertEqual(rows, [])
-        self.assertEqual(skipped, 1)
+        with self.assertRaises(SystemExit):
+            awin.parse_feed(HEADER + "\n" + bad + "\n")
 
     def test_duplicate_awin_ids_fail_closed(self):
         with self.assertRaises(SystemExit):
