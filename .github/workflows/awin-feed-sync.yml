@@ -7,8 +7,6 @@ on:
         required: true
         type: boolean
         default: true
-  schedule:
-    - cron: "30 2 * * *"
 permissions:
   contents: read
 concurrency:
