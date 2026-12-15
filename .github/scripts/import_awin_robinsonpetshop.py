@@ -60,7 +60,7 @@ def price_value(value):
     return float(match.group(0)) if match else None
 
 def supabase_headers(key, prefer=None):
-    h = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    h = {"apikey": key, "Content-Type": "application/json"}
     if prefer:
         h["Prefer"] = prefer
     return h
