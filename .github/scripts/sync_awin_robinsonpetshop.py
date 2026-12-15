@@ -13,7 +13,7 @@ import os
 import re
 import sys
 import zipfile
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlencode
 from urllib.request import Request, urlopen
 
 FEED_ID = "55253"
@@ -206,21 +206,36 @@ def main():
     # a human's publication decision. New records are always inactive.
     existing = {}
     for offset in range(0, 100000, 1000):
-        url = f"{supabase_url}/rest/v1/products?select=id,active&extra-%3E%3Efeed_id=eq.{FEED_ID}&limit=1000&offset={offset}"
+        query = urlencode({"select": "id,active,name,name_it,brand,subcategory,description,description_it,extra", "extra->>feed_id": f"eq.{FEED_ID}", "limit": 1000, "offset": offset})
+        url = f"{supabase_url}/rest/v1/products?{query}"
         batch = rest_request(url, service_key)
         if not isinstance(batch, list):
             raise SystemExit("Supabase returned an invalid existing-product page")
         if not batch:
             break
         for row in batch:
-            existing[row["id"]] = bool(row.get("active", False))
+            existing[row["id"]] = row
         if len(batch) < 1000:
             break
     else:
         raise SystemExit("Existing Awin catalogue exceeds safety pagination limit")
 
     for record in records:
-        record["active"] = existing.get(record["id"], False)
+        old = existing.get(record["id"])
+        if old:
+            # Preserve human-reviewed English copy and admin-managed fields.
+            for field in ("name", "brand", "subcategory", "description"):
+                if old.get(field):
+                    record[field] = old[field]
+            if old.get("name_it"):
+                record["name_it"] = old["name_it"]
+            if old.get("description_it"):
+                record["description_it"] = old["description_it"]
+            old_extra = old.get("extra") if isinstance(old.get("extra"), dict) else {}
+            record["extra"] = {**old_extra, **record["extra"]}
+            record["active"] = bool(old.get("active", False))
+        else:
+            record["active"] = False
 
     endpoint = f"{supabase_url}/rest/v1/products?on_conflict=id"
     for start in range(0, len(records), BATCH_SIZE):
