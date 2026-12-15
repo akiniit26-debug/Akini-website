@@ -126,10 +126,27 @@ def main():
     missing = required_columns - set(headers)
     if missing:
         raise RuntimeError("Awin CSV is missing required columns: " + ", ".join(sorted(missing)))
-    existing = get_existing(supabase_url, supabase_key)
+    existing, catalog = get_catalog(supabase_url, supabase_key)
     now = datetime.now(timezone.utc).isoformat()
     dry_run = os.environ.get("DRY_RUN", "false").strip().lower() == "true"
     payload, seen = [], set()
+    catalog_awin_ids, catalog_asins, catalog_names, catalog_urls = {}, {}, {}, {}
+    for item in catalog:
+        extra = item.get("extra") or {}
+        awid_existing = clean(extra.get("awin_product_id"))
+        asin_existing = clean(item.get("asin") or extra.get("asin")).upper()
+        name_existing = normalize_name(item.get("name_it") or item.get("name"))
+        url_existing = normalize_url(item.get("url"))
+        if awid_existing:
+            catalog_awin_ids.setdefault(awid_existing, item)
+        if asin_existing:
+            catalog_asins.setdefault(asin_existing, item)
+        if name_existing:
+            catalog_names.setdefault(name_existing, item)
+        if url_existing:
+            catalog_urls.setdefault(url_existing, item)
+    conflict_counts = {"awin_product_id": 0, "asin": 0, "normalized_name": 0, "product_url": 0}
+    conflict_samples = []
     for row in rows:
         awid = clean(row.get("aw_product_id"))
         name_it = clean(row.get("product_name"))
@@ -138,6 +155,28 @@ def main():
         seen.add(awid)
         old = existing.get(awid) or {}
         old_extra = old.get("extra") or {}
+        # A matching Awin ID is an update to this feed's own row. Other exact
+        # catalog matches are excluded for manual review; fuzzy matching is not used.
+        if not old:
+            asin_in = first_value(row, ["ean", "EAN", "product_ean", "product_asin", "asin", "ASIN"]).upper()
+            url_in = first_value(row, ["merchant_product_url", "product_url", "aw_product_url", "product_link", "deep_link"])
+            name_key = normalize_name(name_it)
+            url_key = normalize_url(url_in)
+            conflict = None
+            if awid in catalog_awin_ids:
+                conflict = ("awin_product_id", catalog_awin_ids[awid])
+            elif asin_in and asin_in in catalog_asins:
+                conflict = ("asin", catalog_asins[asin_in])
+            elif name_key and name_key in catalog_names:
+                conflict = ("normalized_name", catalog_names[name_key])
+            elif url_key and url_key in catalog_urls:
+                conflict = ("product_url", catalog_urls[url_key])
+            if conflict:
+                kind, matched = conflict
+                conflict_counts[kind] += 1
+                if len(conflict_samples) < 10:
+                    conflict_samples.append({"type": kind, "awin_product_id": awid, "matched_product_id": matched.get("id")})
+                continue
         name = clean(old.get("name")) or name_it
         brand = clean(row.get("brand_name")) or old.get("brand")
         category = clean(old.get("category")) or "Pets"
@@ -223,6 +262,9 @@ def main():
         "updated": updated,
         "all_new_products_inactive": True,
         "new_or_existing_publication_state_preserved": True,
+        "cross_catalog_conflicts_skipped": sum(conflict_counts.values()),
+        "conflict_counts": conflict_counts,
+        "conflict_samples": conflict_samples,
     }, ensure_ascii=False))
     
 if __name__ == "__main__":
