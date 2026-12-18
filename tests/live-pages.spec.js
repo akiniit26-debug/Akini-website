@@ -310,6 +310,21 @@ test('admin product form accepts verified price and rating data without inventin
 });
 
 
+test('storefront never displays historical price_snapshot values as current prices', async ({ page }) => {
+  await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify([
+      { id: 'old-price', name: 'Old price product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000004?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { price_snapshot: '€13.93', price_checked_at: '2026-12-10', metadata_source: 'Historical Amazon.it page snapshot: €13.93; checked 2026-12-10' } }
+    ])
+  }));
+  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="old-price"><div class="product-info"><h3>Old price product</h3></div></article></div></body></html>');
+  await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
+  await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
+  await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveText('Check current price');
+  await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveAttribute('data-verified', 'false');
+});
+
 test('storefront only renders recent exact-ASIN ratings sourced through Amazon APIs', async ({ page }) => {
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
     status: 200,
