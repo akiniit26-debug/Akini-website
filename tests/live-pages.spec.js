@@ -310,25 +310,26 @@ test('admin product form accepts verified price and rating data without inventin
 });
 
 
-test('storefront hides stale rating snapshots and correctly renders fresh legacy rating fields', async ({ page }) => {
+test('storefront only renders recent exact-ASIN ratings sourced through Amazon APIs', async ({ page }) => {
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
     body: JSON.stringify([
-      { id: 'stale', name: 'Stale product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000001?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.7, rating_count: 5389, rating_source: 'Amazon.it exact ASIN product page', rating_checked_at: '2026-12-03' } },
-      { id: 'fresh', name: 'Fresh product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000002?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.6, rating_count: 250, rating_source: 'Amazon.it exact ASIN product page', rating_checked_at: new Date().toISOString().slice(0, 10) } }
+      { id: 'page-snapshot', name: 'Recent page snapshot', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000001?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.7, rating_count: 5389, rating_source: 'Amazon.it exact ASIN product page', rating_checked_at: new Date().toISOString().slice(0, 10) } },
+      { id: 'stale-api', name: 'Stale API product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000002?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.8, rating_count: 900, rating_source: 'Amazon.it Creators API exact ASIN response', rating_checked_at: '2026-11-20' } },
+      { id: 'fresh-api', name: 'Fresh API product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000003?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.6, rating_count: 250, rating_source: 'Amazon.it Creators API exact ASIN response', rating_checked_at: new Date().toISOString().slice(0, 10) } }
     ])
   }));
-  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="stale"><div class="product-info"><h3>Stale product</h3></div></article><article class="product" data-product-id="fresh"><div class="product-info"><h3>Fresh product</h3></div></article></div></body></html>');
+  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="page-snapshot"><div class="product-info"><h3>Recent page snapshot</h3></div></article><article class="product" data-product-id="stale-api"><div class="product-info"><h3>Stale API product</h3></div></article><article class="product" data-product-id="fresh-api"><div class="product-info"><h3>Fresh API product</h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
-  await expect(page.locator('[data-product-id="stale"] .rating-line')).toHaveText('Rating not verified');
-  await expect(page.locator('[data-product-id="stale"] .rating-line')).toHaveAttribute('data-verified', 'false');
-  await expect(page.locator('[data-product-id="fresh"] .rating-line')).toContainText('4.6 / 5');
-  await expect(page.locator('[data-product-id="fresh"] .rating-line')).toContainText('250 ratings');
+  await expect(page.locator('[data-product-id="page-snapshot"] .rating-line')).toHaveText('Rating not verified');
+  await expect(page.locator('[data-product-id="page-snapshot"] .rating-line')).toHaveAttribute('data-verified', 'false');
+  await expect(page.locator('[data-product-id="stale-api"] .rating-line')).toHaveText('Rating not verified');
+  await expect(page.locator('[data-product-id="fresh-api"] .rating-line')).toContainText('4.6 / 5');
+  await expect(page.locator('[data-product-id="fresh-api"] .rating-line')).toContainText('250 ratings');
 });
-
-
+ 
 test('products with unresolved audit holds stay inactive in both locale fallbacks', () => {
   const heldIds = [
     'furminator-deshedding-tool-m-medium-long-hair',
