@@ -345,16 +345,18 @@ test('storefront only renders recent exact-ASIN ratings sourced through Amazon A
   await expect(page.locator('[data-product-id="fresh-api"] .rating-line')).toContainText('250 ratings');
 });
  
-test('products with unresolved audit holds stay inactive in both locale fallbacks', () => {
+test('products with unresolved audit holds are excluded from both locale fallbacks', () => {
   const heldIds = [
     'furminator-deshedding-tool-m-medium-long-hair',
     'petsafe-easy-walk-harness-black-medium',
     'songmics-set-4-kitchen-organizers',
     'supvan-e10-bluetooth-label-maker'
   ];
+  const english = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const italian = fs.readFileSync(path.join(__dirname, '../index-it.html'), 'utf8');
   for (const id of heldIds) {
-    const product = catalogue.find(item => item.id === id);
-    expect(product, 'Expected held product '+id).toBeTruthy();
-    expect(product.active, 'Held product must remain inactive in static data: '+id).toBe(false);
+    expect(catalogue.some(item => item.id === id), 'Held product must be absent from public catalogue: '+id).toBe(false);
+    expect(english.includes(id), 'Held product must be absent from English homepage: '+id).toBe(false);
+    expect(italian.includes(id), 'Held product must be absent from Italian homepage: '+id).toBe(false);
   }
 });
