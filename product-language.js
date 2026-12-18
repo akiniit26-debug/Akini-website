@@ -28,13 +28,13 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       // Read both the current and legacy field names without treating stale price snapshots as current.
       const ratingValueOf = product => Number(product.rating ?? product.rating_value);
       const ratingCountOf = product => Number(product.review_count ?? product.rating_count);
-      // A stored snapshot is not a live rating. Only show ratings with a dated,
-      // exact-ASIN Amazon.it source checked within the last 14 days.
+      // Amazon customer ratings may only be displayed when sourced through the
+      // licensed Creators API / PA API. A recent product-page snapshot is not enough.
       const hasCurrentRating = product => {
         const checkedAt = Date.parse(product.rating_checked_at || '');
         const age = Date.now() - checkedAt;
         return Number.isFinite(checkedAt) && age >= 0 && age <= 14 * 24 * 60 * 60 * 1000 &&
-          /Amazon\\.it.*exact ASIN/i.test(String(product.rating_source || '')) &&
+          /Amazon\.it.*(?:Creators API|PA API).*exact ASIN/i.test(String(product.rating_source || '')) &&
           ratingValueOf(product) >= 1 && ratingValueOf(product) <= 5 && ratingCountOf(product) > 0;
       };
       const byId = new Map(products.map(product => [String(product.id), product]));
