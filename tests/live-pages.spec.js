@@ -327,3 +327,18 @@ test('storefront hides stale rating snapshots and correctly renders fresh legacy
   await expect(page.locator('[data-product-id="fresh"] .rating-line')).toContainText('4.6 / 5');
   await expect(page.locator('[data-product-id="fresh"] .rating-line')).toContainText('250 ratings');
 });
+
+
+test('products with unresolved audit holds stay inactive in both locale fallbacks', () => {
+  const heldIds = [
+    'furminator-deshedding-tool-m-medium-long-hair',
+    'petsafe-easy-walk-harness-black-medium',
+    'songmics-set-4-kitchen-organizers',
+    'supvan-e10-bluetooth-label-maker'
+  ];
+  for (const id of heldIds) {
+    const product = catalogue.find(item => item.id === id);
+    expect(product, 'Expected held product '+id).toBeTruthy();
+    expect(product.active, 'Held product must remain inactive in static data: '+id).toBe(false);
+  }
+});
