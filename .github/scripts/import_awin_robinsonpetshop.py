@@ -186,6 +186,21 @@ def main():
         if not deep_link.startswith("https://"):
             continue
         price = price_value(row.get("search_price"))
+        # Awin explicitly permits publishers to use product images supplied
+        # inside an advertiser's approved Data Feed. Accept only the feed's
+        # image fields and the Robinsonpetshop image host; never scrape pages.
+        image_url = first_value(row, ["image_url", "merchant_image_url", "aw_image_url", "image"])
+        image_host = ""
+        try:
+            image_parts = urllib.parse.urlsplit(image_url)
+            if image_parts.scheme == "https" and image_parts.hostname:
+                image_host = image_parts.hostname.lower()
+        except ValueError:
+            image_host = ""
+        approved_image_hosts = {"media.robinsonpetshop.it"}
+        feed_image = image_url if image_host in approved_image_hosts else ""
+        old_image = clean(old.get("image"))
+        product_image = feed_image or (old_image if old_image and old_image != PLACEHOLDER else PLACEHOLDER)
         extra = dict(old_extra)
         extra.update({
             "affiliate_network": "Awin",
@@ -201,8 +216,10 @@ def main():
             "currency": "EUR",
             "price_source": f"Awin Robinsonpetshop datafeed {FEED_ID}",
             "live_status": clean(row.get("stock_status")) or old_extra.get("live_status"),
-            "image_source": "AKINI original placeholder; Awin feed image not used because image permission is not established",
-            "image_license_status": "placeholder_only_original_akini_asset",
+            "image_source": "Awin Robinsonpetshop approved product Data Feed image" if feed_image else "AKINI-created original SVG placeholder; no approved feed image URL found",
+            "image_license_status": "awin_approved_datafeed_asset" if feed_image else "placeholder_only_original_akini_asset",
+            "image_permission_basis": "Awin guidance permits use of advertiser product images supplied in the approved Data Feed" if feed_image else "Original AKINI-created SVG placeholder; no third-party product image used",
+            "image_verified_at": now[:10] if feed_image else old_extra.get("image_verified_at"),
             "translation_status_en": old_extra.get("translation_status_en", "English translation pending"),
             "publication_hold": old_extra.get("publication_hold") or [
                 "English translation pending",
@@ -218,7 +235,7 @@ def main():
             "name": name,
             "name_it": name_it,
             "category": category,
-            "image": old.get("image") or PLACEHOLDER,
+            "image": product_image,
             "url": deep_link,
             "asin": old.get("asin"),
             "brand": brand,
