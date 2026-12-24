@@ -371,15 +371,20 @@ let active = 'All';
 
 
 
-try { localStorage.removeItem('akiniCart'); } catch (_) {}
+try {
+  if (localStorage.getItem('akiniCatalogueReset') !== 'amazon-catalogue-purge-2026-12-25') {
+    localStorage.removeItem('akiniCart');
+    localStorage.removeItem('akiniWishlist');
+    localStorage.setItem('akiniCatalogueReset', 'amazon-catalogue-purge-2026-12-25');
+  }
+} catch (_) {}
 function readStore(key, fallback) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
     return Array.isArray(value) ? value : fallback;
   } catch (_) { return fallback; }
 }
-const legacyProductIds = {"Comfort Pet Bed":"pet-bed","Cuccia confortevole per animali":"pet-bed","Retractable Dog Leash":"dog-leash","Guinzaglio retrattile per cani":"dog-leash","Stainless Steel Bowl":"pet-bowl","Ciotola in acciaio inox":"pet-bowl","Durable Dog Toy":"dog-toy","Gioco resistente per cani":"dog-toy","Cat Tree House":"cat-tree","Tiragraffi per gatti":"cat-tree","Modern Home Decor":"home-decor","Arredo moderno per la casa":"home-decor","Everyday Carry Bag":"backpack","Borsa per tutti i giorni":"backpack"};
-let wishlist = readStore('akiniWishlist', []).filter(name => typeof name === 'string').map(name => legacyProductIds[name] || name);
+let wishlist = readStore('akiniWishlist', []).filter(name => typeof name === 'string');
 
 function saveStore(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); }
