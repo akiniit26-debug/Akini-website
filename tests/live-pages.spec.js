@@ -113,7 +113,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
           expect(parsedProductImage.hostname).not.toMatch(/amazon\./i);
           if (parsedProductImage.hostname === 'akini.eu') expect(parsedProductImage.pathname).toBe('/product-image-placeholder.svg');
         } else {
-          expect(productImage).toMatch(/^data:image\/svg\+xml/);
+          expect(productImage.startsWith('data:image/svg+xml')).toBe(true);
         }
         const imageDestination = await card.locator('.image-shop-link').getAttribute('href');
         const shopDestination = await card.locator('a.visit').getAttribute('href');
