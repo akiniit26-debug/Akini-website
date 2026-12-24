@@ -98,13 +98,14 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         grid.dataset.catalogueLoaded = 'true';
         return;
       }
-      // Never publish stale/manual Amazon prices or review counts. Numeric prices require a recent official API source.
+      // Only show a price when a retailer source explicitly confirms it and the check is no more than 24 hours old.
       const hasCurrentPrice = product => {
-        const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || '');
+        const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || product.live_check_date || '');
         const age = Date.now() - checkedAt;
+        const source = String(product.price_source || product.metadata_source || '');
+        const verifiedSource = /Awin product datafeed|official retailer feed|retailer API|merchant API/i.test(source);
         return Number.isFinite(checkedAt) && age >= 0 && age <= 24 * 60 * 60 * 1000 &&
-          /Amazon\\.it.*(?:Creators API|PA API).*exact ASIN/i.test(String(product.price_source || product.metadata_source || '')) &&
-          Boolean(product.price);
+          verifiedSource && product.live_price_matched === true && Boolean(product.price);
       };
       const byId = new Map(products.map(product => [String(product.id), product]));
       const cards = [...grid.querySelectorAll('.product')];
