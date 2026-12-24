@@ -11,6 +11,13 @@
   };
   const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop at retailer',visitRetailer:'Shop at retailer',price:'Check current price at retailer',reviews:'Read customer reviews at retailer',note:'Prices and availability may change. Check current details with the retailer.'};
   const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
+  const reviewText = product => {
+    const raw = String(product.review_count ?? '').trim();
+    const count = Number(raw);
+    if (!raw || !Number.isSafeInteger(count) || count <= 0) return t.reviews;
+    const formatted = count.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB');
+    return lang === 'it' ? 'Leggi ' + formatted + ' recensioni sul sito del rivenditore' : 'Read ' + formatted + ' customer reviews at retailer';
+  };
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   // Original AKINI illustrations are used when no licensed product photo is available.
   // They are illustrative category visuals, never presented as exact product photos.
@@ -176,7 +183,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         reviewsLink.href = product.url;
         reviewsLink.target = '_blank';
         reviewsLink.rel = 'sponsored nofollow noopener';
-        reviewsLink.textContent = t.reviews;
+        reviewsLink.textContent = reviewText(product);
         price.insertAdjacentElement('afterend', reviewsLink);
 
         let detail = info.querySelector('.product-description');
@@ -281,7 +288,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         reviewsLink.href = product.url;
         reviewsLink.target = '_blank';
         reviewsLink.rel = 'sponsored nofollow noopener';
-        reviewsLink.textContent = t.reviews;
+        reviewsLink.textContent = reviewText(product);
         info.append(reviewsLink);
 
         if (description) {
