@@ -12,6 +12,50 @@
   const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',visitRetailer:'Shop at retailer',price:'Check current price on Amazon',reviews:'Read customer reviews on Amazon',note:'Prices and availability may change. Check current details with the retailer.'};
   const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
+  // Original AKINI illustrations are used when no licensed product photo is available.
+  // They are illustrative category visuals, never presented as exact product photos.
+  const illustrationFor = product => {
+    const name = String(product.name || '').toLowerCase();
+    const category = String(product.category || '').toLowerCase();
+    let glyph = '◇', bg = '#f2efe7', accent = '#d99a43';
+    if (/cat|dog|pet|rabbit|hamster|litter|leash|harness|bowl|toy|snack|food|fountain|carrier/.test(name) || category === 'pets') {
+      bg = '#edf3ed'; accent = '#668b70';
+      if (/cat|litter|feliway|fountain/.test(name)) glyph = '🐈';
+      else if (/dog|leash|harness|puppy|canine/.test(name)) glyph = '🐕';
+      else if (/food|snack|treat|kibble/.test(name)) glyph = '🦴';
+      else if (/toy|plush|puzzle/.test(name)) glyph = '🧸';
+      else glyph = '🐾';
+    } else if (/coffee|moka|bialetti|kettle|toaster|blender|cook|kitchen|bottle|tumbler|water/.test(name)) {
+      bg = '#f5eee5'; accent = '#bd8050';
+      if (/coffee|moka|bialetti/.test(name)) glyph = '☕';
+      else if (/bottle|tumbler/.test(name)) glyph = '🥤';
+      else if (/water|filter|brita/.test(name)) glyph = '💧';
+      else glyph = '🍽️';
+    } else if (/clean|vacuum|bissell|storage|hanger|organis|organis|bag|filter|humidifier|dehumidifier/.test(name)) {
+      bg = '#edf1f5'; accent = '#6f8da8';
+      if (/vacuum|bissell/.test(name)) glyph = '🧹';
+      else if (/hanger|wardrobe|clothes/.test(name)) glyph = '👔';
+      else if (/bag|storage|suitcase/.test(name)) glyph = '🧳';
+      else if (/filter|humidifier/.test(name)) glyph = '💧';
+      else glyph = '🏠';
+    } else if (/shirt|sweater|hoodie|cap|hat|jeans|jacket|sunglasses|sneaker|shoe|fashion|wallet/.test(name) || category === 'lifestyle') {
+      bg = '#f1edf4'; accent = '#8b739e';
+      if (/cap|hat/.test(name)) glyph = '🧢';
+      else if (/shoe|sneaker/.test(name)) glyph = '👟';
+      else if (/sunglass/.test(name)) glyph = '🕶️';
+      else if (/wallet|bag|backpack|suitcase/.test(name)) glyph = '🎒';
+      else glyph = '👕';
+    } else {
+      bg = '#f2efe7'; accent = '#c28b45';
+      if (/electronic|smart|xiaomi|anker|philips|band|battery/.test(name)) glyph = '🔌';
+      else glyph = '✦';
+    }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><rect width="640" height="420" rx="28" fill="' + bg + '"/><circle cx="320" cy="176" r="112" fill="#ffffff" opacity=".72"/><circle cx="320" cy="176" r="92" fill="' + accent + '" opacity=".12"/><text x="320" y="218" text-anchor="middle" font-size="118" font-family="Arial,sans-serif">' + glyph + '</text><path d="M92 310h456" stroke="' + accent + '" stroke-width="3" opacity=".45"/><text x="320" y="352" text-anchor="middle" font-size="22" letter-spacing="5" fill="#344054" font-family="Arial,sans-serif">AKINI</text><text x="320" y="382" text-anchor="middle" font-size="13" letter-spacing="2" fill="#667085" font-family="Arial,sans-serif">ILLUSTRATIVE VISUAL</text></svg>';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  };
+  const useProductVisual = (image, product) =>
+    image && !/product-image-placeholder\\.svg/i.test(String(image))
+      ? String(image) : illustrationFor(product);
   const render = async () => {
     try {
       const endpoint = config.url.replace(/\/$/, '') + '/rest/v1/products?select=*&active=eq.true&order=category.asc,name.asc';
@@ -71,9 +115,14 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         card.dataset.name = (name + ' ' + description).toLocaleLowerCase(document.documentElement.lang || 'en');
 
         const image = card.querySelector('.product-image img');
-        if (image && product.image) {
-          image.src = product.image;
-          image.alt = name;
+        if (image) {
+          image.src = useProductVisual(product.image, product);
+          image.alt = product.image && !/product-image-placeholder\\.svg/i.test(String(product.image))
+            ? name : name + ' — illustrative visual, not an actual product photo';
+          image.onerror = () => {
+            image.onerror = null;
+            image.src = illustrationFor(product);
+          };
         }
 
         let price = info.querySelector('.product-price');
@@ -166,11 +215,15 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const imageWrap = document.createElement('div');
         imageWrap.className = 'product-image';
         const img = document.createElement('img');
-        img.src = product.image || '/product-image-placeholder.svg';
-        img.alt = name;
+        img.src = useProductVisual(product.image, product);
+        img.alt = product.image && !/product-image-placeholder\\.svg/i.test(String(product.image))
+          ? name : name + ' — illustrative visual, not an actual product photo';
         img.loading = 'lazy';
         img.decoding = 'async';
-        img.onerror = () => { img.onerror = null; img.style.display = 'none'; };
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = illustrationFor(product);
+        };
         imageWrap.append(img);
         imageLink.append(imageWrap);
         card.append(imageLink);
