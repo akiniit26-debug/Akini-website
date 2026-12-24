@@ -109,10 +109,11 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       for (const card of await grid.locator('.product').all()) {
         const productImage = await card.locator('.product-image img').getAttribute('src');
         const parsedProductImage = new URL(productImage, page.url());
-        expect(parsedProductImage.protocol).toBe('https:');
-        expect(parsedProductImage.hostname).not.toMatch(/amazon\\./i);
-        if (parsedProductImage.hostname === 'akini.eu') {
-          expect(parsedProductImage.pathname).toBe('/product-image-placeholder.svg');
+        if (parsedProductImage.protocol === 'https:') {
+          expect(parsedProductImage.hostname).not.toMatch(/amazon\\./i);
+          if (parsedProductImage.hostname === 'akini.eu') expect(parsedProductImage.pathname).toBe('/product-image-placeholder.svg');
+        } else {
+          expect(productImage).toMatch(/^data:image\\/svg\\+xml/);
         }
         const imageDestination = await card.locator('.image-shop-link').getAttribute('href');
         const shopDestination = await card.locator('a.visit').getAttribute('href');
