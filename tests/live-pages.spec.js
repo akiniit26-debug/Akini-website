@@ -14,7 +14,7 @@ test('catalogue product images use the AKINI placeholder or authorised retailer 
   const rejected = catalogue.filter(product => {
     try {
       const url = new URL(product.image);
-      return !(url.protocol === 'https:' && ((url.hostname === 'akini.eu' && url.pathname === '/product-image-placeholder.svg' && product.image_license_status === 'placeholder_only_original_akini_asset') || (url.hostname !== 'akini.eu' && product.image_license_status === 'retailer_image_rights_verified' && !/amazon\\./i.test(url.hostname))));
+      return !(url.protocol === 'https:' && ((url.hostname === 'akini.eu' && url.pathname === '/product-image-placeholder.svg' && product.image_license_status === 'placeholder_only_original_akini_asset') || (url.hostname !== 'akini.eu' && product.image_license_status === 'retailer_image_rights_verified' && !/amazon\./i.test(url.hostname))));
     } catch { return true; }
   }).map(product => ({ id: product.id, image: product.image }));
   expect(rejected, 'Third-party retailer/manufacturer image hotlinks must not enter the catalogue').toEqual([]);
@@ -110,10 +110,10 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
         const productImage = await card.locator('.product-image img').getAttribute('src');
         const parsedProductImage = new URL(productImage, page.url());
         if (parsedProductImage.protocol === 'https:') {
-          expect(parsedProductImage.hostname).not.toMatch(/amazon\\./i);
+          expect(parsedProductImage.hostname).not.toMatch(/amazon\./i);
           if (parsedProductImage.hostname === 'akini.eu') expect(parsedProductImage.pathname).toBe('/product-image-placeholder.svg');
         } else {
-          expect(productImage).toMatch(/^data:image\\/svg\\+xml/);
+          expect(productImage).toMatch(/^data:image\/svg\+xml/);
         }
         const imageDestination = await card.locator('.image-shop-link').getAttribute('href');
         const shopDestination = await card.locator('a.visit').getAttribute('href');
