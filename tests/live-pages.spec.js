@@ -26,6 +26,7 @@ test('catalogue image source and rights audit metadata are complete', () => {
   expect(missing, 'Every product image must have source and rights-status metadata').toEqual([]);
 });
 test('known third-party retailer image hotlinks stay replaced by AKINI-owned placeholders', () => {
+  test.skip(catalogue.length === 0, 'No active catalogue products during affiliate reset');
   const ids = [
     'brita-aluna-white-filter-jug-24l',
     'anker-633-magnetic-battery-10000mah',
@@ -40,8 +41,8 @@ test('known third-party retailer image hotlinks stay replaced by AKINI-owned pla
   }
 });
 
-if (!Array.isArray(catalogue) || catalogue.length === 0) {
-  throw new Error('products.json has no products to test.');
+if (!Array.isArray(catalogue)) {
+  throw new Error('products.json must be a JSON list.');
 }
 const pages = [
   '/', '/index-it.html',
@@ -90,7 +91,14 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       await expect(grid).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
       await expect(grid).toHaveAttribute('data-catalogue-source', 'supabase', { timeout: 20000 });
       const liveProductCount = await grid.locator('.product').count();
-      expect(liveProductCount, 'The live catalogue must contain products').toBeGreaterThan(0);
+      if (catalogue.length === 0) {
+        expect(liveProductCount, 'No product cards should remain while the affiliate catalogue is empty').toBe(0);
+        await expect(grid).toHaveAttribute('data-catalogue-updated', '0');
+        expect(await grid.locator('.product-price').count()).toBe(0);
+        expect(await grid.locator('.rating-line').count()).toBe(0);
+        return;
+      }
+      expect(liveProductCount, 'The live catalogue must contain products when products.json is populated').toBeGreaterThan(0);
       await expect(grid).toHaveAttribute('data-catalogue-updated', String(liveProductCount));
       // Price and rating fields are part of the current catalogue UI; the catalogue remains responsible for supplying only verified values.
       expect(await grid.locator('.product-price').count()).toBeGreaterThan(0);
@@ -122,6 +130,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
 test.describe('homepage product interactions', () => {
   for (const locale of [{ path: '/', all: 'All', allLabel: 'All' }, { path: '/index-it.html', all: 'All', allLabel: 'Tutti i prodotti' }]) {
     test(`product filters, search and wishlist work on ${locale.path}`, async ({ page }) => {
+      test.skip(catalogue.length === 0, 'No active products during affiliate reset');
       await page.goto(locale.path, { waitUntil: 'domcontentloaded' });
       // Both homepages hydrate the existing fallback cards in place from Supabase.
       await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
