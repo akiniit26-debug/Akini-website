@@ -279,7 +279,6 @@ test('admin edit form restores legacy verified ratings without treating old pric
   await expect(page.locator('body')).not.toHaveClass(/editing/);
   await page.locator('[data-edit="awin-legacy"]').click();
   await expect(page.locator('#price')).toHaveValue('€10.90');
-  await expect(page.locator('#rating')).toHaveValue('');
   await expect(page.locator('#review_count')).toHaveValue('');
 });
 
@@ -306,54 +305,45 @@ test('admin page never restores a previously saved browser session', async ({ pa
   expect(authOptions.detectSessionInUrl).toBe(false);
 });
 
-test('admin product form accepts verified price and rating data without inventing defaults', async ({ page }) => {
+test('admin product form accepts price and review count without ratings', async ({ page }) => {
   await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#authBox')).toBeVisible();
   await expect(page.locator('#price')).toBeAttached();
-  await expect(page.locator('#rating')).toBeAttached();
   await expect(page.locator('#review_count')).toBeAttached();
   await expect(page.locator('#price')).toHaveValue('');
-  await expect(page.locator('#rating')).toHaveValue('');
   await expect(page.locator('#review_count')).toHaveValue('');
-  await expect(page.locator('text=Only enter values confirmed on the same Amazon.it or retailer listing.')).toBeAttached();
+  await expect(page.locator('text=Only enter a review count confirmed on the same retailer listing.')).toBeAttached();
+  await expect(page.locator('#rating')).toHaveCount(0);
 });
 
 
 test('storefront never displays historical price_snapshot values as current prices', async ({ page }) => {
+  const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify([
-      { id: 'old-price', name: 'Old price product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000004?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { price_snapshot: '€13.93', price_checked_at: '2026-12-10', metadata_source: 'Historical Amazon.it page snapshot: €13.93; checked 2026-12-10' } }
-    ])
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([{ id: 'old-price', name: 'Old price product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { price_snapshot: '€13.93', price_checked_at: '2026-12-10', metadata_source: 'Historical retailer page snapshot: €13.93; checked 2026-12-10', affiliate_network: 'Awin' } }])
   }));
   await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="old-price"><div class="product-info"><h3>Old price product</h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
-  await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveText('Check current price');
+  await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveText('Check current price at retailer');
   await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveAttribute('data-verified', 'false');
 });
 
-test('storefront only renders recent exact-ASIN ratings sourced through Amazon APIs', async ({ page }) => {
+test('storefront does not display ratings and links to retailer reviews', async ({ page }) => {
+  const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify([
-      { id: 'page-snapshot', name: 'Recent page snapshot', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000001?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.7, rating_count: 5389, rating_source: 'Amazon.it exact ASIN product page', rating_checked_at: new Date().toISOString().slice(0, 10) } },
-      { id: 'stale-api', name: 'Stale API product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000002?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.8, rating_count: 900, rating_source: 'Amazon.it Creators API exact ASIN response', rating_checked_at: '2026-11-20' } },
-      { id: 'fresh-api', name: 'Fresh API product', category: 'Home', active: true, url: 'https://www.amazon.it/dp/B000000003?tag=akiniit26-21', image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.6, rating_count: 250, rating_source: 'Amazon.it Creators API exact ASIN response', rating_checked_at: new Date().toISOString().slice(0, 10) } }
-    ])
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([{ id: 'retailer-product', name: 'Retailer product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.7, rating_count: 5389, review_count: 120, affiliate_network: 'Awin' } }])
   }));
-  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="page-snapshot"><div class="product-info"><h3>Recent page snapshot</h3></div></article><article class="product" data-product-id="stale-api"><div class="product-info"><h3>Stale API product</h3></div></article><article class="product" data-product-id="fresh-api"><div class="product-info"><h3>Fresh API product</h3></div></article></div></body></html>');
+  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="retailer-product"><div class="product-info"><h3>Retailer product</h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
-  await expect(page.locator('[data-product-id="page-snapshot"] .rating-line')).toHaveText('Rating not verified');
-  await expect(page.locator('[data-product-id="page-snapshot"] .rating-line')).toHaveAttribute('data-verified', 'false');
-  await expect(page.locator('[data-product-id="stale-api"] .rating-line')).toHaveText('Rating not verified');
-  await expect(page.locator('[data-product-id="fresh-api"] .rating-line')).toContainText('4.6 / 5');
-  await expect(page.locator('[data-product-id="fresh-api"] .rating-line')).toContainText('250 ratings');
+  await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveCount(0);
+  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveText('Read customer reviews at retailer');
+  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveAttribute('href', retailerUrl);
 });
- 
+
 test('products with unresolved audit holds are excluded from both locale fallbacks', () => {
   const heldIds = [
     'furminator-deshedding-tool-m-medium-long-hair',
