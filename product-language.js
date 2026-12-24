@@ -7,9 +7,9 @@
   const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Only English and Italian are supported on AKINI.
   const copy = {
-    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista su Amazon',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale su Amazon',reviews:'Leggi le recensioni su Amazon',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
+    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista sul sito del rivenditore',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale presso il rivenditore',reviews:'Leggi le recensioni sul sito del rivenditore',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
   };
-  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',visitRetailer:'Shop at retailer',price:'Check current price on Amazon',reviews:'Read customer reviews on Amazon',note:'Prices and availability may change. Check current details with the retailer.'};
+  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop at retailer',visitRetailer:'Shop at retailer',price:'Check current price at retailer',reviews:'Read customer reviews at retailer',note:'Prices and availability may change. Check current details with the retailer.'};
   const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   // Original AKINI illustrations are used when no licensed product photo is available.
