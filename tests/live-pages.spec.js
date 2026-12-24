@@ -10,12 +10,11 @@ async function installSupabaseMock(page, source) {
   await page.route('**/*supabase-js*', route => route.abort());
 }
 
-test('catalogue product images use Amazon CDN or the AKINI-created placeholder only', () => {
+test('catalogue product images use the AKINI placeholder or authorised retailer images', () => {
   const rejected = catalogue.filter(product => {
     try {
       const url = new URL(product.image);
-      return !(url.protocol === 'https:' && (url.hostname === 'm.media-amazon.com' ||
-        (url.hostname === 'akini.eu' && url.pathname === '/product-image-placeholder.svg')));
+      return !(url.protocol === 'https:' && ((url.hostname === 'akini.eu' && url.pathname === '/product-image-placeholder.svg' && product.image_license_status === 'placeholder_only_original_akini_asset') || (url.hostname !== 'akini.eu' && product.image_license_status === 'retailer_image_rights_verified' && !/amazon\\./i.test(url.hostname))));
     } catch { return true; }
   }).map(product => ({ id: product.id, image: product.image }));
   expect(rejected, 'Third-party retailer/manufacturer image hotlinks must not enter the catalogue').toEqual([]);
@@ -100,16 +99,18 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       }
       expect(liveProductCount, 'The live catalogue must contain products when products.json is populated').toBeGreaterThan(0);
       await expect(grid).toHaveAttribute('data-catalogue-updated', String(liveProductCount));
-      // Price and rating fields are part of the current catalogue UI; the catalogue remains responsible for supplying only verified values.
+      // Price and retailer-review links are shown; star ratings are intentionally omitted.
       expect(await grid.locator('.product-price').count()).toBeGreaterThan(0);
-      expect(await grid.locator('.rating-line').count()).toBeGreaterThan(0);
+      expect(await grid.locator('.rating-line').count()).toBe(0);
+      expect(await grid.locator('.review-link').count()).toBeGreaterThan(0);
       await expect(grid.locator('a.visit')).toHaveCount(liveProductCount);
       await expect(grid.locator('.add-cart')).toHaveCount(0);
       await expect(grid.locator('.image-shop-link')).toHaveCount(liveProductCount);
       for (const card of await grid.locator('.product').all()) {
         const productImage = await card.locator('.product-image img').getAttribute('src');
         const parsedProductImage = new URL(productImage, page.url());
-        expect(['m.media-amazon.com', 'akini.eu']).toContain(parsedProductImage.hostname);
+        expect(parsedProductImage.protocol).toBe('https:');
+        expect(parsedProductImage.hostname).not.toMatch(/amazon\\./i);
         if (parsedProductImage.hostname === 'akini.eu') {
           expect(parsedProductImage.pathname).toBe('/product-image-placeholder.svg');
         }
@@ -229,26 +230,24 @@ test('admin manager denies an authenticated non-admin account', async ({ page })
   expect(await page.evaluate(() => window.__akiniSignOutCount)).toBe(1);
 });
 
-test('authorised admin can add, edit and delete catalogue products', async ({ page }) => {
-  await installSupabaseMock(page, `window.AKINI_SUPABASE={url:'https://test.supabase.co',publishableKey:'test-publishable-key',adminUserId:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a'};window.__akiniMockRows=[{id:'sample-pet-product',name:'Sample Pet Product',category:'Pets',image:'https://m.media-amazon.com/images/I/sample.jpg',url:'https://example.com/product',asin:null,active:true,extra:{image_source:'Amazon.it exact ASIN image; licence/source to be confirmed',price:'€12.00',rating:4.5,review_count:20}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null}),signInWithPassword:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})},upsert:async row=>{const index=window.__akiniMockRows.findIndex(item=>item.id===row.id);if(index>=0)window.__akiniMockRows[index]=row;else window.__akiniMockRows.push(row);return {error:null}},delete(){return {eq:async(_column,id)=>{window.__akiniMockRows=window.__akiniMockRows.filter(row=>row.id!==id);return {error:null}}}}})})};`);
+test('authorised admin can add, edit and delete approved retailer products', async ({ page }) => {
+  await installSupabaseMock(page, `window.AKINI_SUPABASE={url:'https://test.supabase.co',publishableKey:'test-publishable-key',adminUserId:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a'};window.__akiniMockRows=[{id:'sample-pet-product',name:'Sample Pet Product',category:'Pets',image:'https://akini.eu/product-image-placeholder.svg',url:'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892',asin:null,active:true,extra:{image_source:'AKINI original placeholder',image_license_status:'placeholder_only_original_akini_asset',price:'€12.00',review_count:20}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null}),signInWithPassword:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})},upsert:async row=>{const index=window.__akiniMockRows.findIndex(item=>item.id===row.id);if(index>=0)window.__akiniMockRows[index]=row;else window.__akiniMockRows.push(row);return {error:null}},delete(){return {eq:async(_column,id)=>{window.__akiniMockRows=window.__akiniMockRows.filter(row=>row.id!==id);return {error:null}}}}})})};`);
   await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#manager')).toBeVisible();
   await expect(page.locator('#list .item')).toHaveCount(1);
 
   await page.locator('#name').fill('AKINI Test Product');
   await page.locator('#category').selectOption('Home');
-  await page.locator('#asin').fill('B000000001');
   await page.locator('#image').fill('https://www.costco.co.kr/images/test.jpg');
-  await page.locator('#imageSource').fill('Retailer image; no permission');
-  await page.locator('#url').fill('https://www.amazon.it/dp/B000000001?tag=akiniit26-21');
+  await page.locator('#imageSource').fill('Retailer image; permission not verified');
+  await page.locator('#url').fill('https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892');
   await page.getByRole('button', { name: 'Save product' }).click();
-  await expect(page.locator('#status')).toContainText('Third-party retailer image URLs are blocked');
+  await expect(page.locator('#status')).toContainText('Use the AKINI placeholder or a retailer image with verified usage permission');
   await expect(page.locator('#list .item')).toHaveCount(1);
-  await page.locator('#image').fill('https://m.media-amazon.com/images/I/test.jpg');
-  await page.locator('#imageSource').fill('Test fixture only; not a production rights claim.');
-  await page.locator('#imageSource').fill('Amazon.it exact ASIN product advertising content');
-  await page.locator('#imageLicenseStatus').selectOption('amazon_program_content_rights_not_yet_verified');
-  await page.locator('#url').fill('https://www.amazon.it/dp/B000000001?tag=akiniit26-21');
+
+  await page.locator('#image').fill('https://akini.eu/product-image-placeholder.svg');
+  await page.locator('#imageSource').fill('AKINI original placeholder');
+  await page.locator('#imageLicenseStatus').selectOption('placeholder_only_original_akini_asset');
   await page.getByRole('button', { name: 'Save product' }).click();
   await expect(page.locator('#list .item')).toHaveCount(2);
   await expect(page.locator('#list')).toContainText('AKINI Test Product');
@@ -265,23 +264,20 @@ test('authorised admin can add, edit and delete catalogue products', async ({ pa
   await expect(page.locator('#list')).not.toContainText('AKINI Updated Test Product');
 });
 
-test('admin edit form restores legacy verified ratings without treating old price snapshots as current', async ({ page }) => {
-  await installSupabaseMock(page, `window.AKINI_SUPABASE={url:'https://test.supabase.co',publishableKey:'test-publishable-key',adminUserId:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a'};window.__akiniMockRows=[{id:'amazon-legacy',name:'Legacy Amazon Product',category:'Lifestyle',image:'https://m.media-amazon.com/images/I/sample.jpg',url:'https://www.amazon.it/dp/B000000001?tag=akiniit26-21',asin:'B000000001',active:true,extra:{rating_value:4.7,rating_count:5389,price_snapshot:'€13.93',rating_source:'Amazon.it exact ASIN snapshot'}},{id:'awin-legacy',name:'Legacy Awin Product',category:'Pets',image:'https://akini.eu/product-image-placeholder.svg',url:'https://www.robinsonpetshop.it/product/test',asin:null,active:false,extra:{price:'€10.90',price_eur:10.9,rating_value:null,rating_count:null,image_source:'AKINI original placeholder',image_license_status:'placeholder_only_original_akini_asset'}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})}})})};`);
+test('admin edit form shows retailer price and review count without ratings', async ({ page }) => {
+  await installSupabaseMock(page, `window.AKINI_SUPABASE={url:'https://test.supabase.co',publishableKey:'test-publishable-key',adminUserId:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a'};window.__akiniMockRows=[{id:'awin-legacy',name:'Legacy Awin Product',category:'Pets',image:'https://akini.eu/product-image-placeholder.svg',url:'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892',active:false,extra:{price:'€10.90',review_count:24,image_source:'AKINI original placeholder',image_license_status:'placeholder_only_original_akini_asset'}}];window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'8fbdc735-aac6-48f6-a5ad-bdbdeae6585a',app_metadata:{akini_role:'admin'}}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},functions:{invoke:async()=>({data:{languages_completed:['it'],products:1},error:null})},from:()=>({select(){return this},order(){return this},range(){return this},then(resolve){resolve({data:window.__akiniMockRows.map(row=>({...row,extra:{...row.extra}})),error:null})}})})};`);
   await page.goto('/akini-control-7f3c9a2d81b6.html', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#manager')).toBeVisible();
-  await page.locator('[data-edit="amazon-legacy"]').click();
-  await expect(page.locator('#rating')).toHaveValue('4.7');
-  await expect(page.locator('#review_count')).toHaveValue('5389');
-  await expect(page.locator('#price')).toHaveValue('');
-  await expect(page.locator('#list')).toContainText('Price not verified');
+  await page.locator('[data-edit="awin-legacy"]').click();
+  await expect(page.locator('#rating')).toHaveCount(0);
+  await expect(page.locator('#review_count')).toHaveValue('24');
+  await expect(page.locator('#price')).toHaveValue('€10.90');
+  await expect(page.locator('#list')).toContainText('24 reviews');
   await expect(page.locator('body')).toHaveClass(/editing/);
   await page.getByRole('button', { name: 'Cancel edit' }).click();
   await expect(page.locator('body')).not.toHaveClass(/editing/);
-  await page.locator('[data-edit="awin-legacy"]').click();
-  await expect(page.locator('#price')).toHaveValue('€10.90');
-  await expect(page.locator('#review_count')).toHaveValue('');
 });
-
+ 
 test('legacy admin URL is no longer served', async ({ page }) => {
   const response = await page.goto('/manage-products.html', { waitUntil: 'domcontentloaded' });
   expect(response.status()).toBe(404);
