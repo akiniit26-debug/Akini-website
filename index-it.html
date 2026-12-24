@@ -220,106 +220,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
 <section class="pet-category-section" aria-label="Esplora le categorie per animali"><a class="pet-category-card cat-card" href="#products" data-category="Cats"><span class="pet-category-icon" aria-hidden="true">🐱</span><span class="pet-category-copy"><strong>Gatti</strong><small>Lettiera, giochi, alimentazione e cura quotidiana</small></span><span class="pet-category-arrow" aria-hidden="true">→</span></a><a class="pet-category-card dog-card" href="#products" data-category="Dogs"><span class="pet-category-icon" aria-hidden="true">🐶</span><span class="pet-category-copy"><strong>Cani</strong><small>Passeggiate, educazione, giochi e comfort</small></span><span class="pet-category-arrow" aria-hidden="true">→</span></a></section>
 
-<section class="products" id="products"><h2 class="section-title">Suggerimenti su prodotti selezionati</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">99 prodotti</span><label>Ordina per <select id="sortProducts" aria-label="Ordina per"><option value="featured">In evidenza</option><option value="name">Nome: A–Z</option><option value="rating">Valutazione più alta</option><option value="price-low" disabled>Prezzo: dal più basso (non disponibile)</option><option value="price-high" disabled>Prezzo: dal più alto (non disponibile)</option></select></label></div><div class="catalog-search"><label for="catalogSearchInput">Cerca prodotti</label><input id="catalogSearchInput" type="search" placeholder="Cerca per nome o descrizione…" autocomplete="off"></div><div class="filters"><button class="active" data-filter="All">Tutto</button><button data-filter="Pets">Tutti gli animali</button><button data-filter="Cats">Gatti</button><button data-filter="Dogs">Cani</button><button data-filter="Home">Casa</button><button data-filter="Lifestyle">Stile di vita</button></div>
+<section class="products" id="products"><h2 class="section-title">Suggerimenti su prodotti selezionati</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">0 prodotti</span><label>Ordina per <select id="sortProducts" aria-label="Ordina per"><option value="featured">In evidenza</option><option value="name">Nome: A–Z</option><option value="rating">Valutazione più alta</option><option value="price-low" disabled>Prezzo: dal più basso (non disponibile)</option><option value="price-high" disabled>Prezzo: dal più alto (non disponibile)</option></select></label></div><div class="catalog-search"><label for="catalogSearchInput">Cerca prodotti</label><input id="catalogSearchInput" type="search" placeholder="Cerca per nome o descrizione…" autocomplete="off"></div><div class="filters"><button class="active" data-filter="All">Tutto</button><button data-filter="Pets">Tutti gli animali</button><button data-filter="Cats">Gatti</button><button data-filter="Dogs">Cani</button><button data-filter="Home">Casa</button><button data-filter="Lifestyle">Stile di vita</button></div>
 <div class="product-grid" id="productGrid">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </div><p class="empty" id="empty">Nessun prodotto corrispondente trovato. Prova a effettuare un'altra ricerca.</p></section>
 <p class="disclosure" id="affiliate-note"><strong>Trasparenza:</strong> AKINI è un sito web indipendente dedicato alla scoperta di prodotti. AKINI utilizza link affiliati tracciati Amazon.it e può ricevere una commissione senza costi aggiuntivi per l’acquirente solo se Amazon approva AKINI al programma Associates e attribuisce un acquisto idoneo a uno di questi link; il solo link tracciato non garantisce approvazione, attribuzione o commissioni. I link ai prodotti potrebbero includere il nostro ID di tracciamento di affiliazione. Prezzi, disponibilità e offerte sono soggetti a modifiche; si prega di verificare sempre i dettagli aggiornati su Amazon.it. AKINI non vende prodotti, non accetta pagamenti né gestisce ordini o resi. <a href="affiliate-disclosure-it.html">Informativa sull'affiliazione</a> · <a href="editorial-policy-it.html">Come prepariamo le nostre guide</a>.</p>
@@ -342,6 +244,7 @@ const empty = document.getElementById('empty');
 const wishlistDialog = document.getElementById('wishlistDialog');
 const wishlistItems = document.getElementById('wishlistItems');
 let active = 'All';
+
 
 
 
