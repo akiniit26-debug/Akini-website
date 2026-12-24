@@ -18,8 +18,12 @@ try:
     products = json.loads(CATALOGUE.read_text(encoding="utf-8"))
 except (OSError, json.JSONDecodeError) as exc:
     raise SystemExit(f"Cannot read products.json: {exc}")
-if not isinstance(products, list) or not products:
-    raise SystemExit("products.json must be a non-empty JSON list")
+if not isinstance(products, list):
+    raise SystemExit("products.json must be a JSON list")
+if not products:
+    print("Catalogue audit: 0 active, 0 hidden, 0 blocking errors, 0 warnings.")
+    print("Empty catalogue is valid while AKINI prepares new affiliate products.")
+    raise SystemExit(0)
 
 ids, asins = set(), set()
 active_count = inactive_count = amazon_rights_pending = 0
