@@ -7,9 +7,9 @@
   const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Only English and Italian are supported on AKINI.
   const copy = {
-    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista su Amazon',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale',rating:'Valutazione non verificata',reviews:'valutazioni',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
+    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista su Amazon',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale su Amazon',reviews:'Leggi le recensioni su Amazon',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
   };
-  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',visitRetailer:'Shop at retailer',price:'Check current price',rating:'Rating not verified',reviews:'ratings',note:'Prices and availability may change. Check current details with the retailer.'};
+  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop on Amazon',visitRetailer:'Shop at retailer',price:'Check current price on Amazon',reviews:'Read customer reviews on Amazon',note:'Prices and availability may change. Check current details with the retailer.'};
   const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   const render = async () => {
@@ -24,18 +24,13 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       if (!Array.isArray(rows) || !rows.length) throw new Error('Supabase returned no active products.');
 
       const products = rows.map(row => ({ ...row, ...(row.extra || {}) }));
-      // Older Amazon records store verified rating metadata under rating_value/rating_count.
-      // Read both the current and legacy field names without treating stale price snapshots as current.
-      const ratingValueOf = product => Number(product.rating ?? product.rating_value);
-      const ratingCountOf = product => Number(product.review_count ?? product.rating_count);
-      // Amazon customer ratings may only be displayed when sourced through the
-      // licensed Creators API / PA API. A recent product-page snapshot is not enough.
-      const hasCurrentRating = product => {
-        const checkedAt = Date.parse(product.rating_checked_at || '');
+      // Never publish stale/manual Amazon prices or review counts. Numeric prices require a recent official API source.
+      const hasCurrentPrice = product => {
+        const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || '');
         const age = Date.now() - checkedAt;
-        return Number.isFinite(checkedAt) && age >= 0 && age <= 14 * 24 * 60 * 60 * 1000 &&
-          /Amazon\.it.*(?:Creators API|PA API).*exact ASIN/i.test(String(product.rating_source || '')) &&
-          ratingValueOf(product) >= 1 && ratingValueOf(product) <= 5 && ratingCountOf(product) > 0;
+        return Number.isFinite(checkedAt) && age >= 0 && age <= 24 * 60 * 60 * 1000 &&
+          /Amazon\\.it.*(?:Creators API|PA API).*exact ASIN/i.test(String(product.price_source || product.metadata_source || '')) &&
+          Boolean(product.price);
       };
       const byId = new Map(products.map(product => [String(product.id), product]));
       const cards = [...grid.querySelectorAll('.product')];
@@ -87,29 +82,22 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           price.className = 'product-price';
           heading.insertAdjacentElement('afterend', price);
         }
-        price.dataset.verified = String(Boolean(product.price));
-        price.textContent = product.price ? String(product.price) : t.price;
-
-        let rating = info.querySelector('.rating-line');
-        if (!rating) {
-          rating = document.createElement('p');
-          rating.className = 'rating-line';
-          if (price) price.insertAdjacentElement('afterend', rating);
-          else heading.insertAdjacentElement('afterend', rating);
+        const currentPrice = hasCurrentPrice(product);
+        price.dataset.verified = String(currentPrice);
+        price.textContent = currentPrice ? String(product.price) : t.price;
+        if (currentPrice && product.price_checked_at) {
+          const stamp = document.createElement('small');
+          stamp.textContent = ' · ' + new Date(product.price_checked_at).toLocaleString(document.documentElement.lang || 'en');
+          price.append(stamp);
         }
-        rating.replaceChildren();
-        const currentRating = hasCurrentRating(product);
-        rating.dataset.verified = String(currentRating);
-        if (currentRating) {
-          rating.append(document.createTextNode('★ ' + ratingValueOf(product).toFixed(1) + ' / 5'));
-          const reviews = document.createElement('small');
-          reviews.textContent = ' (' + (ratingCountOf(product) > 0
-            ? format.format(ratingCountOf(product)) + ' ' + t.reviews
-            : t.reviews) + ')';
-          rating.append(reviews);
-        } else {
-          rating.textContent = t.rating;
-        }
+        info.querySelectorAll('.rating-line, .review-link').forEach(node => node.remove());
+        const reviewsLink = document.createElement('a');
+        reviewsLink.className = 'review-link';
+        reviewsLink.href = product.url;
+        reviewsLink.target = '_blank';
+        reviewsLink.rel = 'sponsored nofollow noopener';
+        reviewsLink.textContent = t.reviews;
+        price.insertAdjacentElement('afterend', reviewsLink);
 
         let detail = info.querySelector('.product-description');
         if (!detail) {
@@ -195,23 +183,22 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
 
         const price = document.createElement('div');
         price.className = 'product-price';
-        price.dataset.verified = String(Boolean(product.price));
-        price.textContent = product.price ? String(product.price) : t.price;
-        info.append(price);
-
-        const rating = document.createElement('p');
-        rating.className = 'rating-line';
-        const currentRating = hasCurrentRating(product);
-        rating.dataset.verified = String(currentRating);
-        if (currentRating) {
-          rating.append(document.createTextNode('★ ' + ratingValueOf(product).toFixed(1) + ' / 5'));
-          const reviews = document.createElement('small');
-          reviews.textContent = ' (' + format.format(ratingCountOf(product)) + ' ' + t.reviews + ')';
-          rating.append(reviews);
-        } else {
-          rating.textContent = t.rating;
+        const currentPrice = hasCurrentPrice(product);
+        price.dataset.verified = String(currentPrice);
+        price.textContent = currentPrice ? String(product.price) : t.price;
+        if (currentPrice && product.price_checked_at) {
+          const stamp = document.createElement('small');
+          stamp.textContent = ' · ' + new Date(product.price_checked_at).toLocaleString(document.documentElement.lang || 'en');
+          price.append(stamp);
         }
-        info.append(rating);
+        info.append(price);
+        const reviewsLink = document.createElement('a');
+        reviewsLink.className = 'review-link';
+        reviewsLink.href = product.url;
+        reviewsLink.target = '_blank';
+        reviewsLink.rel = 'sponsored nofollow noopener';
+        reviewsLink.textContent = t.reviews;
+        info.append(reviewsLink);
 
         if (description) {
           const detail = document.createElement('p');
