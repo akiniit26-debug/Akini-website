@@ -54,7 +54,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   };
   const useProductVisual = (image, product) =>
-    image && !/product-image-placeholder\\.svg/i.test(String(image))
+    image && !/product-image-placeholder\.svg/i.test(String(image))
       ? String(image) : illustrationFor(product);
   const render = async () => {
     try {
@@ -117,7 +117,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const image = card.querySelector('.product-image img');
         if (image) {
           image.src = useProductVisual(product.image, product);
-          image.alt = product.image && !/product-image-placeholder\\.svg/i.test(String(product.image))
+          image.alt = product.image && !/product-image-placeholder\.svg/i.test(String(product.image))
             ? name : name + ' — illustrative visual, not an actual product photo';
           image.onerror = () => {
             image.onerror = null;
@@ -216,7 +216,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         imageWrap.className = 'product-image';
         const img = document.createElement('img');
         img.src = useProductVisual(product.image, product);
-        img.alt = product.image && !/product-image-placeholder\\.svg/i.test(String(product.image))
+        img.alt = product.image && !/product-image-placeholder\.svg/i.test(String(product.image))
           ? name : name + ' — illustrative visual, not an actual product photo';
         img.loading = 'lazy';
         img.decoding = 'async';
