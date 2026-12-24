@@ -207,13 +207,13 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           link.rel = 'sponsored nofollow noopener';
         });
         const visit = card.querySelector('a.visit');
-        if (visit) visit.textContent = product.affiliate_network === 'Awin' ? t.visitRetailer : t.visit;
+        if (visit) visit.textContent = t.visitRetailer;
         const imageLink = card.querySelector('a.image-shop-link');
         if (imageLink) {
           imageLink.href = product.url;
           imageLink.target = '_blank';
           imageLink.rel = 'sponsored nofollow noopener';
-          imageLink.setAttribute('aria-label', (product.affiliate_network === 'Awin' ? 'Shop ' : 'Shop ') + name + (product.affiliate_network === 'Awin' ? ' at retailer' : ' on Amazon'));
+          imageLink.setAttribute('aria-label', 'Shop ' + name + ' at retailer');
         }
 
         const save = card.querySelector('.save');
@@ -241,7 +241,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         imageLink.href = product.url;
         imageLink.target = '_blank';
         imageLink.rel = 'sponsored nofollow noopener';
-        imageLink.setAttribute('aria-label', (product.affiliate_network === 'Awin' ? 'Shop ' + name + ' at retailer' : 'Shop ' + name + ' on Amazon'));
+        imageLink.setAttribute('aria-label', 'Shop ' + name + ' at retailer');
         const imageWrap = document.createElement('div');
         imageWrap.className = 'product-image';
         const img = document.createElement('img');
