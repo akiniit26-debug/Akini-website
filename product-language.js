@@ -77,7 +77,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       const products = rows
         .map(row => ({ ...row, ...(row.extra || {}) }))
         .filter(product => product.active !== false &&
-          !/amazon\\.(?:it|com|co\\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\\.to/i.test(String(product.url || '')));
+          !/amazon\.(?:it|com|co\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\.to/i.test(String(product.url || '')));
 
       // Remove old server-rendered Amazon cards as well: the HTML fallback may
       // contain products that are no longer active in Supabase.
@@ -85,7 +85,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       grid.querySelectorAll('.product').forEach(card => {
         const id = String(card.dataset.productId || '');
         const href = card.querySelector('a.visit, a.price-check, a.image-shop-link')?.getAttribute('href') || '';
-        const isAmazonLink = /amazon\\.(?:it|com|co\\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\\.to/i.test(href);
+        const isAmazonLink = /amazon\.(?:it|com|co\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\.to/i.test(href);
         if (!allowedIds.has(id) || isAmazonLink) card.remove();
       });
       const emptyNote = grid.querySelector('.catalog-empty');
