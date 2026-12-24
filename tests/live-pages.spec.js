@@ -316,15 +316,21 @@ test('admin product form accepts price and review count without ratings', async 
 
 test('storefront never displays historical price_snapshot values as current prices', async ({ page }) => {
   const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
+  const recent = new Date().toISOString();
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
     status: 200, contentType: 'application/json',
-    body: JSON.stringify([{ id: 'old-price', name: 'Old price product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { price_snapshot: '€13.93', price_checked_at: '2026-12-10', metadata_source: 'Historical retailer page snapshot: €13.93; checked 2026-12-10', affiliate_network: 'Awin' } }])
+    body: JSON.stringify([
+      { id: 'old-price', name: 'Old price product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { price: '€13.93', price_checked_at: '2026-12-10', price_source: 'Historical retailer page snapshot', live_price_matched: false, affiliate_network: 'Awin' } },
+      { id: 'fresh-price', name: 'Fresh price product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { price: '€12.99', live_check_date: recent, price_source: 'Awin product datafeed 55253', live_price_matched: true, affiliate_network: 'Awin' } }
+    ])
   }));
-  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="old-price"><div class="product-info"><h3>Old price product</h3></div></article></div></body></html>');
+  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="old-price"><div class="product-info"><h3>Old price product</h3></div></article><article class="product" data-product-id="fresh-price"><div class="product-info"><h3>Fresh price product</h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
   await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveText('Check current price at retailer');
   await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveAttribute('data-verified', 'false');
+  await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toHaveText('€12.99');
+  await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toHaveAttribute('data-verified', 'true');
 });
 
 test('storefront does not display ratings and links to retailer reviews', async ({ page }) => {
