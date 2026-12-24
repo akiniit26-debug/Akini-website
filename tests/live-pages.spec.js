@@ -343,7 +343,7 @@ test('storefront does not display ratings and links to retailer reviews', async 
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
   await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveCount(0);
-  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveText('Read customer reviews at retailer');
+  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveText('Read 120 customer reviews at retailer');
   await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveAttribute('href', retailerUrl);
 });
 
