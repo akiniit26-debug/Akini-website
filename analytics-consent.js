@@ -65,14 +65,15 @@
   accept.addEventListener('click',function(){writeChoice('accepted');loadAnalytics();hide()});
   reject.addEventListener('click',function(){writeChoice('rejected');revokeAnalytics();hide()});
   close.addEventListener('click',hide);settings.addEventListener('click',show);
-  // Track outbound Amazon affiliate clicks only after analytics consent.
+  // Track outbound affiliate links only after analytics consent.
   document.addEventListener('click',function(event){
     var link=event.target.closest('a');
     if(!link||!window.gtag)return;
     try{
       var url=new URL(link.href,window.location.href);
       var host=url.hostname.toLowerCase();
-      if(host!=='link.amazon'&&!/(^|\\.)amazon\\./.test(host))return;
+      var isAffiliate=link.relList.contains('sponsored')||link.classList.contains('visit')||link.classList.contains('price-check');
+      if(!isAffiliate||host===window.location.hostname)return;
       var card=link.closest('.product');
       var heading=card&&card.querySelector('h3');
       window.gtag('event','affiliate_click',{
