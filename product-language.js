@@ -65,9 +65,39 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       });
       if (!response.ok) throw new Error('Catalogue request failed: HTTP ' + response.status);
       const rows = await response.json();
-      if (!Array.isArray(rows) || !rows.length) throw new Error('Supabase returned no active products.');
+      if (!Array.isArray(rows)) throw new Error('Supabase returned an invalid catalogue response.');
 
-      const products = rows.map(row => ({ ...row, ...(row.extra || {}) }));
+      const products = rows
+        .map(row => ({ ...row, ...(row.extra || {}) }))
+        .filter(product => product.active !== false &&
+          !/amazon\\.(?:it|com|co\\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\\.to/i.test(String(product.url || '')));
+
+      // Remove old server-rendered Amazon cards as well: the HTML fallback may
+      // contain products that are no longer active in Supabase.
+      const allowedIds = new Set(products.map(product => String(product.id)));
+      grid.querySelectorAll('.product').forEach(card => {
+        const id = String(card.dataset.productId || '');
+        const href = card.querySelector('a.visit, a.price-check, a.image-shop-link')?.getAttribute('href') || '';
+        const isAmazonLink = /amazon\\.(?:it|com|co\\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\\.to/i.test(href);
+        if (!allowedIds.has(id) || isAmazonLink) card.remove();
+      });
+      const emptyNote = grid.querySelector('.catalog-empty');
+      if (emptyNote) emptyNote.remove();
+      if (!products.length) {
+        const note = document.createElement('p');
+        note.className = 'catalog-empty';
+        note.textContent = lang === 'it'
+          ? 'Al momento non ci sono prodotti disponibili.'
+          : 'No products are currently available.';
+        grid.append(note);
+        const count = document.getElementById('resultCount');
+        if (count) count.textContent = lang === 'it' ? '0 prodotti' : '0 products';
+        grid.dataset.catalogueLanguage = lang;
+        grid.dataset.catalogueSource = 'supabase';
+        grid.dataset.catalogueUpdated = '0';
+        grid.dataset.catalogueLoaded = 'true';
+        return;
+      }
       // Never publish stale/manual Amazon prices or review counts. Numeric prices require a recent official API source.
       const hasCurrentPrice = product => {
         const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || '');
@@ -279,7 +309,9 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         updated++;
       });
 
-      if (!updated) throw new Error('No existing product cards matched the Supabase product IDs.');
+      if (!updated && products.length) {
+        console.warn('AKINI catalogue has active products but no matching static cards; dynamic cards will be used.');
+      }
       grid.dataset.catalogueLanguage = lang;
       grid.dataset.catalogueSource = 'supabase';
       grid.dataset.catalogueUpdated = String(updated);
