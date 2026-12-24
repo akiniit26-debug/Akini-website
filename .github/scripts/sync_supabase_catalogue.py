@@ -56,7 +56,9 @@ else:
     raise SystemExit("Supabase catalogue exceeded the safe pagination limit; refusing to overwrite products.json")
 
 if not rows:
-    raise SystemExit("Supabase returned an empty active catalogue; refusing to overwrite products.json")
+    OUTPUT.write_text("[]\n", encoding="utf-8")
+    print("Supabase has no active products; wrote an empty public catalogue.")
+    raise SystemExit(0)
 
 try:
     previous_products = json.loads(OUTPUT.read_text(encoding="utf-8"))
