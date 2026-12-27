@@ -105,8 +105,12 @@ for page, lang in PAGES.items():
         count=1,
         flags=re.S,
     )
-    if count_replacements != 1:
-        raise SystemExit(f"Could not update the localized product count in {page}")
+    if count_replacements == 0:
+        # The current homepage intentionally omits the old result-count control.
+        # Product-card generation must not fail when this optional UI element is absent.
+        print(f"No optional resultCount element in {page}; skipping count label.")
+    elif count_replacements != 1:
+        raise SystemExit(f"Found multiple resultCount elements in {page}; refusing an ambiguous update.")
     source = replace_grid(source, '<div class="product-grid" id="productGrid">\n' + cards + '\n</div>')
     # Provide localized labels to the homepage's interactive product buttons.
     source = re.sub(r'<script id="akini-ui-copy">.*?</script>\s*', '', source, flags=re.S)
