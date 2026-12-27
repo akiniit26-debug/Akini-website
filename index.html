@@ -232,7 +232,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <button class="mobile-menu-toggle" type="button" aria-controls="siteNav" aria-expanded="false" onclick="toggleMobileMenu(this)">☰ Menu</button>
 <nav class="nav category-nav" id="siteNav" aria-label="Product categories"><a class="category-nav-link pets-link" href="#products" data-category="Pets"><span>🐾</span> Pets</a><a class="category-nav-link home-link" href="#products" data-category="Home"><span>⌂</span> Home</a><a class="category-nav-link lifestyle-link" href="#products" data-category="Lifestyle"><span>◇</span> Lifestyle</a></nav>
 <main id="mainContent">
-<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">— products</span><label>Sort by <select id="sortProducts" aria-label="Sort by"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></label></div>
+<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">0 products</span><label>Sort by <select id="sortProducts" aria-label="Sort by"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></label></div>
 <div class="product-grid" id="productGrid">
 
 </div><p class="empty" id="empty">No products are currently listed. We’re preparing a fresh catalogue. Please check back soon.</p></section>
@@ -388,6 +388,7 @@ try {
     localStorage.setItem('akiniCatalogueReset', 'amazon-catalogue-purge-2026-12-25');
   }
 } catch (_) {}
+
 try { localStorage.removeItem('akiniCart'); } catch (_) {}
 function readStore(key, fallback) {
   try {
