@@ -206,7 +206,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         reviewsLink.href = product.url;
         reviewsLink.target = '_blank';
         reviewsLink.rel = 'sponsored nofollow noopener';
-        reviewsLink.textContent = lang === 'it' ? 'Vedi prodotto sul sito del rivenditore' : 'View product at retailer';
+        reviewsLink.textContent = reviewText(product);
         price.insertAdjacentElement('afterend', reviewsLink);
 
         let detail = info.querySelector('.product-description');
