@@ -75,17 +75,37 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   const useProductVisual = (image, product) =>
     image && !/product-image-placeholder\.svg/i.test(String(image))
       ? String(image) : illustrationFor(product);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const render = async () => {
+    const resultCount = document.getElementById('resultCount');
+    const empty = document.getElementById('empty');
+    if (resultCount) resultCount.textContent = lang === 'it' ? 'Caricamento prodotti…' : 'Loading products…';
+    if (empty) empty.style.display = 'none';
+    grid.dataset.catalogueLoaded = 'false';
     try {
       const endpoint = config.url.replace(/\/$/, '') + '/rest/v1/products?select=*&active=eq.true&order=category.asc,name.asc';
-      const response = await fetch(endpoint, {
-        headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + config.publishableKey },
-        cache: 'no-store'
-      });
-      if (!response.ok) throw new Error('Catalogue request failed: HTTP ' + response.status);
-      const rows = await response.json();
-      if (!Array.isArray(rows)) throw new Error('Supabase returned an invalid catalogue response.');
-
+      let rows = null;
+      let lastError = null;
+      // Retry transient first-visit failures and empty responses before showing an empty catalogue.
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          const response = await fetch(endpoint, {
+            headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + config.publishableKey },
+            cache: 'no-store'
+          });
+          if (!response.ok) throw new Error('Catalogue request failed: HTTP ' + response.status);
+          const data = await response.json();
+          if (!Array.isArray(data)) throw new Error('Supabase returned an invalid catalogue response.');
+          rows = data;
+          if (rows.length || attempt === 3) break;
+          lastError = new Error('The active catalogue returned no products on the first request.');
+        } catch (error) {
+          lastError = error;
+          if (attempt === 3) throw error;
+        }
+        await wait([700, 1400, 2800][attempt]);
+      }
+      if (!rows) throw lastError || new Error('Catalogue could not be loaded.');
       const products = rows
         .map(row => ({ ...row, ...(row.extra || {}) }))
         .filter(product => product.active !== false &&
@@ -349,9 +369,21 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       console.info('AKINI catalogue hydrated in place:', updated, 'products for', lang);
     } catch (error) {
       grid.dataset.catalogueLanguage = lang;
-      grid.dataset.catalogueSource = 'static-fallback';
+      grid.dataset.catalogueSource = 'load-error';
+      grid.dataset.catalogueUpdated = '0';
       grid.dataset.catalogueLoaded = 'true';
-      console.warn('AKINI catalogue kept its static fallback:', error);
+      if (resultCount) resultCount.textContent = lang === 'it' ? 'Catalogo temporaneamente non disponibile' : 'Catalogue temporarily unavailable';
+      if (empty) {
+        empty.replaceChildren();
+        empty.append(document.createTextNode(lang === 'it' ? 'Non riusciamo a caricare i prodotti. Riprova. ' : 'We could not load the products. Please try again. '));
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = lang === 'it' ? 'Riprova' : 'Try again';
+        retry.addEventListener('click', () => render());
+        empty.append(retry);
+        empty.style.display = 'block';
+      }
+      console.warn('AKINI catalogue load failed after automatic retries:', error);
     }
   };
   render();
