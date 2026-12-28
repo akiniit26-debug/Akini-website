@@ -248,7 +248,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <script id="akini-ui-copy">window.AKINI_PRODUCT_COPY = {};</script>
 <script>
 // Keep the language switch working on both localized homepages.
-let cards = [...document.querySelectorAll('.product')];
+let cards = [...document.querySelectorAll('#productGrid .product')];
+let featuredOrder = new Map(cards.map((card, index) => [card, index]));
 const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const searchInput = document.getElementById('searchInput');
 const catalogSearchInput = document.getElementById('catalogSearchInput');
@@ -404,7 +405,57 @@ function saveStore(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); }
   catch (_) { showMessage(','); }
 }
+function refreshProductCards() {
+  cards = [...document.querySelectorAll('#productGrid .product')];
+  cards.forEach((card, index) => {
+    const heading = card.querySelector('h3');
+    if (!heading) return;
+    const name = heading.textContent.trim();
+    const imageArea = card.querySelector('.product-image');
+    const shopLink = card.querySelector('a.visit, a.price-check');
+    if (imageArea && shopLink && !imageArea.closest('a.image-shop-link')) {
+      const imageLink = document.createElement('a');
+      imageLink.className = 'image-shop-link';
+      imageLink.href = shopLink.href;
+      imageLink.target = '_blank';
+      imageLink.rel = 'sponsored nofollow noopener';
+      imageLink.setAttribute('aria-label', 'Shop ' + name + ' at retailer');
+      imageLink.title = 'Shop at retailer';
+      imageArea.parentNode.insertBefore(imageLink, imageArea);
+      imageLink.appendChild(imageArea);
+    }
+    let actions = card.querySelector('.product-actions');
+    if (!actions) {
+      actions = document.createElement('div');
+      actions.className = 'product-actions';
+      (card.querySelector('.product-info') || card).append(actions);
+    }
+    let saveButton = actions.querySelector('.save');
+    if (!saveButton) {
+      saveButton = document.createElement('button');
+      saveButton.type = 'button';
+      saveButton.className = 'save';
+      saveButton.textContent = '♡';
+      saveButton.setAttribute('aria-pressed', 'false');
+      actions.append(saveButton);
+    }
+    if (!saveButton.dataset.wishlistBound) {
+      saveButton.addEventListener('click', () => {
+        const id = card.dataset.productId || name;
+        if (wishlist.includes(id) || wishlist.includes(name)) wishlist = wishlist.filter(item => item !== id && item !== name);
+        else wishlist.push(id);
+        saveStore('akiniWishlist', wishlist);
+        updateWishlistButtons();
+      });
+      saveButton.dataset.wishlistBound = 'true';
+    }
+    saveButton.setAttribute('aria-label', 'Save ' + name + ' to wishlist');
+    if (!featuredOrder.has(card)) featuredOrder.set(card, featuredOrder.size + index);
+  });
+  updateWishlistButtons();
+}
 function updateProducts() {
+  refreshProductCards();
   const q = ((catalogSearchInput && catalogSearchInput.value) || searchInput.value || '').trim().toLowerCase();
   if (catalogSearchInput && searchInput.value !== catalogSearchInput.value) searchInput.value = catalogSearchInput.value;
   let count = 0;
@@ -453,63 +504,36 @@ searchInput.addEventListener('input', () => { if (catalogSearchInput) catalogSea
 if (catalogSearchInput) catalogSearchInput.addEventListener('input', () => { searchInput.value = catalogSearchInput.value; updateProducts(); });
 
 const sortProducts = document.getElementById('sortProducts');
-const featuredOrder = new Map(cards.map((card, index) => [card, index]));
 function applyProductSort() {
   if (!sortProducts) return;
   const mode = sortProducts.value;
+  refreshProductCards();
   const ordered = [...cards];
   const ratingOf = card => {
     const raw = card.querySelector('.rating-line')?.textContent || '';
     const n = Number.parseFloat(raw.split('/')[0].replace(',', '.'));
     return Number.isFinite(n) ? n : -1;
   };
+  const priceOf = card => {
+    const raw = card.querySelector('.product-price')?.textContent || '';
+    const match = raw.match(/(\\d+(?:[.,]\\d{1,2})?)/);
+    return match ? Number(match[1].replace(',', '.')) : Number.POSITIVE_INFINITY;
+  };
   if (mode === 'name') ordered.sort((a,b) => a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent, document.documentElement.lang || 'en'));
-  else if (mode === 'rating') ordered.sort((a,b) => ratingOf(b)-ratingOf(a) || featuredOrder.get(a)-featuredOrder.get(b));
-  else ordered.sort((a,b) => featuredOrder.get(a)-featuredOrder.get(b));
+  else if (mode === 'price-low') ordered.sort((a,b) => priceOf(a)-priceOf(b));
+  else if (mode === 'price-high') ordered.sort((a,b) => priceOf(b)-priceOf(a));
+  else if (mode === 'rating') ordered.sort((a,b) => ratingOf(b)-ratingOf(a) || (featuredOrder.get(a) ?? 0)-(featuredOrder.get(b) ?? 0));
+  else ordered.sort((a,b) => (featuredOrder.get(a) ?? 0)-(featuredOrder.get(b) ?? 0));
   ordered.forEach(card => document.getElementById('productGrid').append(card));
 }
 if (sortProducts) sortProducts.addEventListener('change', applyProductSort);
 
 
-cards.forEach(card => {
-  const name = card.querySelector('h3').textContent.trim();
-  // Make the complete product image area an Amazon/retailer link, using the
-  // same destination and affiliate tracking URL as the visible shop button.
-  const imageArea = card.querySelector('.product-image');
-  const shopLink = card.querySelector('a.visit, a.price-check');
-  if (imageArea && shopLink && !imageArea.closest('a.image-shop-link')) {
-    const imageLink = document.createElement('a');
-    imageLink.className = 'image-shop-link';
-    imageLink.href = shopLink.href;
-    imageLink.target = '_blank';
-    imageLink.rel = 'sponsored nofollow noopener';
-    imageLink.setAttribute('aria-label', 'Shop ' + name + ' at retailer');
-    imageLink.title = 'Shop at retailer';
-    imageArea.parentNode.insertBefore(imageLink, imageArea);
-    imageLink.appendChild(imageArea);
-  }
-  let saveButton = card.querySelector('.save');
-  if (!saveButton) {
-    saveButton = document.createElement('button');
-    saveButton.type = 'button';
-    saveButton.className = 'save';
-    saveButton.textContent = '♡';
-    saveButton.setAttribute('aria-pressed', 'false');
-    saveButton.setAttribute('aria-label', 'Save ' + name + ' to wishlist');
-    card.querySelector('.product-actions').append(saveButton);
-  }
-  saveButton.addEventListener('click', () => {
-    const id = card.dataset.productId || name;
-    if (wishlist.includes(id) || wishlist.includes(name)) wishlist = wishlist.filter(item => item !== id && item !== name);
-    else wishlist.push(id);
-    saveStore('akiniWishlist', wishlist);
-    updateWishlistButtons();
-  });
-});
 function updateWishlistButtons() {
   cards.forEach(card => {
-    const name = card.querySelector('h3').textContent.trim();
+    const name = card.querySelector('h3')?.textContent.trim() || '';
     const button = card.querySelector('.save');
+    if (!button) return;
     const saved = wishlist.includes(card.dataset.productId || name) || wishlist.includes(name);
     button.classList.toggle('saved', saved);
     button.textContent = saved ? '♥' : '♡';
@@ -517,6 +541,7 @@ function updateWishlistButtons() {
     button.setAttribute('aria-label', (saved ? 'Remove ' : 'Save ') + name + ' ' + (saved ? 'from' : 'to') + ' wishlist');
   });
 }
+refreshProductCards();
 function showWishlist() {
   wishlistItems.replaceChildren();
   if (!wishlist.length) {
