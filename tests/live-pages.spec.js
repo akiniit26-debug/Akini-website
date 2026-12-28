@@ -362,7 +362,7 @@ test('Italian product cards use Italian catalogue fields and never fall back to 
       { id: 'it-missing-translation', name: 'English-only product name', description: 'English-only description', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg' }
     ])
   }));
-  await page.setContent('<html lang="it"><body><div id="productGrid"><article class="product" data-product-id="it-localized"><div class="product-info"><h3>Nome statico</h3></div></article><article class="product" data-product-id="it-missing-translation"><div class="product-info"><h3>Nome statico</h3></div></article></div></body></html>');
+  await page.setContent('<html lang="it"><body><div id="productGrid"><article class="product" data-product-id="it-localized"><div class="product-info"><h3>Nome statico</h3></div></article><article class="product" data-product-id="it-missing-translation"><div class="product-info"><h3></h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
   await expect(page.locator('[data-product-id="it-localized"] h3')).toHaveText('Nome prodotto italiano');
