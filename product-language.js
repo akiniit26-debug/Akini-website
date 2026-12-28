@@ -110,7 +110,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const source = String(product.price_source || product.metadata_source || '');
         const verifiedSource = /Awin product datafeed|Awin data feed|official retailer feed|retailer API|merchant API/i.test(source);
         const feedDate = String(product.feed_checked_date || '').slice(0, 10);
-        const feedCheckedToday = /^\\d{4}-\\d{2}-\\d{2}$/.test(feedDate) &&
+        const feedCheckedToday = /^\d{4}-\d{2}-\d{2}$/.test(feedDate) &&
           feedDate === new Date().toISOString().slice(0, 10);
         const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || product.live_check_date || '');
         const age = Date.now() - checkedAt;
