@@ -7,14 +7,14 @@
   const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Only English and Italian are supported on AKINI.
   const copy = {
-    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista sul sito del rivenditore',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale presso il rivenditore',reviews:'Leggi le recensioni sul sito del rivenditore',note:'Prezzi e disponibilità possono cambiare. Verifica i dettagli aggiornati presso il rivenditore.'},
+    it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista sul sito del rivenditore',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale presso il rivenditore'},
   };
-  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop at retailer',visitRetailer:'Shop at retailer',price:'Check current price at retailer',reviews:'Read customer reviews at retailer',note:'Prices and availability may change. Check current details with the retailer.'};
+  const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop at retailer',visitRetailer:'Shop at retailer',price:'Check current price at retailer'};
   const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
   const reviewText = product => {
     const raw = String(product.review_count ?? '').trim();
     const count = Number(raw);
-    if (!raw || !Number.isSafeInteger(count) || count <= 0) return lang === 'it' ? 'Recensioni clienti non indicate dal rivenditore' : 'Customer review count not provided by retailer';
+    if (!raw || !Number.isSafeInteger(count) || count <= 0) return '';
     const formatted = count.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB');
     return lang === 'it' ? formatted + ' recensioni clienti' : formatted + ' customer reviews';
   };
@@ -195,7 +195,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           stamp.textContent = ' · ' + new Date(product.price_checked_at).toLocaleString(document.documentElement.lang || 'en');
           price.append(stamp);
         }
-        info.querySelectorAll('.rating-line, .review-link').forEach(node => node.remove());
+        info.querySelectorAll('.rating-line, .review-link, .review-count').forEach(node => node.remove());
         const retailerRating = ratingText(product);
         if (retailerRating) {
           const ratingLine = document.createElement('div');
@@ -203,13 +203,13 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           ratingLine.textContent = retailerRating;
           price.insertAdjacentElement('afterend', ratingLine);
         }
-        const reviewsLink = document.createElement('a');
-        reviewsLink.className = 'review-link';
-        reviewsLink.href = product.url;
-        reviewsLink.target = '_blank';
-        reviewsLink.rel = 'sponsored nofollow noopener';
-        reviewsLink.textContent = reviewText(product);
-        price.insertAdjacentElement('afterend', reviewsLink);
+        const customerReviews = reviewText(product);
+        if (customerReviews) {
+          const reviewCount = document.createElement('small');
+          reviewCount.className = 'review-count';
+          reviewCount.textContent = customerReviews;
+          price.insertAdjacentElement('afterend', reviewCount);
+        }
 
         let detail = info.querySelector('.product-description');
         if (!detail) {
@@ -225,14 +225,6 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           detail.classList.add('product-description');
           detail.textContent = description;
         }
-
-        let note = info.querySelector('.price-note');
-        if (!note) {
-          note = document.createElement('p');
-          note.className = 'price-note';
-          info.append(note);
-        }
-        note.textContent = t.note;
 
         card.querySelectorAll('a.visit, a.price-check').forEach(link => {
           link.href = product.url;
@@ -317,13 +309,13 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           ratingLine.textContent = retailerRating;
           info.append(ratingLine);
         }
-        const reviewsLink = document.createElement('a');
-        reviewsLink.className = 'review-link';
-        reviewsLink.href = product.url;
-        reviewsLink.target = '_blank';
-        reviewsLink.rel = 'sponsored nofollow noopener';
-        reviewsLink.textContent = lang === 'it' ? 'Vedi prodotto sul sito del rivenditore' : 'View product at retailer';
-        info.append(reviewsLink);
+        const customerReviews = reviewText(product);
+        if (customerReviews) {
+          const reviewCount = document.createElement('small');
+          reviewCount.className = 'review-count';
+          reviewCount.textContent = customerReviews;
+          info.append(reviewCount);
+        }
 
         if (description) {
           const detail = document.createElement('p');
@@ -331,11 +323,6 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           detail.textContent = description;
           info.append(detail);
         }
-        const note = document.createElement('p');
-        note.className = 'price-note';
-        note.textContent = t.note;
-        info.append(note);
-
         const actions = document.createElement('div');
         actions.className = 'product-actions';
         const visit = document.createElement('a');
