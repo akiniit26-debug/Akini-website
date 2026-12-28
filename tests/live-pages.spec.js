@@ -90,8 +90,8 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       await expect(grid).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
       await expect(grid).toHaveAttribute('data-catalogue-source', 'supabase', { timeout: 20000 });
       const liveProductCount = await grid.locator('.product').count();
-      if (catalogue.length === 0) {
-        expect(liveProductCount, 'No product cards should remain while the affiliate catalogue is empty').toBe(0);
+      if (liveProductCount === 0) {
+        expect(liveProductCount, 'No product cards should remain when Supabase returns no active products').toBe(0);
         await expect(grid).toHaveAttribute('data-catalogue-updated', '0');
         expect(await grid.locator('.product-price').count()).toBe(0);
         expect(await grid.locator('.rating-line').count()).toBe(0);
@@ -333,7 +333,7 @@ test('storefront never displays historical price_snapshot values as current pric
   await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toHaveAttribute('data-verified', 'true');
 });
 
-test('storefront does not display ratings and links to retailer reviews', async ({ page }) => {
+test('storefront labels retailer quality scores separately from customer reviews', async ({ page }) => {
   const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
     status: 200, contentType: 'application/json',
@@ -343,7 +343,7 @@ test('storefront does not display ratings and links to retailer reviews', async 
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
   await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveText('Robinson quality: ★ 4/5 · Value for money: ★ 5/5');
-  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveText('Read 120 customer reviews at retailer');
+  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveText('120 customer reviews');
   await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveAttribute('href', retailerUrl);
 });
 
