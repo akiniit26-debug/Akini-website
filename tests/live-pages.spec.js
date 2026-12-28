@@ -99,10 +99,11 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       }
       expect(liveProductCount, 'The live catalogue must contain products when products.json is populated').toBeGreaterThan(0);
       await expect(grid).toHaveAttribute('data-catalogue-updated', String(liveProductCount));
-      // Verified retailer quality scores and retailer-review links are shown.
+      // Retailer quality scores are shown without repetitive card disclaimers or duplicate retailer links.
       expect(await grid.locator('.product-price').count()).toBeGreaterThan(0);
       expect(await grid.locator('.rating-line').count()).toBeGreaterThan(0);
-      expect(await grid.locator('.review-link').count()).toBeGreaterThan(0);
+      expect(await grid.locator('.review-link').count()).toBe(0);
+      expect(await grid.locator('.price-note').count()).toBe(0);
       await expect(grid.locator('a.visit')).toHaveCount(liveProductCount);
       await expect(grid.locator('.add-cart')).toHaveCount(0);
       await expect(grid.locator('.image-shop-link')).toHaveCount(liveProductCount);
@@ -339,7 +340,7 @@ test('storefront never displays historical price_snapshot values as current pric
   await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toHaveAttribute('data-verified', 'true');
 });
 
-test('storefront labels retailer quality scores separately from customer reviews', async ({ page }) => {
+test('storefront keeps retailer quality scores and only shows verified customer review counts', async ({ page }) => {
   const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
     status: 200, contentType: 'application/json',
@@ -349,8 +350,9 @@ test('storefront labels retailer quality scores separately from customer reviews
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
   await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveText('Robinson quality: ★ 4/5 · Value for money: ★ 5/5');
-  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveText('120 customer reviews');
-  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveAttribute('href', retailerUrl);
+  await expect(page.locator('[data-product-id="retailer-product"] .review-count')).toHaveText('120 customer reviews');
+  await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveCount(0);
+  await expect(page.locator('[data-product-id="retailer-product"] .price-note')).toHaveCount(0);
 });
 
 test('Italian product cards use Italian catalogue fields and never fall back to English', async ({ page }) => {
