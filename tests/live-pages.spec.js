@@ -353,6 +353,24 @@ test('storefront labels retailer quality scores separately from customer reviews
   await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveAttribute('href', retailerUrl);
 });
 
+test('Italian product cards use Italian catalogue fields and never fall back to English', async ({ page }) => {
+  const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
+  await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([
+      { id: 'it-localized', name: 'English product name', name_it: 'Nome prodotto italiano', description: 'English product description', description_it: 'Descrizione del prodotto in italiano', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg' },
+      { id: 'it-missing-translation', name: 'English-only product name', description: 'English-only description', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg' }
+    ])
+  }));
+  await page.setContent('<html lang="it"><body><div id="productGrid"><article class="product" data-product-id="it-localized"><div class="product-info"><h3>Nome statico</h3></div></article><article class="product" data-product-id="it-missing-translation"><div class="product-info"><h3>Nome statico</h3></div></article></div></body></html>');
+  await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
+  await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
+  await expect(page.locator('[data-product-id="it-localized"] h3')).toHaveText('Nome prodotto italiano');
+  await expect(page.locator('[data-product-id="it-localized"] .product-description')).toHaveText('Descrizione del prodotto in italiano');
+  await expect(page.locator('[data-product-id="it-missing-translation"] h3')).toHaveText('Nome prodotto non disponibile in italiano');
+  await expect(page.locator('[data-product-id="it-missing-translation"] .product-description')).toHaveText('Descrizione non disponibile in italiano.');
+});
+
 test('products with unresolved audit holds are excluded from both locale fallbacks', () => {
   const heldIds = [
     'furminator-deshedding-tool-m-medium-long-hair',
