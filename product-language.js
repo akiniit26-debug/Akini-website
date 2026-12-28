@@ -14,9 +14,21 @@
   const reviewText = product => {
     const raw = String(product.review_count ?? '').trim();
     const count = Number(raw);
-    if (!raw || !Number.isSafeInteger(count) || count <= 0) return t.reviews;
+    if (!raw || !Number.isSafeInteger(count) || count <= 0) return lang === 'it' ? 'Recensioni clienti non indicate dal rivenditore' : 'Customer review count not provided by retailer';
     const formatted = count.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB');
-    return lang === 'it' ? 'Leggi ' + formatted + ' recensioni sul sito del rivenditore' : 'Read ' + formatted + ' customer reviews at retailer';
+    return lang === 'it' ? formatted + ' recensioni clienti' : formatted + ' customer reviews';
+  };
+  const ratingText = product => {
+    const quality = Number(product.robinson_quality_index_score);
+    const value = Number(product.robinson_price_quality_score);
+    const parts = [];
+    if (Number.isFinite(quality) && quality >= 1 && quality <= 5) {
+      parts.push((lang === 'it' ? 'Qualità Robinson' : 'Robinson quality') + ': ★ ' + quality + '/5');
+    }
+    if (Number.isFinite(value) && value >= 1 && value <= 5) {
+      parts.push((lang === 'it' ? 'Qualità/prezzo' : 'Value for money') + ': ★ ' + value + '/5');
+    }
+    return parts.join(' · ');
   };
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   // Original AKINI illustrations are used when no licensed product photo is available.
@@ -182,12 +194,19 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           price.append(stamp);
         }
         info.querySelectorAll('.rating-line, .review-link').forEach(node => node.remove());
+        const retailerRating = ratingText(product);
+        if (retailerRating) {
+          const ratingLine = document.createElement('div');
+          ratingLine.className = 'rating-line';
+          ratingLine.textContent = retailerRating;
+          price.insertAdjacentElement('afterend', ratingLine);
+        }
         const reviewsLink = document.createElement('a');
         reviewsLink.className = 'review-link';
         reviewsLink.href = product.url;
         reviewsLink.target = '_blank';
         reviewsLink.rel = 'sponsored nofollow noopener';
-        reviewsLink.textContent = reviewText(product);
+        reviewsLink.textContent = lang === 'it' ? 'Vedi prodotto sul sito del rivenditore' : 'View product at retailer';
         price.insertAdjacentElement('afterend', reviewsLink);
 
         let detail = info.querySelector('.product-description');
@@ -287,12 +306,19 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           price.append(stamp);
         }
         info.append(price);
+        const retailerRating = ratingText(product);
+        if (retailerRating) {
+          const ratingLine = document.createElement('div');
+          ratingLine.className = 'rating-line';
+          ratingLine.textContent = retailerRating;
+          info.append(ratingLine);
+        }
         const reviewsLink = document.createElement('a');
         reviewsLink.className = 'review-link';
         reviewsLink.href = product.url;
         reviewsLink.target = '_blank';
         reviewsLink.rel = 'sponsored nofollow noopener';
-        reviewsLink.textContent = reviewText(product);
+        reviewsLink.textContent = lang === 'it' ? 'Vedi prodotto sul sito del rivenditore' : 'View product at retailer';
         info.append(reviewsLink);
 
         if (description) {
