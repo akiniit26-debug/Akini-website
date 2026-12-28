@@ -120,8 +120,14 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
         expect(imageDestination, 'Product image must open the same affiliate destination as the shop link').toBe(shopDestination);
         await expect(card.locator('.image-shop-link')).toHaveAttribute('target', '_blank');
         await expect(card.locator('.image-shop-link')).toHaveAttribute('rel', /sponsored/);
-        await expect(card.locator('.product-image img')).toHaveAttribute('onerror', /style.display/);
+        expect(await card.locator('.product-image img').evaluate(img => typeof img.onerror)).toBe('function');
       }
+      // Exercise the runtime fallback: the handler is assigned as a DOM property,
+      // not an HTML onerror attribute. A failed retailer image must become an AKINI SVG.
+      const fallbackImage = grid.locator('.product-image img').first();
+      await fallbackImage.evaluate(img => img.dispatchEvent(new Event('error')));
+      await expect.poll(() => fallbackImage.getAttribute('src')).toMatch(/^data:image\/svg\+xml;charset=UTF-8,/);
+
       await expect(grid.locator('.save')).toHaveCount(liveProductCount);
 
       expect(pageErrors, `JavaScript runtime errors on ${path}`).toEqual([]);
