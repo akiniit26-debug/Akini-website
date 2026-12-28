@@ -107,11 +107,15 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       }
       // Only show a price when a retailer source explicitly confirms it and the check is no more than 24 hours old.
       const hasCurrentPrice = product => {
+        const source = String(product.price_source || product.metadata_source || '');
+        const verifiedSource = /Awin product datafeed|Awin data feed|official retailer feed|retailer API|merchant API/i.test(source);
+        const feedDate = String(product.feed_checked_date || '').slice(0, 10);
+        const feedCheckedToday = /^\\d{4}-\\d{2}-\\d{2}$/.test(feedDate) &&
+          feedDate === new Date().toISOString().slice(0, 10);
         const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || product.live_check_date || '');
         const age = Date.now() - checkedAt;
-        const source = String(product.price_source || product.metadata_source || '');
-        const verifiedSource = /Awin product datafeed|official retailer feed|retailer API|merchant API/i.test(source);
-        return Number.isFinite(checkedAt) && age >= 0 && age <= 24 * 60 * 60 * 1000 &&
+        const recentTimestamp = Number.isFinite(checkedAt) && age >= 0 && age <= 24 * 60 * 60 * 1000;
+        return (feedCheckedToday || recentTimestamp) &&
           verifiedSource && product.live_price_matched === true && Boolean(product.price);
       };
       const byId = new Map(products.map(product => [String(product.id), product]));
