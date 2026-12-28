@@ -249,6 +249,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:380px){.header .brandname{font-size:24px!important}.header .brand .tagline{font-size:7px!important}.nav.category-nav a.category-nav-link{font-size:11px!important}}
 </style>
 
+
+<style id="akini-product-image-size">
+/* Give product photos more room on desktop and mobile without cropping them. */
+.product-image{height:210px!important}
+.product-image img{object-fit:contain!important;padding:9px!important}
+@media(max-width:950px){.product-image{height:190px!important}}
+@media(max-width:600px){.product-image{height:160px!important}.product-image img{padding:6px!important}}
+@media(max-width:380px){.product-image{height:150px!important}}
+</style>
 </head>
 <body>
 <script src="/analytics-consent.js" defer></script>
