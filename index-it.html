@@ -505,7 +505,7 @@ function updateProducts() {
     card.hidden = !show;
     if (show) count++;
   });
-  if (empty) empty.style.display = grid.dataset.catalogueLoaded === 'true' && count === 0 ? 'block' : 'none';
+  if (empty) empty.style.display = document.getElementById('productGrid')?.dataset.catalogueLoaded === 'true' && count === 0 ? 'block' : 'none';
   const resultCount = document.getElementById('resultCount');
   if (resultCount) resultCount.textContent = count + (document.documentElement.lang === 'it' ? ' prodotti' : ' products');
 }
