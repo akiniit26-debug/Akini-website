@@ -505,7 +505,7 @@ function updateProducts() {
     card.hidden = !show;
     if (show) count++;
   });
-  if (empty) empty.style.display = count ? 'none' : 'block';
+  if (empty) empty.style.display = grid.dataset.catalogueLoaded === 'true' && count === 0 ? 'block' : 'none';
   const resultCount = document.getElementById('resultCount');
   if (resultCount) resultCount.textContent = count + (document.documentElement.lang === 'it' ? ' prodotti' : ' products');
 }
@@ -624,7 +624,7 @@ applyProductSort();
 updateProducts();
 </script>
 <script src="/language-config.js"></script><script src="/language-picker-fallback.js"></script>
-<script src="/product-language.js?v=20261228-clean-product-cards" defer></script>
+<script src="/product-language.js?v=20261228-first-load-retry" defer></script>
 
 
 
