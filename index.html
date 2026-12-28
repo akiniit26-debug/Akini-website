@@ -516,7 +516,7 @@ function applyProductSort() {
   };
   const priceOf = card => {
     const raw = card.querySelector('.product-price')?.textContent || '';
-    const match = raw.match(/(\\d+(?:[.,]\\d{1,2})?)/);
+    const match = raw.match(/(\d+(?:[.,]\d{1,2})?)/);
     return match ? Number(match[1].replace(',', '.')) : Number.POSITIVE_INFINITY;
   };
   if (mode === 'name') ordered.sort((a,b) => a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent, document.documentElement.lang || 'en'));
