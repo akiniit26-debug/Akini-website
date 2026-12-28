@@ -153,11 +153,13 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           );
         const staticDescription = staticDescriptionNode?.textContent?.trim() || '';
         const name = product['name_' + lang] ||
-          (lang === 'it' ? product.name_it : '') ||
-          staticName || product.name;
+          (lang === 'it'
+            ? (staticName || 'Nome prodotto non disponibile in italiano')
+            : (staticName || product.name || 'Product name unavailable'));
         const description = product['description_' + lang] ||
-          (lang === 'it' ? product.description_it : '') ||
-          staticDescription || product.description || '';
+          (lang === 'it'
+            ? (staticDescription || 'Descrizione non disponibile in italiano.')
+            : (staticDescription || product.description || ''));
 
         heading.textContent = name;
         card.dataset.category = lang === 'it'
@@ -255,8 +257,10 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       // Add newly imported active products that do not yet have a static homepage card.
       const existingIds = new Set([...grid.querySelectorAll('.product')].map(card => String(card.dataset.productId || '')));
       products.filter(product => product.active !== false && !existingIds.has(String(product.id))).forEach(product => {
-        const name = product['name_' + lang] || (lang === 'it' ? product.name_it : '') || product.name || '';
-        const description = product['description_' + lang] || (lang === 'it' ? product.description_it : '') || product.description || '';
+        const name = product['name_' + lang] ||
+          (lang === 'it' ? 'Nome prodotto non disponibile in italiano' : (product.name || 'Product name unavailable'));
+        const description = product['description_' + lang] ||
+          (lang === 'it' ? 'Descrizione non disponibile in italiano.' : (product.description || ''));
         const card = document.createElement('article');
         card.className = 'product';
         card.dataset.productId = String(product.id);
