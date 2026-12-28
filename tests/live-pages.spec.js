@@ -99,9 +99,9 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
       }
       expect(liveProductCount, 'The live catalogue must contain products when products.json is populated').toBeGreaterThan(0);
       await expect(grid).toHaveAttribute('data-catalogue-updated', String(liveProductCount));
-      // Price and retailer-review links are shown; star ratings are intentionally omitted.
+      // Verified retailer quality scores and retailer-review links are shown.
       expect(await grid.locator('.product-price').count()).toBeGreaterThan(0);
-      expect(await grid.locator('.rating-line').count()).toBe(0);
+      expect(await grid.locator('.rating-line').count()).toBeGreaterThan(0);
       expect(await grid.locator('.review-link').count()).toBeGreaterThan(0);
       await expect(grid.locator('a.visit')).toHaveCount(liveProductCount);
       await expect(grid.locator('.add-cart')).toHaveCount(0);
@@ -337,12 +337,12 @@ test('storefront does not display ratings and links to retailer reviews', async 
   const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
     status: 200, contentType: 'application/json',
-    body: JSON.stringify([{ id: 'retailer-product', name: 'Retailer product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.7, rating_count: 5389, review_count: 120, affiliate_network: 'Awin' } }])
+    body: JSON.stringify([{ id: 'retailer-product', name: 'Retailer product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { rating_value: 4.7, rating_count: 5389, review_count: 120, robinson_quality_index_score: 4, robinson_price_quality_score: 5, affiliate_network: 'Awin' } }])
   }));
   await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="retailer-product"><div class="product-info"><h3>Retailer product</h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
-  await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveCount(0);
+  await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveText('Robinson quality: ★ 4/5 · Value for money: ★ 5/5');
   await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveText('Read 120 customer reviews at retailer');
   await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveAttribute('href', retailerUrl);
 });
