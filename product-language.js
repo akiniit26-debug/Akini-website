@@ -137,18 +137,49 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         grid.dataset.catalogueLoaded = 'true';
         return;
       }
-      // Only show a price when a retailer source explicitly confirms it and the check is no more than 24 hours old.
+      // Awin prices come from the approved advertiser feed. Accept a dated
+      // feed price for today or the previous calendar day, and show its date;
+      // timestamped feed/API prices must be no more than 36 hours old.
+      const isApprovedFeedSource = product => {
+        const source = String(product.price_source || product.metadata_source || '');
+        return /awin\b.*\bdata[\s-]?feed\b|official retailer feed/i.test(source);
+      };
       const hasCurrentPrice = product => {
         const source = String(product.price_source || product.metadata_source || '');
-        const verifiedSource = /Awin product datafeed|Awin data feed|official retailer feed|retailer API|merchant API/i.test(source);
-        const feedDate = String(product.feed_checked_date || '').slice(0, 10);
-        const feedCheckedToday = /^\d{4}-\d{2}-\d{2}$/.test(feedDate) &&
-          feedDate === new Date().toISOString().slice(0, 10);
+        const verifiedSource = /awin\b.*\bdata[\s-]?feed\b|official retailer feed|retailer API|merchant API/i.test(source);
+        const rawPrice = String(product.price ?? product.price_eur ?? '').trim();
+        const numericPrice = Number(rawPrice.replace(/[^\d,.-]/g, '').replace(',', '.'));
+        const hasPrice = Boolean(rawPrice) && Number.isFinite(numericPrice) && numericPrice > 0;
+        const feedUpdatedAt = String(product.feed_last_updated || product.feed_checked_date || '').trim();
+        let recentFeed = false;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(feedUpdatedAt)) {
+          const [year, month, day] = feedUpdatedAt.split('-').map(Number);
+          const checkedDay = Date.UTC(year, month - 1, day);
+          const today = new Date();
+          const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+          const ageDays = Math.round((todayDay - checkedDay) / 86400000);
+          recentFeed = ageDays >= 0 && ageDays <= 1;
+        } else if (feedUpdatedAt) {
+          const checkedAt = Date.parse(feedUpdatedAt);
+          const age = Date.now() - checkedAt;
+          recentFeed = Number.isFinite(checkedAt) && age >= 0 && age <= 36 * 60 * 60 * 1000;
+        }
         const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || product.live_check_date || '');
         const age = Date.now() - checkedAt;
         const recentTimestamp = Number.isFinite(checkedAt) && age >= 0 && age <= 24 * 60 * 60 * 1000;
-        return (feedCheckedToday || recentTimestamp) &&
-          verifiedSource && product.live_price_matched === true && Boolean(product.price);
+        const approvedFeedPrice = isApprovedFeedSource(product) && recentFeed;
+        const verifiedLivePrice = verifiedSource && product.live_price_matched === true && recentTimestamp;
+        return hasPrice && (approvedFeedPrice || verifiedLivePrice);
+      };
+      const formatPriceUpdatedDate = value => {
+        const raw = String(value || '').trim();
+        const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const date = match
+          ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+          : new Date(raw);
+        return Number.isNaN(date.getTime())
+          ? raw
+          : date.toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       };
       const byId = new Map(products.map(product => [String(product.id), product]));
       const cards = [...grid.querySelectorAll('.product')];
@@ -210,9 +241,14 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const currentPrice = hasCurrentPrice(product);
         price.dataset.verified = String(currentPrice);
         price.textContent = currentPrice ? String(product.price) : t.price;
-        if (currentPrice && product.price_checked_at) {
+        const priceUpdatedAt = product.feed_last_updated || product.feed_checked_date ||
+          product.price_checked_at || product.metadata_checked_at || product.live_check_date;
+        if (currentPrice && priceUpdatedAt) {
           const stamp = document.createElement('small');
-          stamp.textContent = ' · ' + new Date(product.price_checked_at).toLocaleString(document.documentElement.lang || 'en');
+          const feedLabel = isApprovedFeedSource(product)
+            ? (lang === 'it' ? ' · Feed aggiornato ' : ' · Feed updated ')
+            : ' · ';
+          stamp.textContent = feedLabel + formatPriceUpdatedDate(priceUpdatedAt);
           price.append(stamp);
         }
         info.querySelectorAll('.rating-line, .review-link, .review-count').forEach(node => node.remove());
@@ -316,9 +352,14 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const currentPrice = hasCurrentPrice(product);
         price.dataset.verified = String(currentPrice);
         price.textContent = currentPrice ? String(product.price) : t.price;
-        if (currentPrice && product.price_checked_at) {
+        const priceUpdatedAt = product.feed_last_updated || product.feed_checked_date ||
+          product.price_checked_at || product.metadata_checked_at || product.live_check_date;
+        if (currentPrice && priceUpdatedAt) {
           const stamp = document.createElement('small');
-          stamp.textContent = ' · ' + new Date(product.price_checked_at).toLocaleString(document.documentElement.lang || 'en');
+          const feedLabel = isApprovedFeedSource(product)
+            ? (lang === 'it' ? ' · Feed aggiornato ' : ' · Feed updated ')
+            : ' · ';
+          stamp.textContent = feedLabel + formatPriceUpdatedDate(priceUpdatedAt);
           price.append(stamp);
         }
         info.append(price);
