@@ -10,7 +10,18 @@
     it:{pets:'Animali',home:'Casa',life:'Lifestyle',visit:'Acquista sul sito del rivenditore',visitRetailer:'Acquista sul sito del rivenditore',price:'Controlla il prezzo attuale presso il rivenditore'},
   };
   const t = copy[lang] || {pets:'Pets',home:'Home',life:'Lifestyle',visit:'Shop at retailer',visitRetailer:'Shop at retailer',price:'Check current price at retailer'};
-  const categoryLabels = {Pets:t.pets,Home:t.home,Lifestyle:t.life};
+  const merchantOf = product => String(product.merchant || product.retailer || product.retailer_name || '').trim();
+  const priceText = product => {
+    const merchant = merchantOf(product);
+    if (!merchant) return t.price;
+    return lang === 'it' ? 'Controlla il prezzo attuale su ' + merchant : 'Check current price at ' + merchant;
+  };
+  const visitText = product => {
+    const merchant = merchantOf(product);
+    if (!merchant) return t.visitRetailer;
+    return lang === 'it' ? 'Acquista su ' + merchant : 'Shop at ' + merchant;
+  };
+  const affiliateLabel = lang === 'it' ? 'Link affiliato · Link a pagamento' : 'Affiliate link · Paid link';
   const reviewText = product => {
     const raw = String(product.review_count ?? '').trim();
     const count = Number(raw);
@@ -18,17 +29,35 @@
     const formatted = count.toLocaleString(lang === 'it' ? 'it-IT' : 'en-GB');
     return lang === 'it' ? formatted + ' recensioni clienti' : formatted + ' customer reviews';
   };
+  // Scores are retailer-supplied indices (source: the retailer's product
+  // page), not AKINI testing and not customer ratings. When the feed repeats
+  // the same value for quality and value, show it once instead of twice.
   const ratingText = product => {
     const quality = Number(product.robinson_quality_index_score);
     const value = Number(product.robinson_price_quality_score);
+    const valid = n => Number.isFinite(n) && n >= 1 && n <= 5;
+    const merchant = merchantOf(product);
+    if (valid(quality) && valid(value) && quality === value) {
+      return lang === 'it'
+        ? 'Indice qualità/prezzo ' + (merchant || 'del rivenditore') + ': ★ ' + quality + '/5'
+        : (merchant || 'Retailer') + ' quality/value index: ★ ' + quality + '/5';
+    }
     const parts = [];
-    if (Number.isFinite(quality) && quality >= 1 && quality <= 5) {
-      parts.push((lang === 'it' ? 'Qualità Robinson' : 'Robinson quality') + ': ★ ' + quality + '/5');
-    }
-    if (Number.isFinite(value) && value >= 1 && value <= 5) {
-      parts.push((lang === 'it' ? 'Qualità/prezzo' : 'Value for money') + ': ★ ' + value + '/5');
-    }
+    if (valid(quality)) parts.push((lang === 'it' ? 'Indice qualità del rivenditore' : 'Retailer quality index') + ': ★ ' + quality + '/5');
+    if (valid(value)) parts.push((lang === 'it' ? 'Indice qualità/prezzo del rivenditore' : 'Retailer value index') + ': ★ ' + value + '/5');
     return parts.join(' · ');
+  };
+  // Safe display normalization for feed titles: collapse whitespace and
+  // remove duplicated comma-separated keyword phrases. No claims are changed.
+  const cleanTitle = value => {
+    const parts = String(value || '').replace(/\s+/g, ' ').trim().split(',').map(part => part.trim()).filter(Boolean);
+    const seen = new Set(); const kept = [];
+    for (const part of parts) {
+      const key = part.toLocaleLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key); kept.push(part);
+    }
+    return kept.join(', ');
   };
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   // Original AKINI illustrations are used when no licensed product photo is available.
@@ -75,6 +104,49 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   const useProductVisual = (image, product) =>
     image && !/product-image-placeholder\.svg/i.test(String(image))
       ? String(image) : illustrationFor(product);
+
+  // After the catalogue loads: hide navigation categories that currently
+  // have no products (they reappear automatically when products are added),
+  // disable price sorting unless at least one verified current price is
+  // displayed, and explain a single-category catalogue honestly.
+  const syncCatalogueChrome = products => {
+    const counts = {};
+    products.forEach(product => { counts[product.category] = (counts[product.category] || 0) + 1; });
+    document.querySelectorAll('#siteNav a[data-category]').forEach(link => {
+      const empty = !counts[link.dataset.category];
+      link.hidden = empty;
+      if (empty) link.setAttribute('aria-hidden', 'true'); else link.removeAttribute('aria-hidden');
+    });
+    const sort = document.getElementById('sortProducts');
+    if (sort) {
+      const verifiedPrices = [...grid.querySelectorAll('.product')].filter(card => card.dataset.verifiedPrice).length;
+      sort.querySelectorAll('option[value="price-low"], option[value="price-high"]').forEach(option => {
+        option.disabled = verifiedPrices === 0;
+      });
+      if (verifiedPrices === 0 && (sort.value === 'price-low' || sort.value === 'price-high')) sort.value = 'featured';
+      const note = document.getElementById('priceSortNote');
+      if (note) note.hidden = verifiedPrices !== 0;
+    }
+    const note = document.getElementById('categoryNote');
+    if (note) {
+      const present = Object.keys(counts).filter(category => counts[category] > 0);
+      if (present.length === 1 && present[0] === 'Pets') {
+        note.textContent = lang === 'it'
+          ? 'Al momento il catalogo mostra prodotti per animali. Le guide AKINI coprono anche casa e lifestyle; nuove categorie appariranno qui quando saranno disponibili prodotti.'
+          : 'The catalogue currently shows pet products. AKINI guides also cover home and lifestyle; new categories will appear here when products are available.';
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+    }
+  };
+  const addAffiliateLabel = info => {
+    if (!info || info.querySelector('.affiliate-label')) return;
+    const label = document.createElement('small');
+    label.className = 'affiliate-label';
+    label.textContent = affiliateLabel;
+    info.append(label);
+  };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const render = async () => {
     const resultCount = document.getElementById('resultCount');
@@ -135,6 +207,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         grid.dataset.catalogueSource = 'supabase';
         grid.dataset.catalogueUpdated = '0';
         grid.dataset.catalogueLoaded = 'true';
+        syncCatalogueChrome([]);
         return;
       }
       // Awin prices come from the approved advertiser feed. Accept a dated
@@ -212,10 +285,11 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
             ? (staticDescription || 'Descrizione non disponibile in italiano.')
             : (staticDescription || product.description || ''));
 
-        heading.textContent = name;
-        card.dataset.category = lang === 'it'
-          ? ({ Pets: 'Animali', Home: 'Casa', Lifestyle: 'Lifestyle' }[product.category] || product.category || '')
-          : (product.category || '');
+        heading.textContent = cleanTitle(name);
+        // Keep the canonical English category value in both locales so the
+        // category navigation filters match; labels are localized in the nav.
+        card.dataset.category = product.category || '';
+        card.dataset.merchant = merchantOf(product);
         if (product.subcategory) card.dataset.subcategory = String(product.subcategory).trim();
         else delete card.dataset.subcategory;
         card.dataset.blackFriday = String(product.black_friday === true);
@@ -240,7 +314,8 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         }
         const currentPrice = hasCurrentPrice(product);
         price.dataset.verified = String(currentPrice);
-        price.textContent = currentPrice ? String(product.price) : t.price;
+        price.textContent = currentPrice ? String(product.price) : priceText(product);
+        card.dataset.verifiedPrice = currentPrice ? String(product.price_eur ?? product.price ?? '') : '';
         const priceUpdatedAt = product.feed_last_updated || product.feed_checked_date ||
           product.price_checked_at || product.metadata_checked_at || product.live_check_date;
         if (currentPrice && priceUpdatedAt) {
@@ -288,17 +363,18 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           link.rel = 'sponsored nofollow noopener';
         });
         const visit = card.querySelector('a.visit');
-        if (visit) visit.textContent = t.visitRetailer;
+        if (visit) visit.textContent = visitText(product);
+        addAffiliateLabel(info);
         const imageLink = card.querySelector('a.image-shop-link');
         if (imageLink) {
           imageLink.href = product.url;
           imageLink.target = '_blank';
           imageLink.rel = 'sponsored nofollow noopener';
-          imageLink.setAttribute('aria-label', 'Shop ' + name + ' at retailer');
+          imageLink.setAttribute('aria-label', visitText(product) + ': ' + cleanTitle(name));
         }
 
         const save = card.querySelector('.save');
-        if (save) save.setAttribute('aria-label', 'Save ' + name + ' to wishlist');
+        if (save) save.setAttribute('aria-label', (lang === 'it' ? 'Salva ' : 'Save ') + cleanTitle(name) + (lang === 'it' ? ' nei preferiti' : ' to wishlist'));
         updated++;
       });
 
@@ -312,9 +388,10 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const card = document.createElement('article');
         card.className = 'product';
         card.dataset.productId = String(product.id);
-        card.dataset.category = lang === 'it'
-          ? ({ Pets: 'Animali', Home: 'Casa', Lifestyle: 'Lifestyle' }[product.category] || product.category || '')
-          : (product.category || '');
+        // Keep the canonical English category value in both locales so the
+        // category navigation filters match; labels are localized in the nav.
+        card.dataset.category = product.category || '';
+        card.dataset.merchant = merchantOf(product);
         card.dataset.subcategory = String(product.subcategory || '').trim();
         card.dataset.blackFriday = String(product.black_friday === true);
         card.dataset.name = (name + ' ' + description).toLocaleLowerCase(document.documentElement.lang || 'en');
@@ -324,7 +401,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         imageLink.href = product.url;
         imageLink.target = '_blank';
         imageLink.rel = 'sponsored nofollow noopener';
-        imageLink.setAttribute('aria-label', 'Shop ' + name + ' at retailer');
+        imageLink.setAttribute('aria-label', visitText(product) + ': ' + cleanTitle(name));
         const imageWrap = document.createElement('div');
         imageWrap.className = 'product-image';
         const img = document.createElement('img');
@@ -344,14 +421,15 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const info = document.createElement('div');
         info.className = 'product-info';
         const heading = document.createElement('h3');
-        heading.textContent = name;
+        heading.textContent = cleanTitle(name);
         info.append(heading);
 
         const price = document.createElement('div');
         price.className = 'product-price';
         const currentPrice = hasCurrentPrice(product);
         price.dataset.verified = String(currentPrice);
-        price.textContent = currentPrice ? String(product.price) : t.price;
+        price.textContent = currentPrice ? String(product.price) : priceText(product);
+        card.dataset.verifiedPrice = currentPrice ? String(product.price_eur ?? product.price ?? '') : '';
         const priceUpdatedAt = product.feed_last_updated || product.feed_checked_date ||
           product.price_checked_at || product.metadata_checked_at || product.live_check_date;
         if (currentPrice && priceUpdatedAt) {
@@ -391,9 +469,10 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         visit.href = product.url;
         visit.target = '_blank';
         visit.rel = 'sponsored nofollow noopener';
-        visit.textContent = product.affiliate_network === 'Awin' ? t.visitRetailer : t.visit;
+        visit.textContent = visitText(product);
         actions.append(visit);
         info.append(actions);
+        addAffiliateLabel(info);
         card.append(info);
         grid.append(card);
         updated++;
@@ -406,6 +485,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       grid.dataset.catalogueSource = 'supabase';
       grid.dataset.catalogueUpdated = String(updated);
       grid.dataset.catalogueLoaded = 'true';
+      syncCatalogueChrome(products);
       if (typeof window.updateProducts === 'function') window.updateProducts();
       console.info('AKINI catalogue hydrated in place:', updated, 'products for', lang);
     } catch (error) {

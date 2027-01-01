@@ -130,3 +130,24 @@ main .status{border-radius:5px!important}
 
 /* Clear affiliate notice; keep the existing white/navy/orange storefront design. */
 .affiliate-notice{grid-column:1/-1;margin:4px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.24);color:#eaf1f8;font-size:12px;line-height:1.45;text-align:center}
+
+/* 2027 trust & navigation fixes */
+.nav.category-nav{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.nav.category-nav a.category-nav-link[hidden]{display:none!important}
+.nav.category-nav a.guides-link{background:#fff7ed!important;color:var(--ak-navy)!important;border-color:#f3c48d!important}
+.nav.category-nav a.guides-link span{color:var(--ak-orange)!important}
+.home-intro{max-width:1440px;margin:18px auto 4px;padding:26px clamp(16px,3vw,42px);background:#f8fafc;border:1px solid var(--ak-line);border-radius:8px}
+.home-intro h1{font-size:clamp(26px,3.4vw,40px);line-height:1.15;margin:0 0 12px;color:var(--ak-navy)}
+.home-intro p{max-width:920px;margin:0 0 14px;color:#40536b;font-size:16px}
+.home-intro-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0!important}
+.home-intro .cta-secondary{background:#fff!important;color:var(--ak-navy)!important;border:1px solid var(--ak-navy)!important}
+.category-note,.price-sort-note{color:var(--ak-muted);font-size:13px;margin:0 0 12px}
+.affiliate-label{display:block;margin-top:8px;color:var(--ak-muted);font-size:11px;font-weight:700}
+.subpage-nav{max-width:980px;margin:0 auto;padding:12px 18px 0;display:flex;flex-wrap:wrap;gap:8px}
+.subpage-nav a{display:inline-block;padding:8px 13px;border:1px solid var(--ak-line);border-radius:999px;background:#fff;color:var(--ak-navy);font-weight:700;font-size:14px;text-decoration:none}
+.subpage-nav a:hover{border-color:var(--ak-orange);color:var(--ak-orange-dark)}
+.catalogue-cta{margin-top:30px;padding:18px;border:1px solid #f3c48d;border-radius:12px;background:#fff7ed}
+.catalogue-cta h2{margin-top:0}
+.catalogue-cta .cta{display:inline-block;margin:4px 8px 4px 0;text-decoration:none}
+#akini-consent-settings{position:static!important;margin:14px 0 0;box-shadow:none!important}
+@media(max-width:680px){.home-intro{margin:10px;padding:20px 16px}.home-intro p{font-size:15px}.subpage-nav{padding:10px 12px 0}}

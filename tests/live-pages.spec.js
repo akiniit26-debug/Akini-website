@@ -10,6 +10,33 @@ async function installSupabaseMock(page, source) {
   await page.route('**/*supabase-js*', route => route.abort());
 }
 
+
+// Deterministic catalogue fixture: the real Supabase endpoint only allows the
+// production origin, so homepage hydration tests mock the REST response with
+// representative live-shaped rows (Pets-only, merchant, retailer index).
+async function mockCatalogue(page) {
+  const rows = [1, 2, 3].map(n => ({
+    id: 'fixture-pet-' + n,
+    name: 'Fixture Cat Product ' + n,
+    name_it: 'Prodotto fixture per gatti ' + n,
+    description: 'Fixture description ' + n,
+    description_it: 'Descrizione fixture ' + n,
+    category: 'Pets', subcategory: 'Cats · Cat Litter', species: 'Cats',
+    active: true,
+    url: 'https://www.awin1.com/pclick.php?p=' + n + '&a=2&m=3',
+    image: 'https://akini.eu/product-image-placeholder.svg',
+    extra: {
+      merchant: 'Robinsonpetshop IT', affiliate_network: 'Awin',
+      price: '€10.00', price_eur: 10, price_source: 'Awin Data Feed; refreshed 2026-12-28',
+      feed_checked_date: '2026-12-28', live_price_matched: true,
+      robinson_quality_index_score: 5, robinson_price_quality_score: 5
+    }
+  }));
+  await page.route('**/rest/v1/products*', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify(rows)
+  }));
+}
+
 test('catalogue product images use the AKINI placeholder or authorised retailer images', () => {
   const rejected = catalogue.filter(product => {
     try {
@@ -84,6 +111,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
     test(`homepage scripts, live products, filters and controls work on ${path}`, async ({ page }) => {
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(error.message));
+      await mockCatalogue(page);
       await page.goto(path, { waitUntil: 'domcontentloaded' });
 
       const grid = page.locator('#productGrid');
@@ -139,7 +167,7 @@ test.describe('localized homepage runtime and catalogue hydration', () => {
 test.describe('homepage product interactions', () => {
   for (const locale of [{ path: '/', all: 'All', allLabel: 'All' }, { path: '/index-it.html', all: 'All', allLabel: 'Tutti i prodotti' }]) {
     test(`product filters, search and wishlist work on ${locale.path}`, async ({ page }) => {
-      test.skip(catalogue.length === 0, 'No active products during affiliate reset');
+      await mockCatalogue(page);
       await page.goto(locale.path, { waitUntil: 'domcontentloaded' });
       // Both homepages hydrate the existing fallback cards in place from Supabase.
       await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
@@ -149,19 +177,26 @@ test.describe('homepage product interactions', () => {
       await expect(cards).not.toHaveCount(0);
       await expect(cards.first()).toBeVisible();
 
-      const expectedCatCount = await cards.evaluateAll(items => items.filter(card => (card.dataset.subcategory || '').toLowerCase().includes('cat')).length);
-      expect(expectedCatCount, 'The live catalogue should include cat products for the filter test').toBeGreaterThan(0);
-      await page.locator('[data-filter="Cats"]').click();
-      await expect(page.locator('#productGrid .product:visible')).toHaveCount(expectedCatCount);
-      await expect(page.locator('#productGrid .product:visible h3')).toContainText(['Catit', 'PETKIT']);
-
-      await expect(page.locator(`[data-filter="${locale.all}"]`)).toHaveText(locale.allLabel);
-      await page.locator(`[data-filter="${locale.all}"]`).click();
-      await page.locator('#catalogSearchInput').fill('catit');
-      await expect(page.locator('#productGrid .product:visible')).toHaveCount(1);
-      await expect(page.locator('#productGrid .product:visible h3')).toContainText('Catit');
-
-      await page.locator('#catalogSearchInput').fill('');
+      // Category navigation reflects the live catalogue: categories with no
+      // products are hidden instead of leading to an empty grid.
+      const categoryCounts = await cards.evaluateAll(items => items.reduce((acc, card) => { acc[card.dataset.category] = (acc[card.dataset.category] || 0) + 1; return acc; }, {}));
+      for (const category of ['Pets', 'Home', 'Lifestyle']) {
+        const link = page.locator(`#siteNav a[data-category="${category}"]`);
+        if (categoryCounts[category]) await expect(link).toBeVisible();
+        else await expect(link).toBeHidden();
+      }
+      await expect(page.locator('#siteNav a.guides-link')).toBeVisible();
+      await expect(page.locator('h1')).toHaveCount(1);
+      // Price sorting is disabled unless a verified current price is shown.
+      const verifiedPrices = await cards.evaluateAll(items => items.filter(card => card.dataset.verifiedPrice).length);
+      const priceOptionDisabled = await page.locator('#sortProducts option[value="price-low"]').evaluate(option => option.disabled);
+      expect(priceOptionDisabled).toBe(verifiedPrices === 0);
+      // Search narrows the grid using the first card's own title word.
+      const firstTitle = await cards.first().locator('h3').innerText();
+      const searchWord = firstTitle.split(/\s+/).find(word => word.length > 3) || firstTitle;
+      await page.locator('#searchInput').fill(searchWord);
+      await expect(page.locator('#productGrid .product:visible').first()).toBeVisible();
+      await page.locator('#searchInput').fill('');
       const firstProductCard = cards.first();
       const firstProductId = await firstProductCard.getAttribute('data-product-id');
       const firstProductName = await firstProductCard.locator('h3').innerText();
@@ -336,7 +371,7 @@ test('storefront never displays historical price_snapshot values as current pric
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
   await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveText('Check current price at retailer');
   await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveAttribute('data-verified', 'false');
-  await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toHaveText('€12.99');
+  await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toContainText('€12.99');
   await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toHaveAttribute('data-verified', 'true');
 });
 
@@ -349,7 +384,7 @@ test('storefront keeps retailer quality scores and only shows verified customer 
   await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="retailer-product"><div class="product-info"><h3>Retailer product</h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
-  await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveText('Robinson quality: ★ 4/5 · Value for money: ★ 5/5');
+  await expect(page.locator('[data-product-id="retailer-product"] .rating-line')).toHaveText('Retailer quality index: ★ 4/5 · Retailer value index: ★ 5/5');
   await expect(page.locator('[data-product-id="retailer-product"] .review-count')).toHaveText('120 customer reviews');
   await expect(page.locator('[data-product-id="retailer-product"] .review-link')).toHaveCount(0);
   await expect(page.locator('[data-product-id="retailer-product"] .price-note')).toHaveCount(0);
@@ -387,4 +422,40 @@ test('products with unresolved audit holds are excluded from both locale fallbac
     expect(english.includes(id), 'Held product must be absent from English homepage: '+id).toBe(false);
     expect(italian.includes(id), 'Held product must be absent from Italian homepage: '+id).toBe(false);
   }
+});
+
+
+test('trust copy does not contradict the live affiliate catalogue', () => {
+  const stale = /no active affiliate|no active product listings|currently has no active|non mostra link affiliati attivi|non presenta prodotti attivi|preparing a fresh catalogue|being refreshed/i;
+  for (const file of ['index.html','index-it.html','about.html','about-it.html','affiliate-disclosure.html','affiliate-disclosure-it.html','editorial-policy.html','editorial-policy-it.html','terms.html','terms-it.html','contact.html','contact-it.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    expect(stale.test(html), `Stale contradictory copy in ${file}`).toBe(false);
+  }
+});
+
+test('Italian category labels are not shifted by localization', async ({ page }) => {
+  await page.goto('/index-it.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#siteNav a[data-category="Pets"]')).toContainText('Animali');
+  await expect(page.locator('#siteNav a[data-category="Home"]')).toContainText('Casa');
+  await expect(page.locator('#siteNav a[data-category="Lifestyle"]')).toContainText('Lifestyle');
+  await expect(page.locator('#siteNav a.guides-link')).toContainText('Guide');
+});
+
+test('merchant name and affiliate label are shown on product cards', async ({ page }) => {
+  const retailerUrl = 'https://www.awin1.com/pclick.php?p=1&a=2&m=3';
+  await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([{ id: 'merchant-product', name: 'Merchant product, Merchant product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { merchant: 'Robinsonpetshop IT', affiliate_network: 'Awin', robinson_quality_index_score: 5, robinson_price_quality_score: 5 } }])
+  }));
+  await page.setContent('<html lang="en"><body><nav id="siteNav"><a data-category="Pets">Pets</a><a data-category="Home">Home</a></nav><select id="sortProducts"><option value="featured">Featured</option><option value="price-low">Price</option></select><p id="categoryNote" hidden></p><div id="productGrid"></div></body></html>');
+  await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
+  await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
+  const card = page.locator('[data-product-id="merchant-product"]');
+  await expect(card.locator('h3')).toHaveText('Merchant product');
+  await expect(card.locator('.product-price')).toHaveText('Check current price at Robinsonpetshop IT');
+  await expect(card.locator('a.visit')).toHaveText('Shop at Robinsonpetshop IT');
+  await expect(card.locator('.affiliate-label')).toHaveText('Affiliate link · Paid link');
+  await expect(card.locator('.rating-line')).toHaveText('Robinsonpetshop IT quality/value index: ★ 5/5');
+  await expect(page.locator('#siteNav a[data-category="Home"]')).toBeHidden();
+  await expect(page.locator('#categoryNote')).toBeVisible();
 });

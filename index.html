@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="AKINI pet, home and lifestyle product discovery">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AKINI | Pets, Home & Lifestyle">
-<meta name="twitter:description" content="Explore practical pet, home and lifestyle buying guides while AKINI prepares a fresh retailer catalogue.">
+<meta name="twitter:description" content="Explore practical pet, home and lifestyle buying guides and selected products with AKINI. Check current retailer details before you buy.">
 <meta name="twitter:image" content="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=1200&h=630&q=85">
 
 <link rel="canonical" href="https://akini.eu/">
@@ -32,7 +32,7 @@
   "@id": "https://akini.eu/#website",
   "url": "https://akini.eu/",
   "name": "AKINI",
-  "description": "Discover selected pet, home and lifestyle products with AKINI. View product details and check current information at retailer.it.",
+  "description": "Discover selected pet, home and lifestyle products with AKINI. View product details and check current information on the retailer website.",
   "inLanguage": "en"
 }
 </script>
@@ -205,7 +205,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 .catalog-search{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 12px;border:1px solid #d9e1e9;border-radius:7px;background:#fff}.catalog-search label{font-size:13px;font-weight:700;color:#526174;white-space:nowrap}.catalog-search input{flex:1;min-width:0;height:40px;padding:8px 12px;border:1px solid #b9c5d1;border-radius:5px;background:#fff;color:#09264a}.header .search{display:flex!important;visibility:visible!important;opacity:1!important}@media(max-width:680px){.catalog-search{align-items:stretch;flex-direction:column;gap:5px}.catalog-search input{width:100%}.header .search{display:flex!important;grid-column:1/-1!important;grid-row:2!important}}</style>
 
 
-<link rel="stylesheet" href="/akini-storefront.css?v=1">
+<link rel="stylesheet" href="/akini-storefront.css?v=20270101">
 
 <style id="akini-home-hero-refinement">
 /* Research-led homepage refinement: remove stock-photo hero and redundant feature panel. */
@@ -262,21 +262,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 </head>
 <body>
-<script src="/analytics-consent.js" defer></script>
+<script src="/analytics-consent.js?v=20270101" defer></script>
 
 <a class="skip-link" href="#mainContent">Skip to content</a>
 <div class="topbar topbar-language-only"><span class="topbar-message">Independent product discovery · Checkout on retailer sites · Retailer terms apply</span><div>🇮🇹 Italy　<select id="lang" aria-label="Choose website language"><option value="en">English</option><option value="it">Italiano</option></select></div></div>
-<header class="header"><a class="brand" href="#"><div class="symbol" aria-label="AKINI monogram"></div><div><div class="brandname">AKINI</div><div class="tagline">I buy. I choose. I love.</div></div></a>
+<header class="header"><a class="brand" href="/"><div class="symbol" aria-label="AKINI monogram"></div><div><div class="brandname">AKINI</div><div class="tagline">I buy. I choose. I love.</div></div></a>
 <form class="search" id="searchForm"><input id="searchInput" placeholder="Search AKINI products..." aria-label="Search AKINI products"><button aria-label="Search AKINI catalogue">⌕</button></form>
 <div class="header-actions"><button type="button" onclick="showWishlist()"><b>♡</b>Wishlist</button></div></header>
 <button class="mobile-menu-toggle" type="button" aria-controls="siteNav" aria-expanded="false" onclick="toggleMobileMenu(this)">☰ Menu</button>
-<nav class="nav category-nav" id="siteNav" aria-label="Product categories"><a class="category-nav-link pets-link" href="#products" data-category="Pets"><span>🐾</span> Pets</a><a class="category-nav-link home-link" href="#products" data-category="Home"><span>⌂</span> Home</a><a class="category-nav-link lifestyle-link" href="#products" data-category="Lifestyle"><span>◇</span> Lifestyle</a></nav>
+<nav class="nav category-nav" id="siteNav" aria-label="Product categories and guides"><a class="category-nav-link pets-link" href="#products" data-category="Pets"><span aria-hidden="true">🐾</span> Pets</a><a class="category-nav-link home-link" href="#products" data-category="Home"><span aria-hidden="true">⌂</span> Home</a><a class="category-nav-link lifestyle-link" href="#products" data-category="Lifestyle"><span aria-hidden="true">◇</span> Lifestyle</a><a class="category-nav-link guides-link" href="guides.html"><span aria-hidden="true">📖</span> Buying Guides</a></nav>
 <main id="mainContent">
-<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">0 products</span><label>Sort by <select id="sortProducts" aria-label="Sort by"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></label></div>
+<section class="home-intro"><h1>Pet, home and lifestyle finds — checked before you buy</h1><p>AKINI is an independent product-discovery catalogue. Browse selected products and practical buying guides, then complete your purchase on the retailer’s website. Product links are affiliate links: AKINI may earn a commission at no extra cost to you, while the retailer handles checkout, shipping and returns.</p><p class="home-intro-actions"><a class="cta" href="#products">Browse products</a> <a class="cta cta-secondary" href="guides.html">Read buying guides</a></p></section>
+<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><p class="category-note" id="categoryNote" hidden></p><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">0 products</span><label>Sort by <select id="sortProducts" aria-label="Sort by"><option value="featured">Featured</option><option value="price-low" disabled>Price: low to high</option><option value="price-high" disabled>Price: high to low</option><option value="rating">Retailer index: high to low</option></select></label></div><p class="price-sort-note" id="priceSortNote">Prices are confirmed on the retailer’s website, so price sorting is available only when a verified current price is shown.</p>
 <div class="product-grid" id="productGrid">
 
-</div><p class="empty" id="empty">No products are currently listed. We’re preparing a fresh catalogue. Please check back soon.</p></section>
-<p class="disclosure" id="affiliate-note"><strong>Transparency:</strong> AKINI is an independent product-discovery website. When affiliate links are available, we may earn a commission at no extra cost to you. Prices, availability and retailer terms are confirmed on the retailer’s website. AKINI does not sell products, accept payments, or handle orders or returns. <a href="affiliate-disclosure.html">Affiliate Disclosure</a> · <a href="editorial-policy.html">How we prepare our guides</a>.</p>
+</div><p class="empty" id="empty">No products match your search or category yet. Try a different search.</p></section>
+<p class="disclosure" id="affiliate-note"><strong>Transparency:</strong> AKINI is an independent product-discovery website and the product links on this page are live affiliate links (currently to Robinsonpetshop IT via Awin). If you buy through one, AKINI may earn a commission at no extra cost to you. Prices, availability and retailer terms are confirmed on the retailer’s website; AKINI does not sell products, accept payments, or handle orders, shipping or returns. Any quality/value index shown on a card is supplied by the retailer — it is not an AKINI test result or a customer rating. <a href="affiliate-disclosure.html">Affiliate Disclosure</a> · <a href="editorial-policy.html">How we prepare our guides</a>.</p>
 <section class="benefits"><div><b>🚚</b>Shipping<small>Retailer terms apply</small></div><div><b>🛡</b>Checkout<small>On retailer websites</small></div><div><b>🎧</b>Contact AKINI<small>Questions and feedback</small></div><div><b>↻</b>Returns<small>Retailer policies apply</small></div></section>
 
 </main>
@@ -284,7 +285,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <h2 id="wishlistDialogTitle">Your AKINI Wishlist</h2><div id="wishlistItems"></div>
 <button type="button" onclick="closeWishlist()" style="background:var(--navy);color:white;border:0;border-radius:22px;padding:10px 18px">Close</button>
 </dialog>
-<footer class="footer" id="footer"><div id="about"><strong style="font-size:25px">AKINI</strong><br>I buy. I choose. I love.<br><small>Pets · Home · Lifestyle</small></div><div><strong>Explore</strong><br><small><a href="about.html" style="color:#fff">About</a> · <a href="contact.html" style="color:#fff">Contact</a> · <a href="affiliate-disclosure.html" style="color:#fff">Affiliate Disclosure</a> · <a href="guides.html" style="color:#fff">Buying Guides</a> · <a href="editorial-policy.html" style="color:#fff">Editorial Policy</a></small></div><div><strong>Information</strong><br><small><a href="privacy-policy.html" style="color:#fff">Privacy Policy</a><br><a href="cookie-policy.html" style="color:#fff">Cookie Policy</a><br><a href="terms.html" style="color:#fff">Terms &amp; Conditions</a></small></div><div><small>© 2026 AKINI — Independent product discovery</small></div><p class="affiliate-notice">If Amazon approves the account and attributes a qualifying purchase, AKINI may earn a commission at no additional cost to the buyer.</p></footer>
+<footer class="footer" id="footer"><div id="about"><strong style="font-size:25px">AKINI</strong><br>I buy. I choose. I love.<br><small>Pets · Home · Lifestyle</small></div><div><strong>Explore</strong><br><small><a href="about.html" style="color:#fff">About</a> · <a href="contact.html" style="color:#fff">Contact</a> · <a href="affiliate-disclosure.html" style="color:#fff">Affiliate Disclosure</a> · <a href="guides.html" style="color:#fff">Buying Guides</a> · <a href="editorial-policy.html" style="color:#fff">Editorial Policy</a></small></div><div><strong>Information</strong><br><small><a href="privacy-policy.html" style="color:#fff">Privacy Policy</a><br><a href="cookie-policy.html" style="color:#fff">Cookie Policy</a><br><a href="terms.html" style="color:#fff">Terms &amp; Conditions</a></small></div><div><small>© <span data-current-year>2027</span> AKINI — Independent product discovery</small></div><p class="affiliate-notice">Product links are affiliate links. If you buy through one, AKINI may earn a commission at no additional cost to you. The retailer is responsible for checkout, delivery and returns.</p></footer>
 <script id="akini-ui-copy">window.AKINI_PRODUCT_COPY = {};</script>
 <script>
 // Keep the language switch working on both localized homepages.
@@ -489,7 +490,7 @@ function refreshProductCards() {
       });
       saveButton.dataset.wishlistBound = 'true';
     }
-    saveButton.setAttribute('aria-label', 'Save ' + name + ' to wishlist');
+    saveButton.setAttribute('aria-label', (document.documentElement.lang === 'it' ? 'Salva ' : 'Save ') + name + (document.documentElement.lang === 'it' ? ' nei preferiti' : ' to wishlist'));
     if (!featuredOrder.has(card)) featuredOrder.set(card, featuredOrder.size + index);
   });
   updateWishlistButtons();
@@ -551,17 +552,25 @@ function applyProductSort() {
   const ordered = [...cards];
   const ratingOf = card => {
     const raw = card.querySelector('.rating-line')?.textContent || '';
-    const n = Number.parseFloat(raw.split('/')[0].replace(',', '.'));
-    return Number.isFinite(n) ? n : -1;
+    const match = raw.match(/★\s*(\d+(?:[.,]\d+)?)/);
+    return match ? Number(match[1].replace(',', '.')) : -1;
   };
+  // Only verified, currently displayed prices take part in price sorting;
+  // products without one always sort last, in both directions.
   const priceOf = card => {
-    const raw = card.querySelector('.product-price')?.textContent || '';
-    const match = raw.match(/(\d+(?:[.,]\d{1,2})?)/);
-    return match ? Number(match[1].replace(',', '.')) : Number.POSITIVE_INFINITY;
+    const n = Number(String(card.dataset.verifiedPrice || '').replace(',', '.'));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const byPrice = direction => (a, b) => {
+    const pa = priceOf(a), pb = priceOf(b);
+    if (pa === null && pb === null) return (featuredOrder.get(a) ?? 0) - (featuredOrder.get(b) ?? 0);
+    if (pa === null) return 1;
+    if (pb === null) return -1;
+    return direction * (pa - pb);
   };
   if (mode === 'name') ordered.sort((a,b) => a.querySelector('h3').textContent.localeCompare(b.querySelector('h3').textContent, document.documentElement.lang || 'en'));
-  else if (mode === 'price-low') ordered.sort((a,b) => priceOf(a)-priceOf(b));
-  else if (mode === 'price-high') ordered.sort((a,b) => priceOf(b)-priceOf(a));
+  else if (mode === 'price-low') ordered.sort(byPrice(1));
+  else if (mode === 'price-high') ordered.sort(byPrice(-1));
   else if (mode === 'rating') ordered.sort((a,b) => ratingOf(b)-ratingOf(a) || (featuredOrder.get(a) ?? 0)-(featuredOrder.get(b) ?? 0));
   else ordered.sort((a,b) => (featuredOrder.get(a) ?? 0)-(featuredOrder.get(b) ?? 0));
   ordered.forEach(card => document.getElementById('productGrid').append(card));
@@ -578,7 +587,7 @@ function updateWishlistButtons() {
     button.classList.toggle('saved', saved);
     button.textContent = saved ? '♥' : '♡';
     button.setAttribute('aria-pressed', String(saved));
-    button.setAttribute('aria-label', (saved ? 'Remove ' : 'Save ') + name + ' ' + (saved ? 'from' : 'to') + ' wishlist');
+    button.setAttribute('aria-label', document.documentElement.lang === 'it' ? (saved ? 'Rimuovi ' : 'Salva ') + name + (saved ? ' dai preferiti' : ' nei preferiti') : (saved ? 'Remove ' : 'Save ') + name + ' ' + (saved ? 'from' : 'to') + ' wishlist');
   });
 }
 refreshProductCards();
@@ -619,14 +628,14 @@ function toggleMobileMenu(button) {
   const nav = document.getElementById('siteNav');
   const isOpen = nav.classList.toggle('open');
   button.setAttribute('aria-expanded', String(isOpen));
-  button.textContent = isOpen ? '✕ Close Menu' : '☰ Menu';
+  button.textContent = isOpen ? (document.documentElement.lang === 'it' ? '✕ Chiudi menu' : '✕ Close Menu') : '☰ Menu';
 }
 updateWishlistButtons();
 applyProductSort();
 updateProducts();
 </script>
-<script src="/language-config.js"></script><script src="/language-picker-fallback.js"></script>
-<script src="/product-language.js?v=20261229-awin-price-freshness" defer></script>
+<script src="/language-config.js?v=20270101"></script><script src="/language-picker-fallback.js"></script>
+<script src="/product-language.js?v=20270101-trust-fixes" defer></script>
 
 
 
