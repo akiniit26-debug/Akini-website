@@ -634,9 +634,8 @@ document.querySelectorAll('.nav a[data-category]').forEach(link =>
     document.getElementById('products').scrollIntoView();
     const nav = document.getElementById('siteNav');
     const toggle = document.querySelector('.mobile-menu-toggle');
-    nav.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = '☰ Menu';
+    if (nav) nav.classList.remove('open');
+    if (toggle) { toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = '☰ Menu'; }
   })
 );
 document.getElementById('searchForm').addEventListener('submit', e => {
