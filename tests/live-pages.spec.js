@@ -187,6 +187,8 @@ test.describe('homepage product interactions', () => {
       }
       await expect(page.locator('#siteNav a.guides-link')).toBeVisible();
       await expect(page.locator('h1')).toHaveCount(1);
+    const h1Box = await page.locator('h1').boundingBox(); expect(h1Box.width).toBeLessThanOrEqual(1);
+    await expect(page.locator('body')).not.toContainText('checked before you buy');
       // Price sorting is disabled unless a verified current price is shown.
       const verifiedPrices = await cards.evaluateAll(items => items.filter(card => card.dataset.verifiedPrice).length);
       const priceOptionDisabled = await page.locator('#sortProducts option[value="price-low"]').evaluate(option => option.disabled);
@@ -634,6 +636,8 @@ test('homepage has no blue intro banner but keeps an H1', async ({ page }) => {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.home-intro')).toHaveCount(0);
     await expect(page.locator('h1')).toHaveCount(1);
+    const h1Box = await page.locator('h1').boundingBox(); expect(h1Box.width).toBeLessThanOrEqual(1);
+    await expect(page.locator('body')).not.toContainText('checked before you buy');
     await expect(page.locator('#affiliate-note')).toBeVisible();
   }
 });
