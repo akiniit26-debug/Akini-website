@@ -166,3 +166,105 @@ main .status{border-radius:5px!important}
 /* Honest label on AI-generated illustrative product visuals */
 .product-image{position:relative}
 .illustrative-badge{position:absolute;left:8px;bottom:8px;z-index:2;background:rgba(255,255,255,.88);color:#526174;border:1px solid #d8dee6;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;letter-spacing:.02em;pointer-events:none}
+
+/* ============================================================
+   2027 redesign — modern affiliate/deal-site patterns
+   (sticky search header, category chips, deal cards)
+   ============================================================ */
+:root{--ak-bg:#f4f6f8;--ak-green:#0a7d42;--ak-radius:14px}
+body{background:var(--ak-bg)!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif!important}
+/* Sticky compact header with search */
+.header{position:sticky;top:0;z-index:900;min-height:0!important;padding:10px clamp(12px,3vw,42px)!important;box-shadow:0 2px 14px rgba(6,43,82,.10);border-bottom:1px solid var(--ak-line)}
+.header .brand{flex-direction:row!important;gap:10px!important;text-align:left!important;justify-content:flex-start!important}
+.header .brand .symbol{flex:0 0 40px!important;width:40px!important;height:44px!important}
+.header .brand>div:last-child{align-items:flex-start!important;gap:2px!important}
+.header .brand .brandname{font-size:30px!important;letter-spacing:1px!important;text-align:left!important}
+.header .brand .tagline{font-size:8px!important;letter-spacing:1.4px!important;text-align:left!important}
+.search{height:44px;border-radius:999px!important;border:2px solid var(--ak-orange)!important}
+.search input{padding:0 18px!important;border-radius:999px 0 0 999px}
+.search button{border-radius:0 999px 999px 0;width:58px}
+.header-actions button{font-size:13px!important}
+/* Category chips bar (sticky under header) */
+.nav.category-nav{position:sticky;top:64px;z-index:890;display:flex!important;gap:8px;padding:10px clamp(12px,3vw,42px);background:rgba(244,246,248,.94);backdrop-filter:blur(6px);overflow-x:auto;scrollbar-width:none}
+.nav.category-nav::-webkit-scrollbar{display:none}
+.nav.category-nav a.category-nav-link{flex:0 0 auto;min-height:40px;padding:8px 18px;border-radius:999px!important;border:1px solid #d5dde6!important;background:#fff!important;color:var(--ak-navy)!important;font-size:14px;box-shadow:0 1px 4px rgba(6,43,82,.06)!important}
+.nav.category-nav a.category-nav-link:hover{background:var(--ak-navy)!important;color:#fff!important}
+.nav.category-nav a.category-nav-link:hover span{color:#ffb36b!important}
+.nav.category-nav a.pets-link{background:var(--ak-navy)!important;color:#fff!important;border-color:var(--ak-navy)!important}
+.nav.category-nav a.guides-link{background:#fff7ed!important}
+/* Compact gradient intro banner */
+.home-intro{margin:14px auto 6px;padding:22px clamp(16px,3vw,40px);background:linear-gradient(100deg,#062b52 0%,#0d4a86 70%,#1264b5 100%);border:0;border-radius:var(--ak-radius);color:#fff}
+.home-intro h1{color:#fff!important;font-size:clamp(24px,3vw,36px)}
+.home-intro p{color:#dbe7f3;font-size:15px}
+.home-intro .cta{background:var(--ak-orange)!important;border-radius:999px!important;padding:12px 26px!important}
+.home-intro .cta-secondary{background:transparent!important;color:#fff!important;border:1.5px solid #ffffff88!important;border-radius:999px!important;padding:12px 26px!important}
+/* Section + toolbar */
+.section-title{font-family:inherit!important;font-size:22px!important;font-weight:800;border:0;padding:0;margin:18px 0 10px!important}
+.catalog-toolbar{background:#fff;border:1px solid var(--ak-line);border-radius:12px;padding:10px 14px;box-shadow:0 1px 5px rgba(6,43,82,.05)}
+.catalog-toolbar select{border-radius:999px;padding:8px 14px;font-weight:600}
+#resultCount{font-weight:800;color:var(--ak-navy);font-size:14px}
+/* Deal cards */
+.product-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+.product{position:relative;border-radius:var(--ak-radius)!important;border:1px solid #e3e9f0!important;box-shadow:0 2px 8px rgba(6,43,82,.06)!important;overflow:hidden}
+.product:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(6,43,82,.14)!important}
+.product::before{content:attr(data-merchant);position:absolute;top:10px;left:10px;z-index:3;background:rgba(6,43,82,.88);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:999px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.product::after{content:attr(data-category);position:absolute;top:10px;right:10px;z-index:3;background:#fff1e5;color:#a44700;font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px}
+.product-image{height:180px!important;background:#fff!important}
+.product-info{padding:12px 14px 14px!important}
+.product-info h3{font-size:14px!important;font-weight:700;min-height:40px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.product-price{font-size:24px!important;font-weight:900;color:var(--ak-green)!important;letter-spacing:-.02em;margin:4px 0 0}
+.product-price .price-checked{font-size:10px;color:var(--ak-muted);font-weight:600}
+.price-check{font-size:15px;font-weight:800;color:var(--ak-orange-dark)}
+.rating-line{font-size:12px!important}
+.product-info>p:not(.price-note){-webkit-line-clamp:2;font-size:12px!important;margin:4px 0 10px!important}
+.offer-list{background:#f2f8f3;border:1px solid #d8ecdd;border-radius:10px;padding:8px 10px}
+.product-actions{gap:8px}
+.visit{flex:1;border-radius:999px!important;padding:11px 14px!important;font-size:13px!important;text-align:center;min-height:44px}
+.save{flex:0 0 44px;width:44px;height:44px;border:1px solid var(--ak-line)!important;border-radius:999px;background:#fff}
+.affiliate-label{font-size:10px}
+/* Trust strip + Amazon CTA + footer */
+.benefits{border-radius:var(--ak-radius)!important}
+.amazon-cta{border-radius:var(--ak-radius)}
+.disclosure{background:#fff;border:1px solid var(--ak-line);border-radius:12px;padding:14px 18px}
+@media(max-width:1280px){.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:1000px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.nav.category-nav{top:62px}}
+@media(max-width:680px){
+ .header{grid-template-columns:minmax(0,1fr) auto;padding:8px 12px!important;gap:8px}
+ .header .brand .symbol{flex-basis:32px!important;width:32px!important;height:36px!important}
+ .header .brand .brandname{font-size:24px!important}
+ .header .brand .tagline{display:none!important}
+ .header .search{grid-column:1/-1;grid-row:2;height:42px}
+ .header-actions{grid-column:2;grid-row:1}
+ .header-actions button{font-size:11px!important;padding:6px!important}
+ .nav.category-nav{top:104px;padding:8px 12px}
+ .nav.category-nav a.category-nav-link{min-height:38px;padding:7px 15px;font-size:13px}
+ .home-intro{margin:10px;padding:18px 16px}
+ .home-intro h1{font-size:23px}
+ .home-intro p{font-size:14px}
+ .catalog-toolbar{flex-direction:row;flex-wrap:wrap;align-items:center}
+ .catalog-toolbar label{flex:1 1 42%}
+ .catalog-toolbar select{width:100%}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .product-image{height:140px!important}
+ .product-info{padding:10px!important}
+ .product-info h3{font-size:13px!important;min-height:38px}
+ .product-price{font-size:20px!important}
+ .visit{font-size:12px!important;padding:10px 8px!important}
+ .save{flex-basis:40px;width:40px;height:40px}
+ .section-title{font-size:19px!important}
+}
+@media(max-width:680px){
+ .nav.category-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;grid-template-columns:none!important}
+ .nav.category-nav a.category-nav-link{width:auto!important;justify-content:center!important}
+ .header-actions{position:absolute;top:10px;right:12px}
+ .header{position:sticky}
+ .visit{border-radius:12px!important;min-height:42px;line-height:1.25}
+ .product-actions{align-items:center}
+}
+@media(max-width:680px){
+ .header-actions{position:static;grid-column:2!important;grid-row:1!important;justify-self:end}
+ .header .brand{grid-column:1!important;grid-row:1!important}
+ .nav.category-nav{top:102px}
+}
+.header .brand .brandname{color:#062b52!important}
+@media(max-width:680px){.header .brand{grid-column:1/-1!important}.header-actions{grid-column:1/-1!important;grid-row:3!important;justify-content:flex-end!important}}
