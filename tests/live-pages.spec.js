@@ -587,6 +587,10 @@ test('English description fallback and new guides are wired up', () => {
     expect(fs.existsSync(path.join(__dirname, '..', guide)), guide).toBe(true);
     expect(sitemap).toContain('https://akini.eu/' + guide);
   }
-  expect(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')).toContain('guide-card-grid');
-  expect(fs.readFileSync(path.join(__dirname, '../index-it.html'), 'utf8')).toContain('migliore-lettiera-gatti-guide-it.html');
+  const homeEn = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  const homeIt = fs.readFileSync(path.join(__dirname, '../index-it.html'), 'utf8');
+  expect(homeEn).not.toContain('guide-card-grid');
+  expect(homeIt).not.toContain('guide-card-grid');
+  expect((homeEn.match(/href="guides\.html"/g) || []).length).toBe(2);
+  expect((homeIt.match(/href="guides-it\.html"/g) || []).length).toBe(2);
 });
