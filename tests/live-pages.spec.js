@@ -512,3 +512,55 @@ test('Amazon Associates links carry the tracking tag and disclosure', async ({ p
     await expect(page.locator('body')).toContainText(/Amazon Associate|Affiliato Amazon/);
   }
 });
+
+test('static Amazon.it selections join the catalogue without prices', async ({ page }) => {
+  const source = fs.readFileSync(path.join(__dirname, '../amazon-products.js'), 'utf8');
+  const asins = [...source.matchAll(/asin: '([A-Z0-9]{10})'/g)].map(match => match[1]);
+  expect(asins.length).toBeGreaterThanOrEqual(12);
+  expect(new Set(asins).size).toBe(asins.length);
+  expect(source).not.toMatch(/price|rating|review_count/i);
+  for (const category of ['Home', 'Lifestyle', 'Pets']) {
+    expect(source).toContain("category: '" + category + "'");
+  }
+  await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([{ id: 'feed-pet', name: 'Feed pet product', category: 'Pets', active: true, url: 'https://www.awin1.com/pclick.php?p=1&a=2&m=3', image: 'https://akini.eu/product-image-placeholder.svg', extra: { merchant: 'Robinsonpetshop IT', price_eur: 10, feed_checked_date: '2026-12-28', affiliate_network: 'Awin' } }])
+  }));
+  await page.setContent('<html lang="en"><body><nav id="siteNav"><a data-category="Pets">Pets</a><a data-category="Home">Home</a><a data-category="Lifestyle">Lifestyle</a></nav><label id="merchantFilterWrap" hidden><select id="merchantFilter"></select></label><p id="categoryNote" hidden></p><div id="productGrid"></div></body></html>');
+  await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
+  await page.addScriptTag({ path: path.join(__dirname, '../affiliate-config.js') });
+  await page.addScriptTag({ path: path.join(__dirname, '../amazon-products.js') });
+  await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
+  const amazonCards = page.locator('#productGrid .product[data-merchant="Amazon.it"]');
+  await expect(amazonCards).toHaveCount(asins.length);
+  await expect(page.locator('#siteNav a[data-category="Home"]')).toBeVisible();
+  await expect(page.locator('#siteNav a[data-category="Lifestyle"]')).toBeVisible();
+  await expect(page.locator('#merchantFilter option[value="Amazon.it"]')).toHaveCount(1);
+  for (const card of await amazonCards.all()) {
+    await expect(card.locator('.product-price')).toHaveText('Check current price at Amazon.it');
+    await expect(card).toHaveAttribute('data-price', '');
+    await expect(card.locator('.affiliate-label')).toHaveText('Affiliate link · Paid link · Amazon Associates');
+    const href = await card.locator('a.visit').getAttribute('href');
+    const url = new URL(href);
+    expect(url.hostname).toBe('www.amazon.it');
+    expect(url.pathname).toMatch(/^\/dp\/[A-Z0-9]{10}$/);
+    expect(url.searchParams.get('tag')).toBe('akiniit26-21');
+  }
+});
+
+test('every static Amazon.it link carries the tracking tag', () => {
+  const files = fs.readdirSync(path.join(__dirname, '..')).filter(file => file.endsWith('.html'));
+  let amazonLinks = 0;
+  for (const file of files) {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    for (const match of html.matchAll(/href="(https:\/\/[^"]*amazon\.it[^"]*)"/g)) {
+      amazonLinks++;
+      expect(match[1], file + ' has an untagged Amazon link').toContain('tag=akiniit26-21');
+    }
+  }
+  expect(amazonLinks).toBeGreaterThan(30);
+  for (const file of ['index.html', 'index-it.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    expect(html.match(/data-amazon-home/g)?.length, file + ' general Amazon link').toBeGreaterThanOrEqual(2);
+  }
+});

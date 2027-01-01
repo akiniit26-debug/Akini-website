@@ -343,6 +343,35 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         }
       });
 
+      // Static Amazon.it selections (amazon-products.js) join the catalogue
+      // alongside feed products. They carry no price, rating, review count
+      // or Amazon image: Associates rules only allow prices from the
+      // Creators/PA API refreshed within 24 hours, so cards show
+      // "Check current price at Amazon.it" and link with the tracking tag.
+      // If Supabase later gains a row for the same ASIN, that row wins.
+      const knownAsins = new Set(products
+        .map(product => String(product.asin || '').trim().toUpperCase()).filter(Boolean));
+      (Array.isArray(window.AKINI_AMAZON_PRODUCTS) ? window.AKINI_AMAZON_PRODUCTS : [])
+        .filter(item => /^[A-Z0-9]{10}$/.test(String(item?.asin || '').toUpperCase()))
+        .filter(item => !knownAsins.has(String(item.asin).toUpperCase()))
+        .forEach(item => {
+          const asin = String(item.asin).toUpperCase();
+          products.push({
+            ...item,
+            id: item.id || 'amazon-' + asin.toLowerCase(),
+            asin,
+            active: true,
+            merchant: 'Amazon.it',
+            affiliate_network: 'Amazon Associates',
+            url: window.AKINI_AFFILIATES?.amazon?.productUrl
+              ? window.AKINI_AFFILIATES.amazon.productUrl(asin)
+              : 'https://www.amazon.it/dp/' + asin,
+            image: '/product-image-placeholder.svg',
+            price: '',
+            price_eur: ''
+          });
+        });
+
       // Remove server-rendered cards for products no longer active in
       // Supabase: the HTML fallback may contain stale products.
       const allowedIds = new Set(products.map(product => String(product.id)));
