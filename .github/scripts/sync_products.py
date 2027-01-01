@@ -41,17 +41,35 @@ def render_card(p, lang, index):
         "amazon_program_content_rights_verified_via_creators_api",
         "amazon_program_content_rights_verified_via_data_feed",
     }
-    allowed_image = image_url.scheme == "https" and (
-        (image_url.hostname == "m.media-amazon.com" and image_license_status in amazon_statuses)
-        or (image_url.hostname == "akini.eu" and image_url.path == "/product-image-placeholder.svg"
-            and image_license_status == "placeholder_only_original_akini_asset")
-    )
+    # Mirror validate_catalogue.py: Amazon rows need Amazon-hosted licensed
+    # content or the AKINI placeholder; Awin/feed merchant rows may use the
+    # advertiser image supplied in the approved data feed, with provenance.
+    merchant = str(p.get("merchant") or "").strip()
+    network = str(p.get("affiliate_network") or "").strip()
+    url_host = urlparse(url).hostname
+    is_amazon = merchant.lower().startswith("amazon") or network == "Amazon Associates" \
+        or url_host in {"amazon.it", "www.amazon.it"}
+    placeholder = (image_url.hostname == "akini.eu"
+                   and image_url.path == "/product-image-placeholder.svg"
+                   and image_license_status == "placeholder_only_original_akini_asset")
+    if is_amazon:
+        allowed_image = image_url.scheme == "https" and (
+            (image_url.hostname == "m.media-amazon.com" and image_license_status in amazon_statuses)
+            or placeholder
+        )
+    else:
+        allowed_image = image_url.scheme == "https" and bool(image_url.hostname) and (
+            image_license_status == "awin_approved_datafeed_asset" or placeholder
+        )
     if not all((name, allowed_image, image_source, url.startswith("https://"), pid)):
         raise SystemExit("Product has missing/invalid fields or an unapproved image source/licence status: " + str(pid or name or "unknown"))
     searchable = (str(name) + " " + str(description)).lower()
     subcategory = p.get("subcategory", "")
     black_friday = "true" if p.get("black_friday") is True else "false"
-    shop = ui_text(lang, "Shop on Amazon", "Shop on Amazon")
+    if merchant:
+        shop = (f"Acquista su {merchant}" if lang == "it" else f"Shop at {merchant}")
+    else:
+        shop = ui_text(lang, "Shop on Amazon", "Shop on Amazon")
     loading = "eager" if index == 0 else "lazy"
     attrs = [
         f'data-category="{esc(category)}"',

@@ -34,8 +34,8 @@ def update_homepage(path: Path, source: str) -> str:
         f'<button type="button" onclick="showWishlist()"><b>♡</b>{wishlist_label}</button>'
         '</div>'
     )
-    source, n = re.subn(r'<div class="header-actions">[\s\S]*?</div></header>',
-                       actions + '</header>', source, count=1)
+    source, n = re.subn(r'<div class="header-actions">[\s\S]*?</div>',
+                       actions, source, count=1)
     if n != 1:
         raise SystemExit(f"{path}: could not safely locate header actions")
     sort_label = "Ordina per" if italian else "Sort by"
@@ -131,7 +131,7 @@ for path in sorted(ROOT.glob("*.html")):
     source = re.sub(r'<style\b(?=[^>]*id="akini-luxury-palette")[^>]*>[\s\S]*?</style>\s*', "", source, flags=re.IGNORECASE)
     if path.name in ("index.html", "index-it.html"):
         source = update_homepage(path, source)
-    if CSS_LINK not in source:
+    if "akini-storefront.css" not in source:
         if "</head>" not in source:
             raise SystemExit(f"{path}: missing closing head tag")
         source = source.replace("</head>", CSS_LINK + "\n</head>", 1)
