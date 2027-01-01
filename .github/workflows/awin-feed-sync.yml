@@ -1,5 +1,7 @@
 name: AKINI Awin Robinsonpetshop Feed Sync
 on:
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
