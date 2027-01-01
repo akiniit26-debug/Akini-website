@@ -156,3 +156,9 @@ main .status{border-radius:5px!important}
 .offer-list a{color:var(--ak-orange-dark);font-weight:700;text-decoration:none}
 .offer-list a:hover{text-decoration:underline}
 .offer-list .best-price{background:#e7f4e4;color:#27632a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+.amazon-cta{max-width:1440px;margin:18px auto;padding:22px clamp(16px,3vw,42px);background:#fff7ed;border:1px solid #f3c48d;border-radius:8px}
+.amazon-cta h2{margin-top:0;color:var(--ak-navy)}
+.amazon-cta-actions{display:flex;flex-wrap:wrap;gap:10px}
+.amazon-cta .cta-secondary{background:#fff!important;color:var(--ak-navy)!important;border:1px solid var(--ak-navy)!important;text-decoration:none}
+.catalogue-cta .amazon-cta{max-width:none;margin:16px 0 0;padding:14px}
+@media(max-width:680px){.amazon-cta{margin:10px;padding:18px 16px}}

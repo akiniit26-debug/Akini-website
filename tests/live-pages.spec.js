@@ -483,3 +483,32 @@ test('merchant name and affiliate label are shown on product cards', async ({ pa
   await expect(page.locator('#siteNav a[data-category="Home"]')).toBeHidden();
   await expect(page.locator('#categoryNote')).toBeVisible();
 });
+
+test('Amazon Associates links carry the tracking tag and disclosure', async ({ page }) => {
+  const config = fs.readFileSync(path.join(__dirname, '../affiliate-config.js'), 'utf8');
+  expect(config).toContain("trackingId: 'akiniit26-21'");
+  for (const [file, sentence] of [
+    ['affiliate-disclosure.html', 'As an Amazon Associate, AKINI earns from qualifying purchases.'],
+    ['affiliate-disclosure-it.html', 'In qualità di Affiliato Amazon, AKINI riceve un guadagno dagli acquisti idonei.']
+  ]) {
+    const html = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+    expect(html, file).toContain(sentence);
+    expect(html, file).not.toMatch(/no active Amazon|non ci sono link attivi a prodotti Amazon/i);
+  }
+  for (const pathName of ['/index.html', '/index-it.html', '/dog-snuffle-mat-guide.html', '/dog-snuffle-mat-guide-it.html']) {
+    await page.goto(pathName, { waitUntil: 'domcontentloaded' });
+    const links = page.locator('a[data-amazon-search]');
+    expect(await links.count(), pathName).toBeGreaterThan(0);
+    for (const href of await links.evaluateAll(els => els.map(el => el.href))) {
+      const url = new URL(href);
+      expect(url.hostname).toBe('www.amazon.it');
+      expect(url.searchParams.get('tag')).toBe('akiniit26-21');
+    }
+    for (const rel of await links.evaluateAll(els => els.map(el => el.rel))) {
+      expect(rel).toContain('sponsored');
+      expect(rel).toContain('nofollow');
+      expect(rel).toContain('noopener');
+    }
+    await expect(page.locator('body')).toContainText(/Amazon Associate|Affiliato Amazon/);
+  }
+});
