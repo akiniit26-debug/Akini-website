@@ -251,6 +251,24 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
   const useProductVisual = (image, product) =>
     image && !/product-image-placeholder\.svg/i.test(String(image))
       ? String(image) : illustrationFor(product);
+  // AI-generated generic visuals (Amazon cards) are photorealistic but are
+  // not photos of the exact branded product, so they carry a small honest
+  // badge as well as illustrative alt text.
+  const isIllustrativeVisual = product =>
+    Boolean(product && (product.visual ||
+      /product-image-placeholder\.svg/i.test(String(product.image || ''))));
+  const ensureIllustrativeBadge = (imageEl, product) => {
+    const wrap = imageEl && imageEl.closest('.product-image');
+    if (!wrap) return;
+    let badge = wrap.querySelector('.illustrative-badge');
+    if (!isIllustrativeVisual(product)) { if (badge) badge.remove(); return; }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'illustrative-badge';
+      wrap.append(badge);
+    }
+    badge.textContent = lang === 'it' ? 'Immagine illustrativa' : 'Illustrative image';
+  };
 
   // After the catalogue loads: hide navigation categories that currently
   // have no products (they reappear automatically when products are added),
@@ -394,7 +412,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
             url: window.AKINI_AFFILIATES?.amazon?.productUrl
               ? window.AKINI_AFFILIATES.amazon.productUrl(asin)
               : 'https://www.amazon.it/dp/' + asin,
-            image: '/product-image-placeholder.svg',
+            image: item.visual || '/product-image-placeholder.svg',
             price: '',
             price_eur: ''
           });
@@ -468,8 +486,9 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const image = card.querySelector('.product-image img');
         if (image) {
           image.src = useProductVisual(product.image, product);
-          image.alt = product.image && !/product-image-placeholder\.svg/i.test(String(product.image))
-            ? name : name + ' — illustrative visual, not an actual product photo';
+          image.alt = isIllustrativeVisual(product)
+            ? name + ' — illustrative visual, not an actual product photo' : name;
+          ensureIllustrativeBadge(image, product);
           image.onerror = () => {
             image.onerror = null;
             image.src = illustrationFor(product);
@@ -564,8 +583,8 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         imageWrap.className = 'product-image';
         const img = document.createElement('img');
         img.src = useProductVisual(product.image, product);
-        img.alt = product.image && !/product-image-placeholder\.svg/i.test(String(product.image))
-          ? name : name + ' — illustrative visual, not an actual product photo';
+        img.alt = isIllustrativeVisual(product)
+          ? name + ' — illustrative visual, not an actual product photo' : name;
         img.loading = 'lazy';
         img.decoding = 'async';
         img.onerror = () => {
@@ -573,6 +592,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           img.src = illustrationFor(product);
         };
         imageWrap.append(img);
+        ensureIllustrativeBadge(img, product);
         imageLink.append(imageWrap);
         card.append(imageLink);
 

@@ -526,7 +526,11 @@ test('static Amazon.it selections join the catalogue without prices', async ({ p
     status: 200, contentType: 'application/json',
     body: JSON.stringify([{ id: 'feed-pet', name: 'Feed pet product', category: 'Pets', active: true, url: 'https://www.awin1.com/pclick.php?p=1&a=2&m=3', image: 'https://akini.eu/product-image-placeholder.svg', extra: { merchant: 'Robinsonpetshop IT', price_eur: 10, feed_checked_date: '2026-12-28', affiliate_network: 'Awin' } }])
   }));
-  await page.setContent('<html lang="en"><body><nav id="siteNav"><a data-category="Pets">Pets</a><a data-category="Home">Home</a><a data-category="Lifestyle">Lifestyle</a></nav><label id="merchantFilterWrap" hidden><select id="merchantFilter"></select></label><p id="categoryNote" hidden></p><div id="productGrid"></div></body></html>');
+  await page.route('https://akini.eu/assets/amazon-visuals/*.svg', route => {
+    const file = path.join(__dirname, '..', new URL(route.request().url()).pathname);
+    return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: fs.readFileSync(file) });
+  });
+  await page.setContent('<html lang="en"><head><base href="https://akini.eu/"></head><body><nav id="siteNav"><a data-category="Pets">Pets</a><a data-category="Home">Home</a><a data-category="Lifestyle">Lifestyle</a></nav><label id="merchantFilterWrap" hidden><select id="merchantFilter"></select></label><p id="categoryNote" hidden></p><div id="productGrid"></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../affiliate-config.js') });
   await page.addScriptTag({ path: path.join(__dirname, '../amazon-products.js') });
@@ -548,7 +552,8 @@ test('static Amazon.it selections join the catalogue without prices', async ({ p
     // Every Amazon card shows a rendered AKINI illustrative visual
     // (Amazon product photos must not be copied without the API).
     const img = card.locator('.product-image img');
-    expect(await img.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    expect(await img.getAttribute('src')).toMatch(/^assets\/amazon-visuals\/[a-z0-9-]+\.svg$/);
+    await expect(card.locator('.illustrative-badge')).toHaveText('Illustrative image');
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
     expect(await img.getAttribute('alt')).toContain('illustrative visual');
