@@ -356,23 +356,47 @@ test('admin product form accepts price and review count without ratings', async 
 });
 
 
-test('storefront never displays historical price_snapshot values as current prices', async ({ page }) => {
+test('storefront shows feed prices with checked date and hides non-API Amazon prices', async ({ page }) => {
   const retailerUrl = 'https://www.awin1.com/pclick.php?p=44850679913&a=3177624&m=15892';
-  const recent = new Date().toISOString();
   await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
     status: 200, contentType: 'application/json',
     body: JSON.stringify([
-      { id: 'old-price', name: 'Old price product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { price: '€13.93', price_checked_at: '2026-12-10', price_source: 'Historical retailer page snapshot', live_price_matched: false, affiliate_network: 'Awin' } },
-      { id: 'fresh-price', name: 'Fresh price product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { price: '€12.99', live_check_date: recent, price_source: 'Awin product datafeed 55253', live_price_matched: true, affiliate_network: 'Awin' } }
+      { id: 'feed-price', name: 'Feed price product', category: 'Pets', active: true, url: retailerUrl, image: 'https://akini.eu/product-image-placeholder.svg', extra: { merchant: 'Robinsonpetshop IT', price: '€13.93', price_eur: 13.93, feed_checked_date: '2026-12-28', price_source: 'Awin Data Feed 55253; refreshed 2026-12-28', affiliate_network: 'Awin' } },
+      { id: 'amazon-price', name: 'Amazon price product', category: 'Pets', active: true, url: 'https://www.amazon.it/dp/B000000000', image: 'https://akini.eu/product-image-placeholder.svg', extra: { merchant: 'Amazon.it', price: '€12.99', price_eur: 12.99, price_checked_at: '2026-12-28', price_source: 'Manual snapshot', affiliate_network: 'Amazon Associates' } }
     ])
   }));
-  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="old-price"><div class="product-info"><h3>Old price product</h3></div></article><article class="product" data-product-id="fresh-price"><div class="product-info"><h3>Fresh price product</h3></div></article></div></body></html>');
+  await page.setContent('<html lang="en"><body><div id="productGrid"><article class="product" data-product-id="feed-price"><div class="product-info"><h3>Feed price product</h3></div></article><article class="product" data-product-id="amazon-price"><div class="product-info"><h3>Amazon price product</h3></div></article></div></body></html>');
   await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
   await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
-  await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveText('Check current price at retailer');
-  await expect(page.locator('[data-product-id="old-price"] .product-price')).toHaveAttribute('data-verified', 'false');
-  await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toContainText('€12.99');
-  await expect(page.locator('[data-product-id="fresh-price"] .product-price')).toHaveAttribute('data-verified', 'true');
+  const feedPrice = page.locator('[data-product-id="feed-price"] .product-price');
+  await expect(feedPrice).toContainText('€13.93');
+  await expect(feedPrice).toContainText('Price checked 28 Dec 2026');
+  await expect(feedPrice).toContainText('final price at retailer');
+  await expect(page.locator('[data-product-id="feed-price"]')).toHaveAttribute('data-price', '13.93');
+  await expect(page.locator('[data-product-id="amazon-price"] .product-price')).toHaveText('Check current price at Amazon.it');
+  await expect(page.locator('[data-product-id="amazon-price"]')).toHaveAttribute('data-price', '');
+});
+
+test('multi-merchant offers are compared cheapest-first with merchant filter', async ({ page }) => {
+  await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([
+      { id: 'offer-a', name: 'Shared product', category: 'Pets', active: true, url: 'https://www.awin1.com/pclick.php?p=1&a=2&m=3', image: 'https://akini.eu/product-image-placeholder.svg', extra: { merchant: 'Robinsonpetshop IT', ean: '1234567890123', price_eur: 20, feed_checked_date: '2026-12-28', affiliate_network: 'Awin' } },
+      { id: 'offer-b', name: 'Shared product', category: 'Pets', active: true, url: 'https://www.awin1.com/pclick.php?p=4&a=2&m=5', image: 'https://akini.eu/product-image-placeholder.svg', extra: { merchant: 'zooplus IT', ean: '1234567890123', price_eur: 17.5, feed_checked_date: '2026-12-30', affiliate_network: 'Awin' } }
+    ])
+  }));
+  await page.setContent('<html lang="en"><body><label id="merchantFilterWrap" hidden><select id="merchantFilter"></select></label><div id="productGrid"></div></body></html>');
+  await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
+  await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
+  const cards = page.locator('#productGrid .product');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first().locator('.product-price')).toContainText('€17.50');
+  await expect(cards.first().locator('a.visit')).toHaveText('Shop at zooplus IT');
+  await expect(cards.first().locator('.offer-list li')).toHaveCount(2);
+  await expect(cards.first().locator('.offer-list li').first()).toContainText('zooplus IT');
+  await expect(cards.first().locator('.best-price')).toHaveText('Best price');
+  await expect(page.locator('#merchantFilterWrap')).toBeVisible();
+  await expect(page.locator('#merchantFilter option')).toHaveCount(3);
 });
 
 test('storefront keeps retailer quality scores and only shows verified customer review counts', async ({ page }) => {
@@ -454,7 +478,7 @@ test('merchant name and affiliate label are shown on product cards', async ({ pa
   await expect(card.locator('h3')).toHaveText('Merchant product');
   await expect(card.locator('.product-price')).toHaveText('Check current price at Robinsonpetshop IT');
   await expect(card.locator('a.visit')).toHaveText('Shop at Robinsonpetshop IT');
-  await expect(card.locator('.affiliate-label')).toHaveText('Affiliate link · Paid link');
+  await expect(card.locator('.affiliate-label')).toHaveText('Affiliate link · Paid link · Awin');
   await expect(card.locator('.rating-line')).toHaveText('Robinsonpetshop IT quality/value index: ★ 5/5');
   await expect(page.locator('#siteNav a[data-category="Home"]')).toBeHidden();
   await expect(page.locator('#categoryNote')).toBeVisible();

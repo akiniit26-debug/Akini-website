@@ -273,11 +273,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <nav class="nav category-nav" id="siteNav" aria-label="Product categories and guides"><a class="category-nav-link pets-link" href="#products" data-category="Pets"><span aria-hidden="true">🐾</span> Pets</a><a class="category-nav-link home-link" href="#products" data-category="Home"><span aria-hidden="true">⌂</span> Home</a><a class="category-nav-link lifestyle-link" href="#products" data-category="Lifestyle"><span aria-hidden="true">◇</span> Lifestyle</a><a class="category-nav-link guides-link" href="guides.html"><span aria-hidden="true">📖</span> Buying Guides</a></nav>
 <main id="mainContent">
 <section class="home-intro"><h1>Pet, home and lifestyle finds — checked before you buy</h1><p>AKINI is an independent product-discovery catalogue. Browse selected products and practical buying guides, then complete your purchase on the retailer’s website. Product links are affiliate links: AKINI may earn a commission at no extra cost to you, while the retailer handles checkout, shipping and returns.</p><p class="home-intro-actions"><a class="cta" href="#products">Browse products</a> <a class="cta cta-secondary" href="guides.html">Read buying guides</a></p></section>
-<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><p class="category-note" id="categoryNote" hidden></p><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">0 products</span><label>Sort by <select id="sortProducts" aria-label="Sort by"><option value="featured">Featured</option><option value="price-low" disabled>Price: low to high</option><option value="price-high" disabled>Price: high to low</option><option value="rating">Retailer index: high to low</option></select></label></div><p class="price-sort-note" id="priceSortNote">Prices are confirmed on the retailer’s website, so price sorting is available only when a verified current price is shown.</p>
+<section class="products" id="products"><h2 class="section-title">Selected Product Recommendations</h2><p class="category-note" id="categoryNote" hidden></p><div class="catalog-toolbar"><span id="resultCount" aria-live="polite">0 products</span><label>Sort by <select id="sortProducts" aria-label="Sort by"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Retailer index: high to low</option></select></label><label id="merchantFilterWrap" hidden>Retailer <select id="merchantFilter" aria-label="Retailer"><option value="">All retailers</option></select></label></div><p class="price-sort-note" id="priceSortNote">Prices come from the retailer feed and show the date they were checked. The final price is confirmed on the retailer’s website before you buy.</p>
 <div class="product-grid" id="productGrid">
 
 </div><p class="empty" id="empty">No products match your search or category yet. Try a different search.</p></section>
-<p class="disclosure" id="affiliate-note"><strong>Transparency:</strong> AKINI is an independent product-discovery website and the product links on this page are live affiliate links (currently to Robinsonpetshop IT via Awin). If you buy through one, AKINI may earn a commission at no extra cost to you. Prices, availability and retailer terms are confirmed on the retailer’s website; AKINI does not sell products, accept payments, or handle orders, shipping or returns. Any quality/value index shown on a card is supplied by the retailer — it is not an AKINI test result or a customer rating. <a href="affiliate-disclosure.html">Affiliate Disclosure</a> · <a href="editorial-policy.html">How we prepare our guides</a>.</p>
+<p class="disclosure" id="affiliate-note"><strong>Transparency:</strong> AKINI is an independent product-discovery website and the product links on this page are live affiliate links to participating retailers (currently Robinsonpetshop IT via Awin). If you buy through one, AKINI may earn a commission at no extra cost to you. Prices shown come from the retailer feed with their checked date; the final price, availability and retailer terms are confirmed on the retailer’s website; AKINI does not sell products, accept payments, or handle orders, shipping or returns. Any quality/value index shown on a card is supplied by the retailer — it is not an AKINI test result or a customer rating. <a href="affiliate-disclosure.html">Affiliate Disclosure</a> · <a href="editorial-policy.html">How we prepare our guides</a>.</p>
 <section class="benefits"><div><b>🚚</b>Shipping<small>Retailer terms apply</small></div><div><b>🛡</b>Checkout<small>On retailer websites</small></div><div><b>🎧</b>Contact AKINI<small>Questions and feedback</small></div><div><b>↻</b>Returns<small>Retailer policies apply</small></div></section>
 
 </main>
@@ -504,7 +504,9 @@ function updateProducts() {
     const speciesText = ((card.dataset.species || '') + ' ' + (card.dataset.subcategory || '')).toLowerCase();
     const categoryMatch = (active === 'All' || active === 'Tutti' || (active === 'Cats' ? speciesText.includes('cat') : (active === 'Dogs' ? speciesText.includes('dog') : card.dataset.category === active)));
     const searchable = [card.dataset.name, card.querySelector('h3')?.textContent, card.querySelector('.product-info > p')?.textContent].filter(Boolean).join(' ').toLowerCase();
-    const show = categoryMatch && searchable.includes(q);
+    const merchantSel = document.getElementById('merchantFilter');
+    const merchantMatch = !merchantSel || !merchantSel.value || card.dataset.merchant === merchantSel.value || (card.dataset.merchants || '').split('|').includes(merchantSel.value);
+    const show = categoryMatch && merchantMatch && searchable.includes(q);
     card.hidden = !show;
     if (show) count++;
   });
@@ -555,10 +557,10 @@ function applyProductSort() {
     const match = raw.match(/★\s*(\d+(?:[.,]\d+)?)/);
     return match ? Number(match[1].replace(',', '.')) : -1;
   };
-  // Only verified, currently displayed prices take part in price sorting;
+  // Displayed feed prices take part in price sorting;
   // products without one always sort last, in both directions.
   const priceOf = card => {
-    const n = Number(String(card.dataset.verifiedPrice || '').replace(',', '.'));
+    const n = Number(String(card.dataset.price || '').replace(',', '.'));
     return Number.isFinite(n) && n > 0 ? n : null;
   };
   const byPrice = direction => (a, b) => {
@@ -576,6 +578,8 @@ function applyProductSort() {
   ordered.forEach(card => document.getElementById('productGrid').append(card));
 }
 if (sortProducts) sortProducts.addEventListener('change', applyProductSort);
+const merchantFilterEl = document.getElementById('merchantFilter');
+if (merchantFilterEl) merchantFilterEl.addEventListener('change', updateProducts);
 
 
 function updateWishlistButtons() {
@@ -635,7 +639,7 @@ applyProductSort();
 updateProducts();
 </script>
 <script src="/language-config.js?v=20270101"></script><script src="/language-picker-fallback.js"></script>
-<script src="/product-language.js?v=20270101-trust-fixes" defer></script>
+<script src="/product-language.js?v=20270101-prices" defer></script>
 
 
 

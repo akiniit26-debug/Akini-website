@@ -12,9 +12,18 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-FEED_ID = "55253"
-MERCHANT_ID = "15892"
-PUBLISHER_ID = "3177624"
+# Defaults are the current Robinsonpetshop IT programme. Override via env to
+# reuse this importer for another Awin merchant/feed (multi-affiliate):
+# AWIN_FEED_ID, AWIN_MERCHANT_ID, AWIN_PUBLISHER_ID, AWIN_MERCHANT_NAME,
+# AWIN_DEFAULT_CATEGORY, AWIN_IMAGE_HOSTS (comma-separated), AWIN_ID_PREFIX.
+FEED_ID = os.environ.get("AWIN_FEED_ID", "55253")
+MERCHANT_ID = os.environ.get("AWIN_MERCHANT_ID", "15892")
+PUBLISHER_ID = os.environ.get("AWIN_PUBLISHER_ID", "3177624")
+MERCHANT_NAME = os.environ.get("AWIN_MERCHANT_NAME", "Robinsonpetshop IT")
+DEFAULT_CATEGORY = os.environ.get("AWIN_DEFAULT_CATEGORY", "Pets")
+IMAGE_HOSTS = {h.strip().lower() for h in os.environ.get(
+    "AWIN_IMAGE_HOSTS", "media.robinsonpetshop.it").split(",") if h.strip()}
+ID_PREFIX = os.environ.get("AWIN_ID_PREFIX", "robinson")
 PLACEHOLDER = "https://akini.eu/product-image-placeholder.svg"
 BATCH_SIZE = 100
 
@@ -179,7 +188,7 @@ def main():
                 continue
         name = clean(old.get("name")) or name_it
         brand = clean(row.get("brand_name")) or old.get("brand")
-        category = clean(old.get("category")) or "Pets"
+        category = clean(old.get("category")) or DEFAULT_CATEGORY
         deep_link = clean(row.get("aw_deep_link")) or clean(row.get("merchant_deep_link"))
         if not deep_link:
             deep_link = f"https://www.awin1.com/pclick.php?p={urllib.parse.quote(awid)}&a={PUBLISHER_ID}&m={MERCHANT_ID}"
@@ -197,7 +206,7 @@ def main():
                 image_host = image_parts.hostname.lower()
         except ValueError:
             image_host = ""
-        approved_image_hosts = {"media.robinsonpetshop.it"}
+        approved_image_hosts = IMAGE_HOSTS
         feed_image = image_url if image_host in approved_image_hosts else ""
         old_image = clean(old.get("image"))
         product_image = feed_image or (old_image if old_image and old_image != PLACEHOLDER else PLACEHOLDER)
@@ -206,9 +215,10 @@ def main():
             "affiliate_network": "Awin",
             "feed_id": FEED_ID,
             "merchant_id": MERCHANT_ID,
-            "merchant": "Robinsonpetshop IT",
+            "merchant": MERCHANT_NAME,
             "awin_product_id": awid,
             "merchant_product_id": clean(row.get("merchant_product_id")) or old_extra.get("merchant_product_id"),
+            "ean": first_value(row, ["ean", "EAN", "product_ean"]) or old_extra.get("ean"),
             "feed_last_updated": now,
             "feed_checked_date": now[:10],
             "feed_product_name_it": name_it,
@@ -217,7 +227,7 @@ def main():
             "currency": "EUR",
             "price_source": f"Awin Data Feed {FEED_ID}",
             "live_status": clean(row.get("stock_status")) or old_extra.get("live_status"),
-            "image_source": "Awin Robinsonpetshop approved product Data Feed image" if feed_image else "AKINI-created original SVG placeholder; no approved feed image URL found",
+            "image_source": f"Awin {MERCHANT_NAME} approved product Data Feed image" if feed_image else "AKINI-created original SVG placeholder; no approved feed image URL found",
             "image_license_status": "awin_approved_datafeed_asset" if feed_image else "placeholder_only_original_akini_asset",
             "image_permission_basis": "Awin guidance permits use of advertiser product images supplied in the approved Data Feed" if feed_image else "Original AKINI-created SVG placeholder; no third-party product image used",
             "image_verified_at": now[:10] if feed_image else old_extra.get("image_verified_at"),
@@ -232,7 +242,7 @@ def main():
             extra["price_eur"] = price
             extra["price"] = f"€{price:.2f}"
         product = {
-            "id": old.get("id") or f"robinson-{awid}",
+            "id": old.get("id") or f"{ID_PREFIX}-{awid}",
             "name": name,
             "name_it": name_it,
             "category": category,
@@ -261,7 +271,7 @@ def main():
     for start in range(0, len(payload), BATCH_SIZE):
         batch = payload[start:start + BATCH_SIZE]
         for item in batch:
-            if item["id"].startswith("robinson-") and item["id"].removeprefix("robinson-") not in existing:
+            if item["id"].startswith(ID_PREFIX + "-") and item["id"].removeprefix(ID_PREFIX + "-") not in existing:
                 inserted += 1
             else:
                 updated += 1

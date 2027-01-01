@@ -151,3 +151,8 @@ main .status{border-radius:5px!important}
 .catalogue-cta .cta{display:inline-block;margin:4px 8px 4px 0;text-decoration:none}
 #akini-consent-settings{position:static!important;margin:14px 0 0;box-shadow:none!important}
 @media(max-width:680px){.home-intro{margin:10px;padding:20px 16px}.home-intro p{font-size:15px}.subpage-nav{padding:10px 12px 0}}
+.product-price .price-checked{display:block;font-size:11px;font-weight:600;color:var(--ak-muted);margin-top:2px}
+.offer-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:13px}
+.offer-list a{color:var(--ak-orange-dark);font-weight:700;text-decoration:none}
+.offer-list a:hover{text-decoration:underline}
+.offer-list .best-price{background:#e7f4e4;color:#27632a;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}

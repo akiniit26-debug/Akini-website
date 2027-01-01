@@ -22,6 +22,125 @@
     return lang === 'it' ? 'Acquista su ' + merchant : 'Shop at ' + merchant;
   };
   const affiliateLabel = lang === 'it' ? 'Link affiliato · Link a pagamento' : 'Affiliate link · Paid link';
+  const networkOf = product => String(product.affiliate_network || product.network || '').trim();
+  // --- Prices -------------------------------------------------------------
+  // Prices come from the retailer/affiliate data feed and are always shown
+  // with the date they were checked, so shoppers can compare before
+  // clicking; the retailer page confirms the final price. The one
+  // exception is Amazon: its Associates rules only allow showing a price
+  // obtained through the Creators/PA API and refreshed within 24 hours.
+  const numericPrice = product => {
+    const raw = String(product?.price_eur ?? product?.price ?? '').trim();
+    if (!raw) return null;
+    const value = Number(raw.replace(/[^\d,.-]/g, '').replace(',', '.'));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  };
+  const formatPrice = (value, currency) => {
+    try {
+      return new Intl.NumberFormat(lang === 'it' ? 'it-IT' : 'en-GB',
+        { style: 'currency', currency: currency || 'EUR' }).format(value);
+    } catch { return '€' + value.toFixed(2); }
+  };
+  const priceCheckedAt = product =>
+    product?.feed_last_updated || product?.feed_checked_date ||
+    product?.price_checked_at || product?.metadata_checked_at || product?.live_check_date || '';
+  const isAmazonOffer = offer =>
+    /amazon\.(?:it|com|co\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\.to/i.test(String(offer?.url || '')) ||
+    /^amazon\b/i.test(String(offer?.merchant || ''));
+  const canDisplayPrice = offer => {
+    if (numericPrice(offer) === null) return false;
+    if (!isAmazonOffer(offer)) return true;
+    const source = String(offer.price_source || offer.metadata_source || '');
+    if (!/creators api|pa[-\s]?api|product advertising api/i.test(source)) return false;
+    const checkedAt = Date.parse(priceCheckedAt(offer));
+    const age = Date.now() - checkedAt;
+    return Number.isFinite(checkedAt) && age >= 0 && age <= 24 * 60 * 60 * 1000;
+  };
+  // A product may carry several retailer offers (extra.offers); otherwise it
+  // is a single offer. Offers are sorted cheapest-first for display.
+  const offersOf = product => {
+    const raw = Array.isArray(product.offers) && product.offers.length
+      ? product.offers
+      : [{ merchant: merchantOf(product), url: product.url, price: product.price,
+           price_eur: product.price_eur, currency: product.currency,
+           affiliate_network: networkOf(product), price_source: product.price_source,
+           feed_last_updated: product.feed_last_updated, feed_checked_date: product.feed_checked_date,
+           price_checked_at: product.price_checked_at, metadata_checked_at: product.metadata_checked_at,
+           live_check_date: product.live_check_date }];
+    return raw.map(offer => ({ ...offer, merchant: String(offer.merchant || offer.retailer || '').trim() }))
+      .sort((a, b) => {
+        const pa = canDisplayPrice(a) ? numericPrice(a) : null;
+        const pb = canDisplayPrice(b) ? numericPrice(b) : null;
+        if (pa === null && pb === null) return 0;
+        if (pa === null) return 1;
+        if (pb === null) return -1;
+        return pa - pb;
+      });
+  };
+  const bestOffer = product => offersOf(product).find(offer => canDisplayPrice(offer)) || offersOf(product)[0];
+  const formatPriceDate = value => {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const date = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(raw);
+    return Number.isNaN(date.getTime()) ? raw
+      : date.toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+  // Fill a card's price element and dataset used by price sorting.
+  const renderPrice = (priceEl, card, product) => {
+    const offer = bestOffer(product);
+    // The main shopping button always leads to the cheapest shown offer.
+    if (offer?.merchant) product.merchant = offer.merchant;
+    if (offer?.url) product.url = offer.url;
+    const shown = offer && canDisplayPrice(offer);
+    priceEl.dataset.verified = String(Boolean(shown));
+    if (shown) {
+      priceEl.textContent = formatPrice(numericPrice(offer), offer.currency || product.currency);
+      const checked = formatPriceDate(priceCheckedAt(offer));
+      const stamp = document.createElement('small');
+      stamp.className = 'price-checked';
+      stamp.textContent = lang === 'it'
+        ? ' · Prezzo controllato' + (checked ? ' il ' + checked : '') + ' · prezzo finale sul sito del rivenditore'
+        : ' · Price checked' + (checked ? ' ' + checked : '') + ' · final price at retailer';
+      priceEl.append(stamp);
+      card.dataset.price = String(numericPrice(offer));
+    } else {
+      priceEl.textContent = priceText(product);
+      card.dataset.price = '';
+    }
+    card.dataset.verifiedPrice = card.dataset.price;
+    card.dataset.merchant = merchantOf(product) || offer?.merchant || '';
+    card.dataset.merchants = offersOf(product).map(o => o.merchant).filter(Boolean).join('|');
+    return offer;
+  };
+  // When several retailers sell the same product, list every offer with the
+  // cheapest first so shoppers can compare in one place.
+  const renderOffers = (info, product) => {
+    info.querySelectorAll('.offer-list').forEach(node => node.remove());
+    const offers = offersOf(product);
+    if (offers.length < 2) return;
+    const list = document.createElement('ul');
+    list.className = 'offer-list';
+    offers.forEach((offer, index) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = offer.url || product.url;
+      link.target = '_blank';
+      link.rel = 'sponsored nofollow noopener';
+      const price = canDisplayPrice(offer) ? formatPrice(numericPrice(offer), offer.currency || product.currency) : priceText(offer);
+      link.textContent = (offer.merchant || (lang === 'it' ? 'Rivenditore' : 'Retailer')) + ' — ' + price;
+      item.append(link);
+      if (index === 0 && canDisplayPrice(offer)) {
+        const badge = document.createElement('small');
+        badge.className = 'best-price';
+        badge.textContent = lang === 'it' ? 'Prezzo migliore' : 'Best price';
+        item.append(' ', badge);
+      }
+      list.append(item);
+    });
+    const actions = info.querySelector('.product-actions');
+    if (actions) actions.before(list); else info.append(list);
+  };
   const reviewText = product => {
     const raw = String(product.review_count ?? '').trim();
     const count = Number(raw);
@@ -119,13 +238,32 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
     });
     const sort = document.getElementById('sortProducts');
     if (sort) {
-      const verifiedPrices = [...grid.querySelectorAll('.product')].filter(card => card.dataset.verifiedPrice).length;
+      const shownPrices = [...grid.querySelectorAll('.product')].filter(card => card.dataset.price).length;
       sort.querySelectorAll('option[value="price-low"], option[value="price-high"]').forEach(option => {
-        option.disabled = verifiedPrices === 0;
+        option.disabled = shownPrices === 0;
       });
-      if (verifiedPrices === 0 && (sort.value === 'price-low' || sort.value === 'price-high')) sort.value = 'featured';
-      const note = document.getElementById('priceSortNote');
-      if (note) note.hidden = verifiedPrices !== 0;
+      if (shownPrices === 0 && (sort.value === 'price-low' || sort.value === 'price-high')) sort.value = 'featured';
+    }
+    // Merchant filter appears once more than one retailer is in the catalogue.
+    const merchantFilter = document.getElementById('merchantFilter');
+    if (merchantFilter) {
+      const merchants = [...new Set(products.flatMap(product =>
+        offersOf(product).map(offer => offer.merchant).filter(Boolean)))].sort();
+      const current = merchantFilter.value;
+      merchantFilter.replaceChildren();
+      const all = document.createElement('option');
+      all.value = '';
+      all.textContent = lang === 'it' ? 'Tutti i rivenditori' : 'All retailers';
+      merchantFilter.append(all);
+      merchants.forEach(merchant => {
+        const option = document.createElement('option');
+        option.value = merchant;
+        option.textContent = merchant;
+        merchantFilter.append(option);
+      });
+      if (merchants.includes(current)) merchantFilter.value = current;
+      const wrap = document.getElementById('merchantFilterWrap');
+      if (wrap) wrap.hidden = merchants.length < 2;
     }
     const note = document.getElementById('categoryNote');
     if (note) {
@@ -140,12 +278,16 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       }
     }
   };
-  const addAffiliateLabel = info => {
-    if (!info || info.querySelector('.affiliate-label')) return;
-    const label = document.createElement('small');
-    label.className = 'affiliate-label';
-    label.textContent = affiliateLabel;
-    info.append(label);
+  const addAffiliateLabel = (info, product) => {
+    if (!info) return;
+    let label = info.querySelector('.affiliate-label');
+    if (!label) {
+      label = document.createElement('small');
+      label.className = 'affiliate-label';
+      info.append(label);
+    }
+    const network = product ? networkOf(product) : '';
+    label.textContent = affiliateLabel + (network ? ' · ' + network : '');
   };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const render = async () => {
@@ -178,19 +320,34 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         await wait([700, 1400, 2800][attempt]);
       }
       if (!rows) throw lastError || new Error('Catalogue could not be loaded.');
-      const products = rows
+      const catalogueRows = rows
         .map(row => ({ ...row, ...(row.extra || {}) }))
-        .filter(product => product.active !== false &&
-          !/amazon\.(?:it|com|co\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\.to/i.test(String(product.url || '')));
+        .filter(product => product.active !== false);
+      // The same product sold by several retailers (matched by EAN/ASIN)
+      // becomes one card with every offer listed, cheapest first. Rows
+      // without a shared identifier stay separate, so variants never merge.
+      const grouped = new Map();
+      const products = [];
+      catalogueRows.forEach(product => {
+        const key = String(product.ean || product.asin || '').trim().toUpperCase();
+        if (!key) { products.push(product); return; }
+        if (!grouped.has(key)) { grouped.set(key, product); products.push(product); return; }
+        const primary = grouped.get(key);
+        const offers = [...offersOf(primary), ...offersOf(product)];
+        primary.offers = offers;
+        const best = offers.find(offer => canDisplayPrice(offer));
+        if (best) {
+          primary.merchant = best.merchant || primary.merchant;
+          primary.url = best.url || primary.url;
+          primary.price = best.price; primary.price_eur = best.price_eur;
+        }
+      });
 
-      // Remove old server-rendered Amazon cards as well: the HTML fallback may
-      // contain products that are no longer active in Supabase.
+      // Remove server-rendered cards for products no longer active in
+      // Supabase: the HTML fallback may contain stale products.
       const allowedIds = new Set(products.map(product => String(product.id)));
       grid.querySelectorAll('.product').forEach(card => {
-        const id = String(card.dataset.productId || '');
-        const href = card.querySelector('a.visit, a.price-check, a.image-shop-link')?.getAttribute('href') || '';
-        const isAmazonLink = /amazon\.(?:it|com|co\.uk|de|fr|es|nl|se|pl|be|ie)|amzn\.to/i.test(href);
-        if (!allowedIds.has(id) || isAmazonLink) card.remove();
+        if (!allowedIds.has(String(card.dataset.productId || ''))) card.remove();
       });
       const emptyNote = grid.querySelector('.catalog-empty');
       if (emptyNote) emptyNote.remove();
@@ -210,50 +367,6 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         syncCatalogueChrome([]);
         return;
       }
-      // Awin prices come from the approved advertiser feed. Accept a dated
-      // feed price for today or the previous calendar day, and show its date;
-      // timestamped feed/API prices must be no more than 36 hours old.
-      const isApprovedFeedSource = product => {
-        const source = String(product.price_source || product.metadata_source || '');
-        return /awin\b.*\bdata[\s-]?feed\b|official retailer feed/i.test(source);
-      };
-      const hasCurrentPrice = product => {
-        const source = String(product.price_source || product.metadata_source || '');
-        const verifiedSource = /awin\b.*\bdata[\s-]?feed\b|official retailer feed|retailer API|merchant API/i.test(source);
-        const rawPrice = String(product.price ?? product.price_eur ?? '').trim();
-        const numericPrice = Number(rawPrice.replace(/[^\d,.-]/g, '').replace(',', '.'));
-        const hasPrice = Boolean(rawPrice) && Number.isFinite(numericPrice) && numericPrice > 0;
-        const feedUpdatedAt = String(product.feed_last_updated || product.feed_checked_date || '').trim();
-        let recentFeed = false;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(feedUpdatedAt)) {
-          const [year, month, day] = feedUpdatedAt.split('-').map(Number);
-          const checkedDay = Date.UTC(year, month - 1, day);
-          const today = new Date();
-          const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-          const ageDays = Math.round((todayDay - checkedDay) / 86400000);
-          recentFeed = ageDays >= 0 && ageDays <= 1;
-        } else if (feedUpdatedAt) {
-          const checkedAt = Date.parse(feedUpdatedAt);
-          const age = Date.now() - checkedAt;
-          recentFeed = Number.isFinite(checkedAt) && age >= 0 && age <= 36 * 60 * 60 * 1000;
-        }
-        const checkedAt = Date.parse(product.price_checked_at || product.metadata_checked_at || product.live_check_date || '');
-        const age = Date.now() - checkedAt;
-        const recentTimestamp = Number.isFinite(checkedAt) && age >= 0 && age <= 24 * 60 * 60 * 1000;
-        const approvedFeedPrice = isApprovedFeedSource(product) && recentFeed;
-        const verifiedLivePrice = verifiedSource && product.live_price_matched === true && recentTimestamp;
-        return hasPrice && (approvedFeedPrice || verifiedLivePrice);
-      };
-      const formatPriceUpdatedDate = value => {
-        const raw = String(value || '').trim();
-        const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        const date = match
-          ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-          : new Date(raw);
-        return Number.isNaN(date.getTime())
-          ? raw
-          : date.toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      };
       const byId = new Map(products.map(product => [String(product.id), product]));
       const cards = [...grid.querySelectorAll('.product')];
       let updated = 0;
@@ -312,20 +425,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
           price.className = 'product-price';
           heading.insertAdjacentElement('afterend', price);
         }
-        const currentPrice = hasCurrentPrice(product);
-        price.dataset.verified = String(currentPrice);
-        price.textContent = currentPrice ? String(product.price) : priceText(product);
-        card.dataset.verifiedPrice = currentPrice ? String(product.price_eur ?? product.price ?? '') : '';
-        const priceUpdatedAt = product.feed_last_updated || product.feed_checked_date ||
-          product.price_checked_at || product.metadata_checked_at || product.live_check_date;
-        if (currentPrice && priceUpdatedAt) {
-          const stamp = document.createElement('small');
-          const feedLabel = isApprovedFeedSource(product)
-            ? (lang === 'it' ? ' · Feed aggiornato ' : ' · Feed updated ')
-            : ' · ';
-          stamp.textContent = feedLabel + formatPriceUpdatedDate(priceUpdatedAt);
-          price.append(stamp);
-        }
+        renderPrice(price, card, product);
         info.querySelectorAll('.rating-line, .review-link, .review-count').forEach(node => node.remove());
         const retailerRating = ratingText(product);
         if (retailerRating) {
@@ -364,7 +464,8 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         });
         const visit = card.querySelector('a.visit');
         if (visit) visit.textContent = visitText(product);
-        addAffiliateLabel(info);
+        renderOffers(info, product);
+        addAffiliateLabel(info, product);
         const imageLink = card.querySelector('a.image-shop-link');
         if (imageLink) {
           imageLink.href = product.url;
@@ -426,20 +527,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
 
         const price = document.createElement('div');
         price.className = 'product-price';
-        const currentPrice = hasCurrentPrice(product);
-        price.dataset.verified = String(currentPrice);
-        price.textContent = currentPrice ? String(product.price) : priceText(product);
-        card.dataset.verifiedPrice = currentPrice ? String(product.price_eur ?? product.price ?? '') : '';
-        const priceUpdatedAt = product.feed_last_updated || product.feed_checked_date ||
-          product.price_checked_at || product.metadata_checked_at || product.live_check_date;
-        if (currentPrice && priceUpdatedAt) {
-          const stamp = document.createElement('small');
-          const feedLabel = isApprovedFeedSource(product)
-            ? (lang === 'it' ? ' · Feed aggiornato ' : ' · Feed updated ')
-            : ' · ';
-          stamp.textContent = feedLabel + formatPriceUpdatedDate(priceUpdatedAt);
-          price.append(stamp);
-        }
+        renderPrice(price, card, product);
         info.append(price);
         const retailerRating = ratingText(product);
         if (retailerRating) {
@@ -472,7 +560,8 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         visit.textContent = visitText(product);
         actions.append(visit);
         info.append(actions);
-        addAffiliateLabel(info);
+        renderOffers(info, product);
+        addAffiliateLabel(info, product);
         card.append(info);
         grid.append(card);
         updated++;
