@@ -308,7 +308,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
     const counts = {};
     products.forEach(product => { counts[product.category] = (counts[product.category] || 0) + 1; });
     document.querySelectorAll('#siteNav a[data-category]').forEach(link => {
-      const empty = !counts[link.dataset.category];
+      const empty = link.dataset.category === 'All' ? products.length === 0 : !counts[link.dataset.category];
       link.hidden = empty;
       if (empty) link.setAttribute('aria-hidden', 'true'); else link.removeAttribute('aria-hidden');
     });

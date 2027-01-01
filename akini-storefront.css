@@ -279,3 +279,25 @@ body{background:var(--ak-bg)!important;font-family:-apple-system,BlinkMacSystemF
 .guide-card p{font-size:14px;color:#52657c;margin:0}
 @media(max-width:900px){.guide-card-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.guide-card-grid{grid-template-columns:1fr}}
+
+/* Prominent homepage category tiles (All / Pets / Home / Lifestyle) */
+.mobile-menu-toggle{display:none!important}
+.nav.category-nav{position:static!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px clamp(12px,3vw,42px) 4px}
+.nav.category-nav a.category-nav-link{flex-direction:column;gap:2px;min-height:82px;padding:12px 8px;border-radius:14px!important;text-align:center}
+.nav.category-nav a.category-nav-link .cat-ico{font-size:30px;line-height:1.1}
+.nav.category-nav a.category-nav-link .cat-label{font-size:16px;font-weight:800;color:inherit!important}
+.nav.category-nav a.category-nav-link .cat-count{font-size:12px;font-weight:600;opacity:.85;min-height:15px}
+.nav.category-nav a.category-nav-link.all-link{background:#fff!important;color:var(--ak-navy)!important;border-color:var(--ak-line)!important}
+.nav.category-nav a.category-nav-link.active{outline:3px solid var(--ak-orange);outline-offset:2px;box-shadow:0 6px 18px #14213d26!important}
+.nav.category-nav a.category-nav-link.guides-link{grid-column:1/-1;flex-direction:row;min-height:38px;padding:7px 12px;background:transparent!important;color:var(--ak-navy)!important;border-color:transparent!important;font-size:14px}
+@media(max-width:680px){
+ .nav.category-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px 10px 2px}
+ .nav.category-nav a.category-nav-link{min-height:74px;padding:10px 2px;border-radius:12px!important}
+ .nav.category-nav a.category-nav-link .cat-ico{font-size:26px}
+ .nav.category-nav a.category-nav-link .cat-label{font-size:13px}
+ .nav.category-nav a.category-nav-link .cat-count{font-size:10px}
+ .nav.category-nav a.category-nav-link.guides-link{min-height:34px;font-size:13px}
+}
+#siteNav.nav.category-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%;box-sizing:border-box}
+#siteNav.nav.category-nav a.category-nav-link{width:auto!important}
+@media(max-width:680px){#siteNav.nav.category-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}}

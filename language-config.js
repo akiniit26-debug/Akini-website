@@ -17,6 +17,8 @@
     document.querySelectorAll('#siteNav a[data-category]').forEach(link => {
       const label = labels[link.dataset.category];
       if (!label) return;
+      const labelEl = link.querySelector('.cat-label');
+      if (labelEl) { labelEl.textContent = label; return; }
       const icon = link.querySelector('span');
       link.replaceChildren();
       if (icon) link.append(icon, document.createTextNode(' ' + label));

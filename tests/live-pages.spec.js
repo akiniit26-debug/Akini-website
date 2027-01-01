@@ -594,3 +594,21 @@ test('English description fallback and new guides are wired up', () => {
   expect((homeEn.match(/href="guides\.html"/g) || []).length).toBe(2);
   expect((homeIt.match(/href="guides-it\.html"/g) || []).length).toBe(2);
 });
+
+test('homepage category tiles are prominent and filter the catalogue', async ({ page }) => {
+  await mockCatalogue(page);
+  await page.goto('/index-it.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
+  for (const [cat, label] of [['All','Tutti'],['Pets','Animali'],['Home','Casa'],['Lifestyle','Lifestyle']]) {
+    const tile = page.locator(`#siteNav a[data-category="${cat}"]`);
+    await expect(tile).toBeVisible();
+    await expect(tile).toContainText(label);
+    await expect(tile.locator('[data-count-for]')).toContainText(/prodotti/);
+  }
+  await page.locator('#siteNav a[data-category="Home"]').click();
+  await expect(page.locator('#siteNav a[data-category="Home"]')).toHaveClass(/active/);
+  const visibleCats = await page.locator('#productGrid .product:visible').evaluateAll(els => [...new Set(els.map(e => e.dataset.category))]);
+  expect(visibleCats).toEqual(['Home']);
+  await page.locator('#siteNav a[data-category="All"]').click();
+  await expect(page.locator('#siteNav a[data-category="All"]')).toHaveClass(/active/);
+});
