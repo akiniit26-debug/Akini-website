@@ -576,3 +576,17 @@ test('every static Amazon.it link carries the tracking tag', () => {
     expect(html.match(/data-amazon-home/g)?.length, file + ' general Amazon link').toBeGreaterThanOrEqual(2);
   }
 });
+
+test('English description fallback and new guides are wired up', () => {
+  const js = fs.readFileSync(path.join(__dirname, '../product-language.js'), 'utf8');
+  expect(js).toContain('englishDescription(product, name)');
+  const guides = ['migliore-lettiera-gatti-guide-it.html', 'best-cat-litter-guide.html',
+    'migliore-cibo-cani-guide-it.html', 'best-dog-food-guide.html'];
+  const sitemap = fs.readFileSync(path.join(__dirname, '../sitemap.xml'), 'utf8');
+  for (const guide of guides) {
+    expect(fs.existsSync(path.join(__dirname, '..', guide)), guide).toBe(true);
+    expect(sitemap).toContain('https://akini.eu/' + guide);
+  }
+  expect(fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8')).toContain('guide-card-grid');
+  expect(fs.readFileSync(path.join(__dirname, '../index-it.html'), 'utf8')).toContain('migliore-lettiera-gatti-guide-it.html');
+});

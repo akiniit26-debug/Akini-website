@@ -268,3 +268,14 @@ body{background:var(--ak-bg)!important;font-family:-apple-system,BlinkMacSystemF
 }
 .header .brand .brandname{color:#062b52!important}
 @media(max-width:680px){.header .brand{grid-column:1/-1!important}.header-actions{grid-column:1/-1!important;grid-row:3!important;justify-content:flex-end!important}}
+/* Homepage buying-guide cards */
+.guide-cards{max-width:1280px;margin:28px auto;padding:0 16px}
+.guide-cards h2{font-size:24px;color:#062b52;margin:0 0 14px}
+.guide-card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.guide-card{background:#fff;border:1px solid #e7ebf0;border-radius:14px;padding:18px;text-decoration:none;color:#09264a;display:block}
+.guide-card:hover{border-color:#ff7900}
+.guide-card span{font-size:12px;font-weight:800;color:#9b4800;background:#fff0e2;padding:3px 10px;border-radius:20px}
+.guide-card h3{font-size:17px;line-height:1.35;margin:10px 0 6px}
+.guide-card p{font-size:14px;color:#52657c;margin:0}
+@media(max-width:900px){.guide-card-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.guide-card-grid{grid-template-columns:1fr}}

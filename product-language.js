@@ -23,6 +23,36 @@
   };
   const affiliateLabel = lang === 'it' ? 'Link affiliato · Link a pagamento' : 'Affiliate link · Paid link';
   const networkOf = product => String(product.affiliate_network || product.network || '').trim();
+  // English descriptions were lost for feed products in a past sync while
+  // the Italian feed text survived. Until curated English copy is restored
+  // in the catalogue, generate an honest, generic-accurate English summary
+  // from the (English) product name and type — no invented claims.
+  const englishDescription = (product, name) => {
+    const text = (String(name || product.name || '') + ' ' +
+      String(product.name_it || '') + ' ' + String(product.subcategory || '')).toLowerCase();
+    const merchant = merchantOf(product) || 'the retailer';
+    const check = ' Check size, materials and the final price at ' + merchant + ' before ordering.';
+    const rules = [
+      [/litter liner|tray liner/, 'Replacement liners for a cat litter tray, to make cleaning and litter changes simpler.'],
+      [/litter deodor|deodorising spray/, 'Deodorising spray for the cat litter area, for everyday odour control around the tray.'],
+      [/cat litter|lettiera/, 'Cat litter for the litter tray. Compare pack size, clumping and material before choosing.'],
+      [/dry foam shampoo|foam shampoo/, 'Dry foam shampoo for freshening a pet coat between baths, without rinsing.'],
+      [/shampoo|conditioner/, 'Pet shampoo for regular coat care at home. Follow the label for coat type and use.'],
+      [/steam brush|grooming brush|brush|comb/, 'Grooming brush or comb for everyday coat care and loose-hair removal.'],
+      [/scratching post|scratcher|tiragraffi/, 'Cat scratcher for claw care and play, helping protect furniture.'],
+      [/pet bed|cuccia/, 'Pet bed for everyday rest. Compare the measurements with your pet before ordering.'],
+      [/recovery collar/, 'Recovery collar to help stop a pet licking or scratching while healing. Check the size guide.'],
+      [/waste-bag|waste bag/, 'Waste-bag dispenser for walks, keeping bags handy on the lead or belt.'],
+      [/toothbrush|toothpaste|dental/, 'Dental-care accessory for a pet teeth-cleaning routine at home.'],
+      [/harness|pettorina/, 'Adjustable harness for walks. Measure chest and neck and check the size guide before ordering.'],
+      [/collar|collare/, 'Collar for everyday walks. Measure your pet neck and check the size guide before ordering.'],
+      [/lead|leash|guinzaglio/, 'Lead for everyday walks. Check length, handle comfort and clip size before ordering.'],
+      [/cat|gatto|gatti/, 'Selected cat product from the AKINI catalogue, with retailer details confirmed before you buy.'],
+      [/dog|cane|cani|puppy/, 'Selected dog product from the AKINI catalogue, with retailer details confirmed before you buy.']
+    ];
+    const hit = rules.find(([pattern]) => pattern.test(text));
+    return (hit ? hit[1] : 'Selected product from the AKINI catalogue, with retailer details confirmed before you buy.') + check;
+  };
   // --- Prices -------------------------------------------------------------
   // Prices come from the retailer/affiliate data feed and are always shown
   // with the date they were checked, so shoppers can compare before
@@ -471,7 +501,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const description = product['description_' + lang] ||
           (lang === 'it'
             ? (staticDescription || 'Descrizione non disponibile in italiano.')
-            : (staticDescription || product.description || ''));
+            : (staticDescription || product.description || englishDescription(product, name)));
 
         heading.textContent = cleanTitle(name);
         // Keep the canonical English category value in both locales so the
@@ -561,7 +591,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         const name = product['name_' + lang] ||
           (lang === 'it' ? 'Nome prodotto non disponibile in italiano' : (product.name || 'Product name unavailable'));
         const description = product['description_' + lang] ||
-          (lang === 'it' ? 'Descrizione non disponibile in italiano.' : (product.description || ''));
+          (lang === 'it' ? 'Descrizione non disponibile in italiano.' : (product.description || englishDescription(product, name)));
         const card = document.createElement('article');
         card.className = 'product';
         card.dataset.productId = String(product.id);
