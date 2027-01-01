@@ -545,6 +545,13 @@ test('static Amazon.it selections join the catalogue without prices', async ({ p
     expect(url.hostname).toBe('www.amazon.it');
     expect(url.pathname).toMatch(/^\/dp\/[A-Z0-9]{10}$/);
     expect(url.searchParams.get('tag')).toBe('akiniit26-21');
+    // Every Amazon card shows a rendered AKINI illustrative visual
+    // (Amazon product photos must not be copied without the API).
+    const img = card.locator('.product-image img');
+    expect(await img.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+    expect(await img.getAttribute('alt')).toContain('illustrative visual');
   }
 });
 

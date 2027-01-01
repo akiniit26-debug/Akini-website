@@ -179,45 +179,73 @@
     return kept.join(', ');
   };
 const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
-  // Original AKINI illustrations are used when no licensed product photo is available.
-  // They are illustrative category visuals, never presented as exact product photos.
+  // Original AKINI illustrations are used when no licensed product photo is
+  // available (Amazon Associates rules do not allow copying Amazon product
+  // images; real photos need the Amazon Creators/PA API or SiteStripe code).
+  // Each product type gets a recognisable drawn illustration, clearly
+  // labelled as illustrative — never presented as an exact product photo.
   const illustrationFor = product => {
     const name = String(product.name || '').toLowerCase();
     const category = String(product.category || '').toLowerCase();
-    let glyph = '◇', bg = '#f2efe7', accent = '#d99a43';
-    if (/cat|dog|pet|rabbit|hamster|litter|leash|harness|bowl|toy|snack|food|fountain|carrier/.test(name) || category === 'pets') {
-      bg = '#edf3ed'; accent = '#668b70';
-      if (/cat|litter|feliway|fountain/.test(name)) glyph = '🐈';
-      else if (/dog|leash|harness|puppy|canine/.test(name)) glyph = '🐕';
-      else if (/food|snack|treat|kibble/.test(name)) glyph = '🦴';
-      else if (/toy|plush|puzzle/.test(name)) glyph = '🧸';
-      else glyph = '🐾';
-    } else if (/coffee|moka|bialetti|kettle|toaster|blender|cook|kitchen|bottle|tumbler|water/.test(name)) {
-      bg = '#f5eee5'; accent = '#bd8050';
-      if (/coffee|moka|bialetti/.test(name)) glyph = '☕';
-      else if (/bottle|tumbler/.test(name)) glyph = '🥤';
-      else if (/water|filter|brita/.test(name)) glyph = '💧';
-      else glyph = '🍽️';
-    } else if (/clean|vacuum|bissell|storage|hanger|organis|organis|bag|filter|humidifier|dehumidifier/.test(name)) {
-      bg = '#edf1f5'; accent = '#6f8da8';
-      if (/vacuum|bissell/.test(name)) glyph = '🧹';
-      else if (/hanger|wardrobe|clothes/.test(name)) glyph = '👔';
-      else if (/bag|storage|suitcase/.test(name)) glyph = '🧳';
-      else if (/filter|humidifier/.test(name)) glyph = '💧';
-      else glyph = '🏠';
-    } else if (/shirt|sweater|hoodie|cap|hat|jeans|jacket|sunglasses|sneaker|shoe|fashion|wallet/.test(name) || category === 'lifestyle') {
-      bg = '#f1edf4'; accent = '#8b739e';
-      if (/cap|hat/.test(name)) glyph = '🧢';
-      else if (/shoe|sneaker/.test(name)) glyph = '👟';
-      else if (/sunglass/.test(name)) glyph = '🕶️';
-      else if (/wallet|bag|backpack|suitcase/.test(name)) glyph = '🎒';
-      else glyph = '👕';
-    } else {
-      bg = '#f2efe7'; accent = '#c28b45';
-      if (/electronic|smart|xiaomi|anker|philips|band|battery/.test(name)) glyph = '🔌';
-      else glyph = '✦';
-    }
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><rect width="640" height="420" rx="28" fill="' + bg + '"/><circle cx="320" cy="176" r="112" fill="#ffffff" opacity=".72"/><circle cx="320" cy="176" r="92" fill="' + accent + '" opacity=".12"/><text x="320" y="218" text-anchor="middle" font-size="118" font-family="Arial,sans-serif">' + glyph + '</text><path d="M92 310h456" stroke="' + accent + '" stroke-width="3" opacity=".45"/><text x="320" y="352" text-anchor="middle" font-size="22" letter-spacing="5" fill="#344054" font-family="Arial,sans-serif">AKINI</text><text x="320" y="382" text-anchor="middle" font-size="13" letter-spacing="2" fill="#667085" font-family="Arial,sans-serif">ILLUSTRATIVE VISUAL</text></svg>';
+    const palettes = {
+      pets: ['#e7f0e4', '#cfe3cf', '#4e7a57'],
+      home: ['#f7ecdd', '#f0dcc0', '#b06a35'],
+      lifestyle: ['#ece7f4', '#d9cdea', '#6d5a8f'],
+      other: ['#f2efe7', '#e6ddcb', '#a97a3a']
+    };
+    const [bg1, bg2, accent] = palettes[category] || palettes.other;
+    const ink = '#1d3350';
+    // Simple original line-art per product type (viewBox space 640x420,
+    // artwork centred around 320,185). Strokes use ink/accent/white fills.
+    const S = `fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"`;
+    const A = `fill="${accent}"`;
+    const W = 'fill="#ffffff"';
+    const icons = [
+      [/parchment|liners|carta forno/, `<path d="M225 150l95-42 95 42-18 125H243z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M225 150l95 34 95-34M262 275l14-78M378 275l-14-78" ${S}/><circle cx="320" cy="222" r="17" ${A}/>`],
+      [/air fryer|friggitrice/, `<rect x="245" y="70" width="150" height="215" rx="42" ${W} stroke="${ink}" stroke-width="11"/><rect x="282" y="105" width="76" height="34" rx="10" ${A}/><path d="M272 185h96" ${S}/><rect x="292" y="205" width="56" height="52" rx="12" ${S}/><path d="M300 52c8-12-8-16 0-28M340 52c8-12-8-16 0-28" ${S} stroke="${accent}"/>`],
+      [/sink organiser|lavello/, `<rect x="228" y="150" width="184" height="128" rx="18" ${W} stroke="${ink}" stroke-width="11"/><path d="M228 198h184M290 150v128M352 150v128" ${S}/><path d="M320 150v-38M298 112h44" ${S}/><rect x="244" y="218" width="32" height="42" rx="7" ${A}/><circle cx="383" cy="238" r="16" ${A}/>`],
+      [/drawer|organiser set|organizer|packing cubes|travel organiser/, `<rect x="218" y="92" width="204" height="196" rx="20" ${W} stroke="${ink}" stroke-width="11"/><path d="M218 157h204M218 222h204M320 92v65M320 222v66" ${S}/><path d="M252 124h34M354 124h34M252 255h34M354 255h34" ${S} stroke="${accent}"/>`],
+      [/robot vacuum|robot aspirapolvere/, `<ellipse cx="320" cy="228" rx="126" ry="62" ${W} stroke="${ink}" stroke-width="11"/><ellipse cx="320" cy="214" rx="82" ry="36" ${S} stroke="${accent}"/><circle cx="320" cy="206" r="17" ${A}/><path d="M238 120c22-18 54-24 82-14M402 120c-22-18-54-24-82-14" ${S}/>`],
+      [/mop|mocio/, `<path d="M392 52L318 205" ${S}/><path d="M318 205l-42 62M318 205l-12 70M318 205l18 68M318 205l44 56" ${S} stroke="${accent}"/><path d="M196 268h150l-16 52H212z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M196 268c22-18 128-18 150 0" ${S}/>`],
+      [/mouse/, `<rect x="258" y="66" width="124" height="222" rx="62" ${W} stroke="${ink}" stroke-width="11"/><path d="M320 66v76" ${S}/><rect x="308" y="96" width="24" height="42" rx="12" ${A}/><path d="M320 66c0-26 34-24 40-46" ${S} stroke="${accent}"/>`],
+      [/filter jug|caraffa|brita/, `<path d="M258 96h124l-14 192H272z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M382 128c44 4 44 76-4 84M258 96l-30 26 30 12" ${S}/><path d="M266 196h108l-6 92H272z" fill="${accent}" opacity=".55"/><path d="M320 128c14 20 14 34 0 44-14-10-14-24 0-44z" ${A}/>`],
+      [/water fountain|fontanella/, `<ellipse cx="320" cy="272" rx="118" ry="34" ${W} stroke="${ink}" stroke-width="11"/><path d="M252 272v-52h136v52" ${S}/><path d="M320 220v-70M320 150c-30 0-44 22-44 40M320 150c30 0 44 22 44 40" ${S} stroke="${accent}"/><circle cx="320" cy="132" r="14" ${A}/><path d="M232 120c-16 10-16 28 0 38M408 120c16 10 16 28 0 38" ${S}/>`],
+      [/bottle|borraccia/, `<path d="M292 78h56M300 78v34l-26 40v128a24 24 0 0 0 24 24h44a24 24 0 0 0 24-24V152l-26-40V78" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><rect x="288" y="52" width="64" height="28" rx="9" ${A}/><path d="M274 214h92" ${S} stroke="${accent}"/><path d="M320 238c12 17 12 29 0 38-12-9-12-21 0-38z" ${A}/>`],
+      [/power bank/, `<rect x="238" y="110" width="164" height="150" rx="30" ${W} stroke="${ink}" stroke-width="11"/><path d="M402 150h26a16 16 0 0 1 0 32h-26" ${S}/><path d="M332 138l-34 52h28l-16 46 44-58h-30z" ${A}/>`],
+      [/travel adapter|adattatore/, `<rect x="252" y="128" width="136" height="140" rx="26" ${W} stroke="${ink}" stroke-width="11"/><path d="M288 128V82M352 128V82" ${S}/><circle cx="292" cy="182" r="11" ${A}/><circle cx="348" cy="182" r="11" ${A}/><path d="M292 232h56" ${S} stroke="${accent}"/>`],
+      [/sunglasses|occhiali/, `<path d="M196 150h248M196 150l24 78a26 26 0 0 0 25 19h34a26 26 0 0 0 25-19l16-52 16 52a26 26 0 0 0 25 19h34a26 26 0 0 0 25-19l24-78" ${S}/><path d="M196 150l-28-34M444 150l28-34" ${S} stroke="${accent}"/><path d="M238 196l28-30M382 196l28-30" ${S} stroke="${accent}"/>`],
+      [/snuffle|tappetino olfattivo/, `<rect x="212" y="150" width="216" height="128" rx="26" ${W} stroke="${ink}" stroke-width="11"/><path d="M248 214c18-30 34 30 52 0s34 30 52 0 34 30 52 0M248 248c18-30 34 30 52 0s34 30 52 0 34 30 52 0" ${S} stroke="${accent}"/><circle cx="278" cy="182" r="10" ${A}/><circle cx="362" cy="182" r="10" ${A}/>`],
+      [/training pads|tappetini igienici/, `<path d="M222 128l98-34 98 34v128l-98 34-98-34z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M222 128l98 34 98-34M320 162v128" ${S}/><path d="M272 222c10-14 26-14 36 0M332 222c10-14 26-14 36 0" ${S} stroke="${accent}"/>`],
+      [/harness|pettorina/, `<path d="M252 92c0 66 30 96 68 96s68-30 68-96" ${S}/><path d="M252 92h136M268 262c34 22 70 22 104 0M320 188v62" ${S}/><rect x="296" y="238" width="48" height="34" rx="9" ${A}/><circle cx="320" cy="84" r="14" ${S} stroke="${accent}"/>`],
+      [/litter box|lettiera chiusa/, `<path d="M222 278v-84a98 78 0 0 1 196 0v84z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M286 278v-58a34 34 0 0 1 68 0v58" ${S}/><path d="M222 278h196" ${S} stroke="${accent}"/><path d="M320 116v-24M296 92h48" ${S}/>`],
+      [/brush|spazzola|grooming/, `<rect x="238" y="96" width="164" height="86" rx="40" ${W} stroke="${ink}" stroke-width="11"/><path d="M320 182v78M296 260h48" ${S}/><path d="M272 122v34M320 116v40M368 122v34" ${S} stroke="${accent}"/><circle cx="320" cy="139" r="12" ${A}/>`],
+      [/rolling.*ball|palla interattiva|toy/, `<circle cx="320" cy="196" r="92" ${W} stroke="${ink}" stroke-width="11"/><path d="M238 156c54 34 110 34 164 0M238 240c54-34 110-34 164 0" ${S} stroke="${accent}"/><circle cx="320" cy="196" r="18" ${A}/><path d="M196 96l14 22M444 96l-14 22" ${S}/>`],
+      [/cat tree|albero|tiragraffi/, `<path d="M320 300V130M236 300h168" ${S}/><rect x="238" y="96" width="164" height="34" rx="16" ${W} stroke="${ink}" stroke-width="11"/><rect x="252" y="196" width="136" height="30" rx="15" ${A}/><path d="M282 300v-74M358 300v-74" ${S}/><circle cx="402" cy="168" r="17" ${A}/><path d="M402 130v21" ${S}/>`],
+      [/carrier|trasportino/, `<rect x="206" y="138" width="228" height="140" rx="42" ${W} stroke="${ink}" stroke-width="11"/><path d="M272 138c0-42 96-42 96 0" ${S}/><path d="M248 178h64M248 214h64M248 250h64" ${S} stroke="${accent}"/><circle cx="372" cy="214" r="30" ${S}/><path d="M356 196l-8-18M388 196l8-18" ${S}/>`],
+      [/cat food|crocchette|dry.*food/, `<path d="M252 110h136l16 178H236z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M252 110c22 18 114 18 136 0" ${S}/><circle cx="320" cy="206" r="40" ${S} stroke="${accent}"/><path d="M296 192l-10-20M344 192l10-20" ${S}/><circle cx="306" cy="202" r="5" ${A}/><circle cx="334" cy="202" r="5" ${A}/><path d="M284 262h72" ${S} stroke="${accent}"/>`],
+      [/wet and dry|floor one|lavapavimenti/, `<path d="M386 58L312 218" ${S}/><rect x="218" y="218" width="188" height="62" rx="26" ${W} stroke="${ink}" stroke-width="11"/><circle cx="262" cy="249" r="15" ${A}/><circle cx="362" cy="249" r="15" ${A}/><path d="M356 108l30-30" ${S} stroke="${accent}"/>`],
+      [/espresso|caffè|coffee/, `<rect x="248" y="76" width="128" height="150" rx="24" ${W} stroke="${ink}" stroke-width="11"/><path d="M280 226v26M344 226v26M262 288h116" ${S}/><rect x="286" y="104" width="52" height="30" rx="9" ${A}/><path d="M376 120h34v64h-34" ${S}/><path d="M296 252h48l-6 36h-36z" ${W} stroke="${ink}" stroke-width="9" stroke-linejoin="round"/>`],
+      [/recycling|raccolta differenziata|cabinet|armadietto/, `<rect x="230" y="86" width="180" height="206" rx="18" ${W} stroke="${ink}" stroke-width="11"/><path d="M290 86v206M350 86v206" ${S}/><path d="M252 128h16M312 128h16M372 128h16" ${S} stroke="${accent}"/><path d="M320 196l26 44h-52z" ${S} stroke="${accent}"/>`],
+      [/chair|sedia/, `<path d="M262 66h116v112H262z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M238 218h164l-18 34H256z" ${A}/><path d="M320 252v34M258 312l62-26 62 26M258 312v-14M382 312v-14" ${S}/><path d="M238 178v40M402 178v40" ${S}/>`],
+      [/chopper|tritatutto/, `<path d="M250 168h140l-14 116H264z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><rect x="262" y="104" width="116" height="64" rx="20" ${A}/><path d="M320 168v72M282 216l76-34M358 216l-76-34" ${S}/><circle cx="320" cy="136" r="12" fill="#ffffff"/>`],
+      [/crossbody|tracolla|phone bag/, `<path d="M252 150c30-78 106-78 136 0" ${S}/><rect x="238" y="150" width="164" height="138" rx="34" ${W} stroke="${ink}" stroke-width="11"/><path d="M238 206h164" ${S} stroke="${accent}"/><rect x="296" y="188" width="48" height="34" rx="9" ${A}/>`],
+      [/backpack|zaino/, `<path d="M246 300V168a74 74 0 0 1 148 0v132z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M288 104c0-30 64-30 64 0" ${S}/><rect x="278" y="204" width="84" height="70" rx="18" ${S} stroke="${accent}"/><path d="M246 178h148" ${S}/>`],
+      [/resistance bands|elastici/, `<ellipse cx="272" cy="196" rx="58" ry="104" ${S}/><ellipse cx="336" cy="196" rx="58" ry="104" ${S} stroke="${accent}"/><ellipse cx="396" cy="196" rx="44" ry="88" ${S}/>`],
+      [/laptop stand|supporto per portatile/, `<path d="M222 238l168-96 28 34-168 96z" ${W} stroke="${ink}" stroke-width="11" stroke-linejoin="round"/><path d="M250 272v28h168M250 300l56-64" ${S}/><circle cx="320" cy="206" r="13" ${A}/>`],
+      [/cat|gatt/, `<circle cx="320" cy="206" r="82" ${W} stroke="${ink}" stroke-width="11"/><path d="M262 152l-18-58 58 30M378 152l18-58-58 30" ${S}/><circle cx="288" cy="196" r="8" ${A}/><circle cx="352" cy="196" r="8" ${A}/><path d="M306 240c10 8 18 8 28 0M238 226h-44M402 226h44" ${S} stroke="${accent}"/>`],
+      [/dog|can/, `<circle cx="320" cy="206" r="82" ${W} stroke="${ink}" stroke-width="11"/><path d="M252 158c-34-6-48 44-28 78M388 158c34-6 48 44 28 78" ${S}/><circle cx="288" cy="196" r="8" ${A}/><circle cx="352" cy="196" r="8" ${A}/><ellipse cx="320" cy="236" rx="20" ry="14" ${A}/>`],
+      [/.*/, `<rect x="238" y="110" width="164" height="164" rx="28" ${W} stroke="${ink}" stroke-width="11"/><path d="M238 168h164M320 110v164" ${S} stroke="${accent}"/><path d="M320 110c-34-40-84-6-52 22 18 16 52-22 52-22zm0 0c34-40 84-6 52 22-18 16-52-22-52-22z" ${S}/>`]
+    ];
+    const art = icons.find(([pattern]) => pattern.test(name))[1];
+    const label = lang === 'it' ? 'IMMAGINE ILLUSTRATIVA' : 'ILLUSTRATIVE IMAGE';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">'
+      + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + bg1 + '"/><stop offset="1" stop-color="' + bg2 + '"/></linearGradient></defs>'
+      + '<rect width="640" height="420" fill="url(#g)"/>'
+      + '<circle cx="320" cy="192" r="142" fill="#ffffff" opacity=".65"/>'
+      + '<circle cx="112" cy="76" r="7" fill="' + accent + '" opacity=".7"/><circle cx="530" cy="104" r="10" fill="' + accent + '" opacity=".5"/><circle cx="500" cy="316" r="6" fill="' + accent + '" opacity=".7"/>'
+      + '<g transform="translate(0,-8)" stroke="' + ink + '">' + art + '</g>'
+      + '<text x="320" y="376" text-anchor="middle" font-size="21" letter-spacing="6" fill="' + ink + '" font-family="Arial,sans-serif" font-weight="700">AKINI</text>'
+      + '<text x="320" y="402" text-anchor="middle" font-size="13" letter-spacing="3" fill="#5b6b7f" font-family="Arial,sans-serif">' + label + '</text></svg>';
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   };
   const useProductVisual = (image, product) =>
