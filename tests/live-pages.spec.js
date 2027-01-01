@@ -627,3 +627,13 @@ test('sticky header keeps logo search and categories visible while scrolling', a
     await expect(page.locator(`.header #siteNav a[data-category="${cat}"]`)).toBeVisible();
   }
 });
+
+test('homepage has no blue intro banner but keeps an H1', async ({ page }) => {
+  await mockCatalogue(page);
+  for (const path of ['/index.html', '/index-it.html']) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.home-intro')).toHaveCount(0);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('#affiliate-note')).toBeVisible();
+  }
+});
