@@ -26,6 +26,29 @@ IMAGE_HOSTS = {h.strip().lower() for h in os.environ.get(
 ID_PREFIX = os.environ.get("AWIN_ID_PREFIX", "robinson")
 PLACEHOLDER = "https://akini.eu/product-image-placeholder.svg"
 BATCH_SIZE = 100
+# Every column the payload builder reads from an existing row MUST be selected
+# here. Omitting one silently replaces curated data with defaults on upsert
+# (this deactivated the whole catalogue on 2027-01-01 when active/brand/
+# category/image/description were not selected).
+CATALOG_SELECT = (
+    "id,name,name_it,category,image,url,asin,brand,subcategory,"
+    "description,description_it,active,extra,created_at"
+)
+# One-time repair of the 2027-01-01 incident: that run upserted every existing
+# feed row with active=False. The 84 products that were live before it are the
+# curated rows carrying retailer quality/value indices and/or English names;
+# rows inserted by the buggy run have neither. Repair only fires when zero
+# feed products are active and a candidate set matches the evidenced original
+# count exactly, so it can never bulk-activate an unreviewed feed.
+REPAIR_EXPECTED_ACTIVE = 84
+IMPORTER_EXTRA_KEYS = {
+    "affiliate_network", "feed_id", "merchant_id", "merchant",
+    "awin_product_id", "merchant_product_id", "ean", "feed_last_updated",
+    "feed_checked_date", "feed_product_name_it", "source_category",
+    "brand_name", "currency", "price_source", "live_status", "image_source",
+    "image_license_status", "image_permission_basis", "image_verified_at",
+    "translation_status_en", "publication_hold", "price_eur", "price",
+}
 
 def required_env(name):
     value = os.environ.get(name, "").strip()
@@ -104,7 +127,7 @@ def get_catalog(base, key):
     offset = 0
     while True:
         query = urllib.parse.urlencode({
-            "select": "id,name,name_it,url,asin,extra",
+            "select": CATALOG_SELECT,
             "limit": "1000",
             "offset": str(offset),
             "order": "id.asc",
@@ -124,6 +147,79 @@ def get_catalog(base, key):
         offset += len(page)
     return feed_products, catalog
 
+def repair_candidate_sets(existing):
+    """Candidate original-catalogue sets among existing feed rows.
+
+    Returns (ordered dict of set name -> set of awin ids, diagnostics).
+    Curated rows that were live before the 2027-01-01 bug carry retailer
+    quality/value indices in extra and/or an English name distinct from the
+    Italian feed name; rows inserted by that buggy run have neither.
+    """
+    quality, english, curated = set(), set(), set()
+    extra_key_counts = {}
+    for awid, old in existing.items():
+        extra = old.get("extra") or {}
+        for key in extra:
+            extra_key_counts[key] = extra_key_counts.get(key, 0) + 1
+        if extra.get("robinson_quality_index_score") is not None or \
+                extra.get("robinson_price_quality_score") is not None:
+            quality.add(awid)
+        name_key = normalize_name(old.get("name"))
+        if name_key and name_key != normalize_name(old.get("name_it")):
+            english.add(awid)
+        if set(extra) - IMPORTER_EXTRA_KEYS:
+            curated.add(awid)
+    sets = {
+        "quality_and_english": quality & english,
+        "quality": quality,
+        "english": english,
+        "curated_extra": curated,
+        "quality_or_english": quality | english,
+    }
+    diagnostics = {
+        "existing_feed_products": len(existing),
+        "candidate_counts": {name: len(ids) for name, ids in sets.items()},
+        "extra_key_counts": dict(sorted(extra_key_counts.items())),
+    }
+    return sets, diagnostics
+
+def plan_repair(existing):
+    """Decide one-time reactivation after the 2027-01-01 deactivation bug.
+
+    Returns (repair_awin_ids, diagnostics). Fires only when no feed product
+    is active and exactly one most-specific candidate set has the evidenced
+    original count; otherwise raises with diagnostics so a human can review
+    instead of bulk-activating unreviewed feed rows.
+    """
+    active_before = {awid for awid, old in existing.items() if old.get("active")}
+    sets, diagnostics = repair_candidate_sets(existing)
+    diagnostics["active_feed_products_before"] = len(active_before)
+    if active_before or not existing:
+        diagnostics["repair"] = "not_needed"
+        return set(), diagnostics
+    for name, ids in sets.items():
+        if len(ids) == REPAIR_EXPECTED_ACTIVE:
+            diagnostics["repair"] = f"reactivate_{name}"
+            diagnostics["repair_count"] = len(ids)
+            return set(ids), diagnostics
+    diagnostics["repair"] = "refused_no_exact_candidate_set"
+    raise RuntimeError(
+        "Refusing feed sync: zero active feed products but no repair "
+        f"candidate set matches the evidenced original {REPAIR_EXPECTED_ACTIVE}. "
+        + json.dumps(diagnostics, ensure_ascii=False)
+    )
+
+def assert_no_active_loss(existing, payload):
+    """Fail closed if a sync would deactivate any previously active product."""
+    payload_active_ids = {item["id"] for item in payload if item.get("active")}
+    lost = [old["id"] for old in existing.values()
+            if old.get("active") and old.get("id") not in payload_active_ids]
+    if lost:
+        raise RuntimeError(
+            f"Refusing feed sync: payload would deactivate {len(lost)} "
+            f"previously active products (e.g. {lost[:5]}); database unchanged"
+        )
+
 def main():
     feed_url = required_env("AWIN_ROBINSONPETSHOP_FEED_URL")
     supabase_url = required_env("SUPABASE_URL").rstrip("/")
@@ -136,6 +232,7 @@ def main():
     if missing:
         raise RuntimeError("Awin CSV is missing required columns: " + ", ".join(sorted(missing)))
     existing, catalog = get_catalog(supabase_url, supabase_key)
+    repair_ids, repair_diagnostics = plan_repair(existing)
     now = datetime.now(timezone.utc).isoformat()
     dry_run = os.environ.get("DRY_RUN", "false").strip().lower() == "true"
     payload, seen = [], set()
@@ -261,10 +358,16 @@ def main():
         # Preserve a previous explicit manual publication decision for existing products.
         if old:
             product["active"] = bool(old.get("active", False))
+        # One-time repair: restore the evidenced original catalogue that the
+        # 2027-01-01 select bug deactivated (see plan_repair gating).
+        if awid in repair_ids:
+            product["active"] = True
+            product["extra"]["publication_hold"] = []
         payload.append(product)
 
     if not payload:
         raise RuntimeError("No valid products found in Awin feed; database was not changed")
+    assert_no_active_loss(existing, payload)
     # Keep batches small and upsert on the primary product ID. Existing rows are matched
     # by the Awin product ID in extra; all new rows start inactive.
     inserted = updated = 0
@@ -280,6 +383,19 @@ def main():
             url = f"{supabase_url}/rest/v1/products?{query}"
             body = json.dumps(batch, ensure_ascii=False).encode("utf-8")
             request(url, supabase_headers(supabase_key, "resolution=merge-duplicates,return=minimal"), body, "POST")
+    # Repair rows no longer present in the feed still get reactivated, with
+    # only active/publication_hold changed and every other field untouched.
+    payload_awids = {clean((item.get("extra") or {}).get("awin_product_id")) for item in payload}
+    missing_repair = sorted(repair_ids - payload_awids)
+    if missing_repair and not dry_run:
+        for awid in missing_repair:
+            old = existing[awid]
+            extra = dict(old.get("extra") or {})
+            extra["publication_hold"] = []
+            query = urllib.parse.urlencode({"id": f"eq.{old['id']}"})
+            body = json.dumps({"active": True, "extra": extra}, ensure_ascii=False).encode("utf-8")
+            request(f"{supabase_url}/rest/v1/products?{query}",
+                    supabase_headers(supabase_key, "return=minimal"), body, "PATCH")
     print(json.dumps({
         "feed_id": FEED_ID,
         "dry_run": dry_run,
@@ -290,6 +406,9 @@ def main():
         "updated": updated,
         "all_new_products_inactive": True,
         "new_or_existing_publication_state_preserved": True,
+        "active_feed_products_in_payload": sum(1 for item in payload if item.get("active")),
+        "repair_diagnostics": repair_diagnostics,
+        "repair_rows_missing_from_feed_reactivated": len(missing_repair),
         "cross_catalog_conflicts_skipped": sum(conflict_counts.values()),
         "conflict_counts": conflict_counts,
         "conflict_samples": conflict_samples,

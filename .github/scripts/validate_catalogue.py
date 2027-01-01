@@ -49,6 +49,27 @@ for index, p in enumerate(products, start=1):
     if not name: errors.append(f"{pid}: missing English name")
     if not name_it: errors.append(f"{pid}: missing Italian name")
     if category not in ALLOWED_CATEGORIES: errors.append(f"{pid}: invalid category {category!r}")
+    merchant = str(p.get("merchant") or "").strip()
+    network = str(p.get("affiliate_network") or "").strip()
+    up = urlparse(url)
+    is_amazon = merchant.lower().startswith("amazon") or network == "Amazon Associates" \
+        or up.hostname in {"amazon.it", "www.amazon.it"}
+    if not is_amazon:
+        # Awin/feed merchant rows (e.g. Robinsonpetshop IT): no ASIN or Amazon
+        # tag applies; require an HTTPS affiliate link, an HTTPS feed or
+        # placeholder image, and recorded image provenance instead.
+        if up.scheme != "https" or not up.hostname:
+            errors.append(f"{pid}: active product must link over HTTPS")
+        ip = urlparse(image)
+        if ip.scheme != "https" or not ip.hostname:
+            errors.append(f"{pid}: product image must be an HTTPS URL")
+        if not str(p.get("image_source") or "").strip():
+            errors.append(f"{pid}: image source and permission basis are required")
+        if not str(p.get("image_license_status") or "").strip():
+            errors.append(f"{pid}: image rights status is required")
+        if not (p.get("feed_checked_date") or p.get("price_checked_at") or p.get("metadata_checked_at")):
+            warnings.append(f"{pid}: verification date is missing; refresh this snapshot")
+        continue
     if not ASIN_RE.fullmatch(asin): errors.append(f"{pid}: ASIN must be exactly 10 letters/numbers")
     elif asin in asins: errors.append(f"{pid}: duplicate ASIN {asin}")
     asins.add(asin)
