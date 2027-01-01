@@ -348,3 +348,26 @@ body{background:var(--ak-bg)!important;font-family:-apple-system,BlinkMacSystemF
 @media(max-width:680px){.header .header-actions button{white-space:nowrap!important}.header .header-actions b{display:inline!important;font-size:15px!important}}
 @media(max-width:680px){#siteNav.nav.category-nav{gap:5px!important;padding-left:8px!important;padding-right:8px!important}#siteNav.nav.category-nav a.category-nav-link{padding:6px 9px!important}#siteNav.nav.category-nav a.category-nav-link .cat-ico{font-size:15px!important}#siteNav.nav.category-nav a.category-nav-link .cat-label{font-size:12px!important}}
 @media(max-width:680px){#siteNav.nav.category-nav a.category-nav-link.guides-link{display:none!important}#siteNav.nav.category-nav{overflow-x:visible!important}#siteNav.nav.category-nav a.category-nav-link{flex:1 1 0!important;justify-content:center!important}}
+
+/* Sticky header with categories inside (logo + search + All/Pets/Home/Lifestyle) */
+.header{position:sticky!important;top:0;z-index:900;background:#fff!important;max-width:none!important;width:100%;box-sizing:border-box;grid-template-rows:auto auto;row-gap:8px;padding:10px clamp(12px,3vw,42px) 10px!important;box-shadow:0 2px 14px rgba(6,43,82,.12);border-bottom:1px solid var(--ak-line)}
+.header #siteNav.nav.category-nav{grid-column:1/-1;grid-row:2;position:static!important;display:flex!important;flex-wrap:nowrap;gap:8px;padding:0!important;max-width:1500px;margin:0 auto;width:100%}
+.header #siteNav a.category-nav-link{flex:1 1 0;flex-direction:row!important;min-height:40px!important;padding:8px 12px!important;border-radius:999px!important;gap:6px!important;justify-content:center;align-items:center;display:flex}
+.header #siteNav a.category-nav-link .cat-ico{font-size:17px!important}
+.header #siteNav a.category-nav-link .cat-label{font-size:14px!important}
+.header #siteNav a.category-nav-link .cat-count{font-size:11px!important}
+.header #siteNav a.category-nav-link.guides-link{flex:0 0 auto;min-height:40px!important}
+html{scroll-padding-top:150px}
+@media(max-width:680px){
+ .header{grid-template-rows:auto auto auto!important;row-gap:6px;padding:6px 10px 8px!important}
+ .header .brand{grid-column:1!important;grid-row:1!important}
+ .header .header-actions{grid-column:2!important;grid-row:1!important;position:static!important;inset:auto!important}
+ .header .search{grid-column:1/-1!important;grid-row:2!important;height:38px!important}
+ .header #siteNav.nav.category-nav{grid-column:1/-1;grid-row:3;gap:5px!important;overflow-x:visible!important}
+ .header #siteNav a.category-nav-link{min-height:36px!important;padding:6px 4px!important;gap:3px!important}
+ .header #siteNav a.category-nav-link .cat-ico{font-size:14px!important}
+ .header #siteNav a.category-nav-link .cat-label{font-size:12px!important}
+ .header #siteNav a.category-nav-link .cat-count{display:none!important}
+ .header #siteNav a.category-nav-link.guides-link{display:none!important}
+ html{scroll-padding-top:140px}
+}

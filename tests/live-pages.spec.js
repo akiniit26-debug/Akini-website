@@ -612,3 +612,18 @@ test('homepage category tiles are prominent and filter the catalogue', async ({ 
   await page.locator('#siteNav a[data-category="All"]').click();
   await expect(page.locator('#siteNav a[data-category="All"]')).toHaveClass(/active/);
 });
+
+test('sticky header keeps logo search and categories visible while scrolling', async ({ page }) => {
+  await mockCatalogue(page);
+  await page.goto('/index-it.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.waitForTimeout(500);
+  const header = await page.locator('.header').boundingBox();
+  expect(header.y).toBeLessThanOrEqual(1);
+  await expect(page.locator('.header .brandname')).toBeVisible();
+  await expect(page.locator('.header .search')).toBeVisible();
+  for (const cat of ['All', 'Pets', 'Home', 'Lifestyle']) {
+    await expect(page.locator(`.header #siteNav a[data-category="${cat}"]`)).toBeVisible();
+  }
+});
