@@ -13,7 +13,7 @@ importer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(importer)
 
 
-def row(awid, *, active=False, english=True, quality=True):
+def row(awid, *, active=False, english=True, quality=True, extra_keys=()):
     return {
         "id": f"robinson-{awid}",
         "name": f"English name {awid}" if english else f"Nome italiano {awid}",
@@ -32,6 +32,7 @@ def row(awid, *, active=False, english=True, quality=True):
             "feed_id": importer.FEED_ID,
             "awin_product_id": str(awid),
             **({"robinson_quality_index_score": 5} if quality else {}),
+            **{key: "curated" for key in extra_keys},
         },
     }
 
@@ -71,6 +72,62 @@ class RepairPlanTest(unittest.TestCase):
         repair_ids, diagnostics = importer.plan_repair(existing)
         self.assertEqual(len(repair_ids), 84)
         self.assertEqual(diagnostics["repair_count"], 84)
+
+    def test_repair_matches_refused_dry_run_diagnostic_shape(self):
+        # Shape from the refused 2027-01-01 dry run: 6946 feed rows,
+        # candidate counts quality_and_english 72, quality 76, english 96,
+        # curated_extra 100, and publication_status / image_checked_date
+        # each present on exactly the original 84.
+        existing = {}
+        # Original 84: both markers; 76 carry quality, 72 of those English.
+        for i in range(84):
+            existing[str(i)] = row(
+                i, english=i < 72, quality=i < 76,
+                extra_keys=("publication_status", "image_checked_date"))
+        # 16 further curated rows (curated_extra reaches 100), all English,
+        # no quality, no publication markers: must stay inactive.
+        for i in range(16):
+            existing[str(100 + i)] = row(
+                100 + i, english=True, quality=False,
+                extra_keys=("manual_note",))
+        # 8 more English rows bring the english candidate count to 96.
+        for i in range(8):
+            existing[str(200 + i)] = row(200 + i, english=True, quality=False)
+        # Remaining rows inserted by the buggy run: no markers at all.
+        for i in range(6946 - len(existing)):
+            existing[str(1000 + i)] = row(
+                1000 + i, english=False, quality=False)
+        self.assertEqual(len(existing), 6946)
+        repair_ids, diagnostics = importer.plan_repair(existing)
+        self.assertEqual(repair_ids, {str(i) for i in range(84)})
+        self.assertEqual(diagnostics["repair_count"], 84)
+        self.assertEqual(
+            diagnostics["repair"],
+            "reactivate_publication_status_and_image_checked_date")
+        counts = diagnostics["candidate_counts"]
+        self.assertEqual(counts["quality_and_english"], 72)
+        self.assertEqual(counts["quality"], 76)
+        self.assertEqual(counts["english"], 96)
+        self.assertEqual(counts["curated_extra"], 100)
+        self.assertEqual(counts["publication_status"], 84)
+        self.assertEqual(counts["image_checked_date"], 84)
+        self.assertEqual(
+            diagnostics["extra_key_counts"]["publication_status"], 84)
+        self.assertEqual(
+            diagnostics["extra_key_counts"]["image_checked_date"], 84)
+
+    def test_repair_falls_back_to_single_marker_set(self):
+        # Only publication_status present on exactly 84 rows.
+        existing = {str(i): row(i, english=False, quality=False,
+                                 extra_keys=("publication_status",))
+                    for i in range(84)}
+        existing.update({str(1000 + i): row(1000 + i, english=False,
+                                            quality=False)
+                         for i in range(500)})
+        repair_ids, diagnostics = importer.plan_repair(existing)
+        self.assertEqual(repair_ids, {str(i) for i in range(84)})
+        self.assertEqual(diagnostics["repair"],
+                         "reactivate_publication_status")
 
     def test_repair_not_needed_when_products_active(self):
         existing = {str(i): row(i, active=True) for i in range(84)}

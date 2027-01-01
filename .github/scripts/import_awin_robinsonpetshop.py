@@ -153,14 +153,23 @@ def repair_candidate_sets(existing):
     Returns (ordered dict of set name -> set of awin ids, diagnostics).
     Curated rows that were live before the 2027-01-01 bug carry retailer
     quality/value indices in extra and/or an English name distinct from the
-    Italian feed name; rows inserted by that buggy run have neither.
+    Italian feed name; rows inserted by that buggy run have neither. The
+    refused dry-run diagnostics (2027-01-01) showed extra.publication_status
+    and extra.image_checked_date each present on exactly 84 rows while other
+    curated keys counted 100 and quality keys 76, so those two markers are
+    the most specific signal for the original active catalogue.
     """
     quality, english, curated = set(), set(), set()
+    publication_status, image_checked_date = set(), set()
     extra_key_counts = {}
     for awid, old in existing.items():
         extra = old.get("extra") or {}
         for key in extra:
             extra_key_counts[key] = extra_key_counts.get(key, 0) + 1
+        if "publication_status" in extra:
+            publication_status.add(awid)
+        if "image_checked_date" in extra:
+            image_checked_date.add(awid)
         if extra.get("robinson_quality_index_score") is not None or \
                 extra.get("robinson_price_quality_score") is not None:
             quality.add(awid)
@@ -170,6 +179,10 @@ def repair_candidate_sets(existing):
         if set(extra) - IMPORTER_EXTRA_KEYS:
             curated.add(awid)
     sets = {
+        "publication_status_and_image_checked_date":
+            publication_status & image_checked_date,
+        "publication_status": publication_status,
+        "image_checked_date": image_checked_date,
         "quality_and_english": quality & english,
         "quality": quality,
         "english": english,
