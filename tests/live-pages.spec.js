@@ -562,6 +562,29 @@ test('static Amazon.it selections join the catalogue without prices', async ({ p
   }
 });
 
+test('Amazon cards render even when the Supabase catalogue request fails', async ({ page }) => {
+  const source = fs.readFileSync(path.join(__dirname, '../amazon-products.js'), 'utf8');
+  const asins = [...source.matchAll(/asin: '([A-Z0-9]{10})'/g)].map(match => match[1]);
+  await page.route('https://test.supabase.co/rest/v1/products*', route => route.fulfill({
+    status: 500, contentType: 'application/json', body: '{"message":"down"}'
+  }));
+  await page.setContent('<html lang="en"><head><base href="https://akini.eu/"></head><body><nav id="siteNav"><a data-category="All">All</a><a data-category="Pets">Pets</a><a data-category="Home">Home</a><a data-category="Lifestyle">Lifestyle</a></nav><span id="resultCount"></span><label id="merchantFilterWrap" hidden><select id="merchantFilter"></select></label><p id="categoryNote" hidden></p><div id="productGrid"></div><p id="empty"></p></body></html>');
+  await page.evaluate(() => { window.AKINI_SUPABASE = { url: 'https://test.supabase.co', publishableKey: 'test-key' }; });
+  await page.addScriptTag({ path: path.join(__dirname, '../affiliate-config.js') });
+  await page.addScriptTag({ path: path.join(__dirname, '../amazon-products.js') });
+  await page.addScriptTag({ path: path.join(__dirname, '../product-language.js') });
+  const amazonCards = page.locator('#productGrid .product[data-merchant="Amazon.it"]');
+  // Present immediately, without waiting for the catalogue request.
+  await expect(amazonCards).toHaveCount(asins.length);
+  await expect(page.locator('#productGrid')).toHaveAttribute('data-catalogue-loaded', 'true', { timeout: 20000 });
+  // Still present (not duplicated, not wiped) after the failed refresh.
+  await expect(amazonCards).toHaveCount(asins.length);
+  await expect(page.locator('#resultCount')).toHaveText(asins.length + ' products');
+  for (const href of await amazonCards.locator('a.visit').evaluateAll(els => els.map(el => el.href))) {
+    expect(new URL(href).searchParams.get('tag')).toBe('akiniit26-21');
+  }
+});
+
 test('every static Amazon.it link carries the tracking tag', () => {
   const files = fs.readdirSync(path.join(__dirname, '..')).filter(file => file.endsWith('.html'));
   let amazonLinks = 0;

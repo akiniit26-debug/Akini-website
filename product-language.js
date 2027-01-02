@@ -3,7 +3,7 @@
   'use strict';
   const config = window.AKINI_SUPABASE;
   const grid = document.getElementById('productGrid');
-  if (!grid || !config?.url || !config?.publishableKey) return;
+  if (!grid) return;
   const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Only English and Italian are supported on AKINI.
   const copy = {
@@ -372,10 +372,140 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
     label.textContent = affiliateLabel + (network ? ' · ' + network : '');
   };
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  // Static Amazon.it selections (amazon-products.js) join the catalogue
+  // alongside feed products. They carry no price, rating, review count
+  // or Amazon image: Associates rules only allow prices from the
+  // Creators/PA API refreshed within 24 hours, so cards show
+  // "Check current price at Amazon.it" and link with the tracking tag.
+  // If Supabase later gains a row for the same ASIN, that row wins.
+  const amazonProducts = (knownAsins = new Set()) =>
+    (Array.isArray(window.AKINI_AMAZON_PRODUCTS) ? window.AKINI_AMAZON_PRODUCTS : [])
+      .filter(item => /^[A-Z0-9]{10}$/.test(String(item?.asin || '').toUpperCase()))
+      .filter(item => !knownAsins.has(String(item.asin).toUpperCase()))
+      .map(item => {
+        const asin = String(item.asin).toUpperCase();
+        return {
+          ...item,
+          id: item.id || 'amazon-' + asin.toLowerCase(),
+          asin,
+          active: true,
+          merchant: 'Amazon.it',
+          affiliate_network: 'Amazon Associates',
+          url: window.AKINI_AFFILIATES?.amazon?.productUrl
+            ? window.AKINI_AFFILIATES.amazon.productUrl(asin)
+            : 'https://www.amazon.it/dp/' + asin + '?tag=akiniit26-21',
+          image: item.visual || '/product-image-placeholder.svg',
+          price: '',
+          price_eur: ''
+        };
+      });
+  const buildCard = product => {
+    const name = product['name_' + lang] ||
+      (lang === 'it' ? 'Nome prodotto non disponibile in italiano' : (product.name || 'Product name unavailable'));
+    const description = product['description_' + lang] ||
+      (lang === 'it' ? 'Descrizione non disponibile in italiano.' : (product.description || englishDescription(product, name)));
+    const card = document.createElement('article');
+    card.className = 'product';
+    card.dataset.productId = String(product.id);
+    // Keep the canonical English category value in both locales so the
+    // category navigation filters match; labels are localized in the nav.
+    card.dataset.category = product.category || '';
+    card.dataset.merchant = merchantOf(product);
+    card.dataset.subcategory = String(product.subcategory || '').trim();
+    card.dataset.blackFriday = String(product.black_friday === true);
+    card.dataset.name = (name + ' ' + description).toLocaleLowerCase(document.documentElement.lang || 'en');
+    const imageLink = document.createElement('a');
+    imageLink.className = 'image-shop-link';
+    imageLink.href = product.url;
+    imageLink.target = '_blank';
+    imageLink.rel = 'sponsored nofollow noopener';
+    imageLink.setAttribute('aria-label', visitText(product) + ': ' + cleanTitle(name));
+    const imageWrap = document.createElement('div');
+    imageWrap.className = 'product-image';
+    const img = document.createElement('img');
+    img.src = useProductVisual(product.image, product);
+    img.alt = isIllustrativeVisual(product)
+      ? name + ' — illustrative visual, not an actual product photo' : name;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = illustrationFor(product);
+    };
+    imageWrap.append(img);
+    ensureIllustrativeBadge(img, product);
+    imageLink.append(imageWrap);
+    card.append(imageLink);
+    const info = document.createElement('div');
+    info.className = 'product-info';
+    const heading = document.createElement('h3');
+    heading.textContent = cleanTitle(name);
+    info.append(heading);
+    const price = document.createElement('div');
+    price.className = 'product-price';
+    renderPrice(price, card, product);
+    info.append(price);
+    const retailerRating = ratingText(product);
+    if (retailerRating) {
+      const ratingLine = document.createElement('div');
+      ratingLine.className = 'rating-line';
+      ratingLine.textContent = retailerRating;
+      info.append(ratingLine);
+    }
+    const customerReviews = reviewText(product);
+    if (customerReviews) {
+      const reviewCount = document.createElement('small');
+      reviewCount.className = 'review-count';
+      reviewCount.textContent = customerReviews;
+      info.append(reviewCount);
+    }
+    if (description) {
+      const detail = document.createElement('p');
+      detail.className = 'product-description';
+      detail.textContent = description;
+      info.append(detail);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'product-actions';
+    const visit = document.createElement('a');
+    visit.className = 'visit';
+    visit.href = product.url;
+    visit.target = '_blank';
+    visit.rel = 'sponsored nofollow noopener';
+    visit.textContent = visitText(product);
+    actions.append(visit);
+    info.append(actions);
+    renderOffers(info, product);
+    addAffiliateLabel(info, product);
+    card.append(info);
+    return card;
+  };
+  // Render the Amazon cards straight away, before (and independently of)
+  // the Supabase fetch: they are static selections, so a slow or failed
+  // catalogue request must never hide them or the Home/Lifestyle
+  // categories. Hydration below updates these cards in place by id and
+  // never duplicates them.
+  const renderAmazonCardsNow = () => {
+    const existingIds = new Set([...grid.querySelectorAll('.product')]
+      .map(card => String(card.dataset.productId || '')));
+    const fresh = amazonProducts().filter(product => !existingIds.has(String(product.id)));
+    fresh.forEach(product => grid.append(buildCard(product)));
+    if (fresh.length) {
+      const chrome = [...grid.querySelectorAll('.product')].map(card => ({
+        category: card.dataset.category || '',
+        merchant: card.dataset.merchant || ''
+      }));
+      syncCatalogueChrome(chrome);
+      if (typeof window.updateProducts === 'function') window.updateProducts();
+    }
+    return fresh.length;
+  };
   const render = async () => {
     const resultCount = document.getElementById('resultCount');
     const empty = document.getElementById('empty');
-    if (resultCount) resultCount.textContent = lang === 'it' ? 'Caricamento prodotti…' : 'Loading products…';
+    if (resultCount && !grid.querySelector('.product')) {
+      resultCount.textContent = lang === 'it' ? 'Caricamento prodotti…' : 'Loading products…';
+    }
     if (empty) empty.style.display = 'none';
     grid.dataset.catalogueLoaded = 'false';
     try {
@@ -425,34 +555,9 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
         }
       });
 
-      // Static Amazon.it selections (amazon-products.js) join the catalogue
-      // alongside feed products. They carry no price, rating, review count
-      // or Amazon image: Associates rules only allow prices from the
-      // Creators/PA API refreshed within 24 hours, so cards show
-      // "Check current price at Amazon.it" and link with the tracking tag.
-      // If Supabase later gains a row for the same ASIN, that row wins.
       const knownAsins = new Set(products
         .map(product => String(product.asin || '').trim().toUpperCase()).filter(Boolean));
-      (Array.isArray(window.AKINI_AMAZON_PRODUCTS) ? window.AKINI_AMAZON_PRODUCTS : [])
-        .filter(item => /^[A-Z0-9]{10}$/.test(String(item?.asin || '').toUpperCase()))
-        .filter(item => !knownAsins.has(String(item.asin).toUpperCase()))
-        .forEach(item => {
-          const asin = String(item.asin).toUpperCase();
-          products.push({
-            ...item,
-            id: item.id || 'amazon-' + asin.toLowerCase(),
-            asin,
-            active: true,
-            merchant: 'Amazon.it',
-            affiliate_network: 'Amazon Associates',
-            url: window.AKINI_AFFILIATES?.amazon?.productUrl
-              ? window.AKINI_AFFILIATES.amazon.productUrl(asin)
-              : 'https://www.amazon.it/dp/' + asin,
-            image: item.visual || '/product-image-placeholder.svg',
-            price: '',
-            price_eur: ''
-          });
-        });
+      amazonProducts(knownAsins).forEach(product => products.push(product));
 
       // Remove server-rendered cards for products no longer active in
       // Supabase: the HTML fallback may contain stale products.
@@ -594,89 +699,7 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       // Add newly imported active products that do not yet have a static homepage card.
       const existingIds = new Set([...grid.querySelectorAll('.product')].map(card => String(card.dataset.productId || '')));
       products.filter(product => product.active !== false && !existingIds.has(String(product.id))).forEach(product => {
-        const name = product['name_' + lang] ||
-          (lang === 'it' ? 'Nome prodotto non disponibile in italiano' : (product.name || 'Product name unavailable'));
-        const description = product['description_' + lang] ||
-          (lang === 'it' ? 'Descrizione non disponibile in italiano.' : (product.description || englishDescription(product, name)));
-        const card = document.createElement('article');
-        card.className = 'product';
-        card.dataset.productId = String(product.id);
-        // Keep the canonical English category value in both locales so the
-        // category navigation filters match; labels are localized in the nav.
-        card.dataset.category = product.category || '';
-        card.dataset.merchant = merchantOf(product);
-        card.dataset.subcategory = String(product.subcategory || '').trim();
-        card.dataset.blackFriday = String(product.black_friday === true);
-        card.dataset.name = (name + ' ' + description).toLocaleLowerCase(document.documentElement.lang || 'en');
-
-        const imageLink = document.createElement('a');
-        imageLink.className = 'image-shop-link';
-        imageLink.href = product.url;
-        imageLink.target = '_blank';
-        imageLink.rel = 'sponsored nofollow noopener';
-        imageLink.setAttribute('aria-label', visitText(product) + ': ' + cleanTitle(name));
-        const imageWrap = document.createElement('div');
-        imageWrap.className = 'product-image';
-        const img = document.createElement('img');
-        img.src = useProductVisual(product.image, product);
-        img.alt = isIllustrativeVisual(product)
-          ? name + ' — illustrative visual, not an actual product photo' : name;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.onerror = () => {
-          img.onerror = null;
-          img.src = illustrationFor(product);
-        };
-        imageWrap.append(img);
-        ensureIllustrativeBadge(img, product);
-        imageLink.append(imageWrap);
-        card.append(imageLink);
-
-        const info = document.createElement('div');
-        info.className = 'product-info';
-        const heading = document.createElement('h3');
-        heading.textContent = cleanTitle(name);
-        info.append(heading);
-
-        const price = document.createElement('div');
-        price.className = 'product-price';
-        renderPrice(price, card, product);
-        info.append(price);
-        const retailerRating = ratingText(product);
-        if (retailerRating) {
-          const ratingLine = document.createElement('div');
-          ratingLine.className = 'rating-line';
-          ratingLine.textContent = retailerRating;
-          info.append(ratingLine);
-        }
-        const customerReviews = reviewText(product);
-        if (customerReviews) {
-          const reviewCount = document.createElement('small');
-          reviewCount.className = 'review-count';
-          reviewCount.textContent = customerReviews;
-          info.append(reviewCount);
-        }
-
-        if (description) {
-          const detail = document.createElement('p');
-          detail.className = 'product-description';
-          detail.textContent = description;
-          info.append(detail);
-        }
-        const actions = document.createElement('div');
-        actions.className = 'product-actions';
-        const visit = document.createElement('a');
-        visit.className = 'visit';
-        visit.href = product.url;
-        visit.target = '_blank';
-        visit.rel = 'sponsored nofollow noopener';
-        visit.textContent = visitText(product);
-        actions.append(visit);
-        info.append(actions);
-        renderOffers(info, product);
-        addAffiliateLabel(info, product);
-        card.append(info);
-        grid.append(card);
+        grid.append(buildCard(product));
         updated++;
       });
 
@@ -695,6 +718,17 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       grid.dataset.catalogueSource = 'load-error';
       grid.dataset.catalogueUpdated = '0';
       grid.dataset.catalogueLoaded = 'true';
+      if (grid.querySelector('.product')) {
+        // Static feed cards plus the Amazon selections are already on the
+        // page; keep them shoppable instead of claiming an empty catalogue.
+        if (typeof window.updateProducts === 'function') window.updateProducts();
+        else if (resultCount) {
+          const total = grid.querySelectorAll('.product').length;
+          resultCount.textContent = total + (lang === 'it' ? ' prodotti' : ' products');
+        }
+        console.warn('AKINI catalogue refresh failed; showing static and Amazon cards:', error);
+        return;
+      }
       if (resultCount) resultCount.textContent = lang === 'it' ? 'Catalogo temporaneamente non disponibile' : 'Catalogue temporarily unavailable';
       if (empty) {
         empty.replaceChildren();
@@ -709,5 +743,6 @@ const format = new Intl.NumberFormat(document.documentElement.lang || 'en');
       console.warn('AKINI catalogue load failed after automatic retries:', error);
     }
   };
-  render();
+  renderAmazonCardsNow();
+  if (config?.url && config?.publishableKey) render();
 })();
