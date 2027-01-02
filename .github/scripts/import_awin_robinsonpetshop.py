@@ -41,6 +41,119 @@ CATALOG_SELECT = (
 # feed products are active and a candidate set matches the evidenced original
 # count exactly, so it can never bulk-activate an unreviewed feed.
 REPAIR_EXPECTED_ACTIVE = 84
+# Curated trending batch (2027-01-02, user request): activate additional
+# quality feed products up to this total active count. Selection is
+# deterministic and only ever adds: once active, a product's state is
+# preserved by every later sync and assert_no_active_loss protects it.
+TARGET_ACTIVE = int(os.environ.get("AWIN_TARGET_ACTIVE", "134"))
+CURATED_BATCH = "curated_trending_batch_2027-01-02"
+# (type label, keywords in Italian feed name/category) in priority order.
+TRENDING_TYPES = [
+    ("Dog & Cat Food", ("crocchette", "cibo secco", "cibo umido", "alimento", "mangime")),
+    ("Cat Litter", ("lettiera",)),
+    ("Toys", ("gioco", "giocattolo", "pallina", "topolino", "peluche")),
+    ("Grooming", ("shampoo", "spazzola", "balsamo", "toelettatura", "tagliaunghie", "pettine")),
+    ("Beds", ("cuccia", "lettino", "cuscino", "materassino")),
+    ("Scratchers", ("tiragraffi",)),
+    ("Collars, Harnesses & Leads", ("collare", "pettorina", "guinzaglio")),
+    ("Bowls & Feeders", ("ciotola", "fontanella", "distributore", "abbeveratoio")),
+    ("Carriers & Travel", ("trasportino", "borsa trasport", "zaino trasport")),
+    ("Treats & Snacks", ("snack", "biscotti", "masticativo", "premietto", "leccornia")),
+    ("Hygiene", ("tappetini igienici", "traverse", "salviette", "deodorante", "sacchetti igienici")),
+]
+EXCLUDE_KEYWORDS = ("farmaco", "antiparassitario", "antibiotico", "medicinale", "veterinario", "ricambio", "pezzo di ricambio")
+KNOWN_BRANDS = {"royal canin","purina","hill's","hills","monge","farmina","trainer","natural trainer","almo nature","schesir","oasy","advance","eukanuba","kong","ferplast","trixie","camon","united pets","catit","petsafe","flexi","nylabone","gimcat","vitakraft","beaphar","friskies","whiskas","pedigree","cesar","sheba","felix","gourmet","next","orijen","acana","pro plan","purina pro plan","leonardo","animonda","mera","josera","brit","happy dog","happy cat"}
+
+def trending_type(name_it, source_category):
+    text = f"{name_it} {source_category}".casefold()
+    if any(k in text for k in EXCLUDE_KEYWORDS):
+        return None
+    for label, keywords in TRENDING_TYPES:
+        if any(k in text for k in keywords):
+            return label
+    return None
+
+def family_key(name_it, brand):
+    words = re.findall(r"[a-zà-ÿ0-9]+", clean(name_it).casefold())
+    stop = {"per","con","del","della","dei","delle","il","lo","la","le","gli","di","da","in","e","a","taglia","misura","colore","cm","kg","gr","ml","lt","gatti","gatto","cani","cane","cuccioli","adulto","adult","sterilizzati","sterilizzato"}
+    core = [w for w in words if w not in stop and not w.isdigit()][:4]
+    return (clean(brand).casefold(), " ".join(core))
+
+def curation_score(product):
+    """Score an inactive payload product for the curated batch, or None."""
+    extra = product.get("extra") or {}
+    name_it = clean(product.get("name_it"))
+    brand = clean(product.get("brand"))
+    price = extra.get("price_eur")
+    if product.get("active") or not brand or not (15 <= len(name_it) <= 115):
+        return None
+    if extra.get("image_license_status") != "awin_approved_datafeed_asset":
+        return None
+    if not isinstance(price, (int, float)) or not (2.5 <= price <= 120):
+        return None
+    stock = clean(extra.get("live_status")).casefold()
+    if stock and stock not in ("in_stock", "in stock", "disponibile", "available"):
+        return None
+    if len(clean(product.get("description_it"))) < 80:
+        return None
+    label = trending_type(name_it, clean(extra.get("source_category")))
+    if not label:
+        return None
+    score = 100 - [t[0] for t in TRENDING_TYPES].index(label) * 4
+    if brand.casefold() in KNOWN_BRANDS:
+        score += 25
+    if 8 <= price <= 60:
+        score += 15
+    elif price < 8:
+        score += 5
+    score += min(len(clean(product.get("description_it"))) // 100, 10)
+    if any(k in name_it.casefold() for k in ("cane", "gatto", "cani", "gatti")):
+        score += 5
+    return score, label
+
+def select_curated_batch(payload, active_names, target=TARGET_ACTIVE):
+    """Pick quality inactive products up to target total active.
+
+    Round-robin across trending types for balance, one per product family,
+    never duplicating an already-active product name. Only adds; existing
+    active products are untouched.
+    """
+    active_count = sum(1 for p in payload if p.get("active"))
+    slots = max(0, target - active_count)
+    if not slots:
+        return []
+    by_type = {}
+    for product in payload:
+        scored = curation_score(product)
+        if not scored:
+            continue
+        if normalize_name(product.get("name_it")) in active_names:
+            continue
+        score, label = scored
+        by_type.setdefault(label, []).append((score, product))
+    for items in by_type.values():
+        items.sort(key=lambda item: (-item[0], clean(item[1].get("name_it"))))
+    selected, families = [], set()
+    order = [label for label, _ in TRENDING_TYPES if label in by_type]
+    while len(selected) < slots and any(by_type[label] for label in order):
+        progressed = False
+        for label in order:
+            if len(selected) >= slots:
+                break
+            while by_type[label]:
+                _, product = by_type[label].pop(0)
+                family = family_key(product.get("name_it"), product.get("brand"))
+                if family in families:
+                    continue
+                families.add(family)
+                product["_curated_type"] = label
+                selected.append(product)
+                progressed = True
+                break
+        if not progressed:
+            break
+    return selected
+
 IMPORTER_EXTRA_KEYS = {
     "affiliate_network", "feed_id", "merchant_id", "merchant",
     "awin_product_id", "merchant_product_id", "ean", "feed_last_updated",
@@ -380,6 +493,17 @@ def main():
 
     if not payload:
         raise RuntimeError("No valid products found in Awin feed; database was not changed")
+    active_names = {normalize_name(p.get("name_it")) for p in payload if p.get("active")}
+    curated = select_curated_batch(payload, active_names)
+    for product in curated:
+        product["active"] = True
+        product["category"] = DEFAULT_CATEGORY
+        product["subcategory"] = product.pop("_curated_type")
+        product["extra"]["publication_hold"] = []
+        product["extra"]["publication_status"] = CURATED_BATCH
+        product["extra"]["curated_type"] = product["subcategory"]
+    for product in payload:
+        product.pop("_curated_type", None)
     assert_no_active_loss(existing, payload)
     # Keep batches small and upsert on the primary product ID. Existing rows are matched
     # by the Awin product ID in extra; all new rows start inactive.
@@ -420,6 +544,9 @@ def main():
         "all_new_products_inactive": True,
         "new_or_existing_publication_state_preserved": True,
         "active_feed_products_in_payload": sum(1 for item in payload if item.get("active")),
+        "curated_batch_added": len(curated),
+        "curated_batch_by_type": {label: sum(1 for p in curated if p.get("subcategory") == label) for label in sorted({p.get("subcategory") for p in curated})},
+        "curated_batch_sample": [{"name_it": p.get("name_it"), "brand": p.get("brand"), "type": p.get("subcategory"), "price_eur": (p.get("extra") or {}).get("price_eur")} for p in curated[:15]],
         "repair_diagnostics": repair_diagnostics,
         "repair_rows_missing_from_feed_reactivated": len(missing_repair),
         "cross_catalog_conflicts_skipped": sum(conflict_counts.values()),

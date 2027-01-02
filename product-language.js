@@ -47,6 +47,12 @@
       [/harness|pettorina/, 'Adjustable harness for walks. Measure chest and neck and check the size guide before ordering.'],
       [/collar|collare/, 'Collar for everyday walks. Measure your pet neck and check the size guide before ordering.'],
       [/lead|leash|guinzaglio/, 'Lead for everyday walks. Check length, handle comfort and clip size before ordering.'],
+      [/crocchette|cibo secco|cibo umido|alimento|mangime/, 'Pet food from the retailer catalogue. Compare pack size, life stage and feeding guidance before ordering.'],
+      [/gioco|giocattolo|pallina|peluche/, 'Pet toy for everyday play. Check size and supervise play, replacing the toy if it becomes damaged.'],
+      [/ciotola|fontanella|distributore|abbeveratoio/, 'Feeding or drinking accessory for everyday use. Compare capacity and cleaning before ordering.'],
+      [/trasportino/, 'Pet carrier for travel and vet visits. Compare internal measurements with your pet before ordering.'],
+      [/snack|biscotti|masticativo|premietto/, 'Pet treats or snacks. Check ingredients, quantity and feeding guidance on the retailer page.'],
+      [/tappetini igienici|traverse|salviette|sacchetti igienici/, 'Hygiene essential for everyday pet care at home and on walks.'],
       [/cat|gatto|gatti/, 'Selected cat product from the AKINI catalogue, with retailer details confirmed before you buy.'],
       [/dog|cane|cani|puppy/, 'Selected dog product from the AKINI catalogue, with retailer details confirmed before you buy.']
     ];

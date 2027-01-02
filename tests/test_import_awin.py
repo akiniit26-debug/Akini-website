@@ -152,5 +152,39 @@ class ActiveLossGuardTest(unittest.TestCase):
         importer.assert_no_active_loss(existing, [{"id": "robinson-1", "active": True}])
 
 
+def feed_product(awid, name_it, *, brand="Monge", price=20.0, active=False, stock="in_stock"):
+    return {"id": f"robinson-{awid}", "name": name_it, "name_it": name_it,
+            "brand": brand, "category": "Pets", "subcategory": "Cane",
+            "description_it": "Descrizione dettagliata del prodotto per cani e gatti. " * 3,
+            "active": active,
+            "extra": {"image_license_status": "awin_approved_datafeed_asset",
+                      "price_eur": price, "live_status": stock,
+                      "source_category": "Cane"}}
+
+class CuratedBatchTest(unittest.TestCase):
+    def test_selects_quality_balanced_batch_up_to_target(self):
+        payload = [feed_product(i, f"Prodotto attivo numero {i} per cani", active=True) for i in range(84)]
+        payload += [feed_product(100+i, f"Monge Crocchette ricetta{i} gusto{i} linea{i} per cani") for i in range(20)]
+        payload += [feed_product(200+i, f"Ferplast Gioco pallina{i} forma{i} colore{i} per gatti", brand="Ferplast") for i in range(20)]
+        payload += [feed_product(300+i, f"Camon Lettiera agglomerante{i} profumo{i} grana{i} per gatti", brand="Camon") for i in range(20)]
+        payload += [feed_product(400, "Prodotto senza stock per cani crocchette", stock="out_of_stock")]
+        selected = importer.select_curated_batch(payload, set(), target=134)
+        self.assertEqual(len(selected), 50)
+        types = {p["_curated_type"] for p in selected}
+        self.assertTrue({"Dog & Cat Food", "Toys", "Cat Litter"} <= types)
+        self.assertNotIn("robinson-400", {p["id"] for p in selected})
+
+    def test_no_selection_when_target_reached(self):
+        payload = [feed_product(i, f"Prodotto attivo numero {i} per cani", active=True) for i in range(134)]
+        self.assertEqual(importer.select_curated_batch(payload, set(), target=134), [])
+
+    def test_rejects_missing_image_price_and_medical(self):
+        bad_image = feed_product(1, "Monge Crocchette per cani adulti")
+        bad_image["extra"]["image_license_status"] = "placeholder_only_original_akini_asset"
+        bad_price = feed_product(2, "Monge Crocchette per cani adulti", price=500)
+        medical = feed_product(3, "Antiparassitario per cani di taglia media")
+        for product in (bad_image, bad_price, medical):
+            self.assertIsNone(importer.curation_score(product))
+
 if __name__ == "__main__":
     unittest.main()
